@@ -96,13 +96,18 @@ function App(){
  }
 
  async function applyUpdateAndRestart(){
-  setError('');
+  setUpdateInfo(prev=>prev?{...prev,status:'installing',error:null,statusMessage:'Launching installer and closing DeskPilot…'}:prev);
   try{
    const res=await call('POST','/updater/apply');
    if(res)setUpdateInfo(res);
   }catch(e){
-   setError(e.message);
-   try{const st=await call('GET','/updater/status');if(st)setUpdateInfo(st);}catch{}
+   const msg=String(e?.message||e||'Failed to start installer.');
+   try{
+    const st=await call('GET','/updater/status');
+    setUpdateInfo(st?{...st,status:st.status==='installing'?'ready':st.status,error:st.error||msg}:{status:'error',error:msg});
+   }catch{
+    setUpdateInfo(prev=>prev?{...prev,status:'ready',error:msg}:prev);
+   }
   }
  }
 

@@ -1,5 +1,5 @@
 const {contextBridge,ipcRenderer}=require('electron');
-contextBridge.exposeInMainWorld('agent',{call:(method,path,body)=>ipcRenderer.invoke('agent-call',method,path,body),geminiAudio:bytes=>ipcRenderer.send('gemini-audio',bytes),onGemini:callback=>{const listener=(_event,value)=>callback(value);ipcRenderer.on('gemini-event',listener);return ()=>ipcRenderer.removeListener('gemini-event',listener);}});
+contextBridge.exposeInMainWorld('agent',{call:(method,path,body)=>ipcRenderer.invoke('agent-call',method,path,body).catch(err=>{const raw=String(err?.message||err||'Request failed');const cleaned=raw.replace(/^Error invoking remote method '[^']+':\s*(?:[A-Za-z]+Error:\s*)?/i,'').trim();throw Error(cleaned||raw);}),geminiAudio:bytes=>ipcRenderer.send('gemini-audio',bytes),onGemini:callback=>{const listener=(_event,value)=>callback(value);ipcRenderer.on('gemini-event',listener);return ()=>ipcRenderer.removeListener('gemini-event',listener);}});
 
 // Isolated preload only. No socket API or API key is exposed to page JavaScript.
 const voiceSockets=new Map();

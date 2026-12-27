@@ -349,6 +349,11 @@ test('AppUpdater supports 2-step download with Range resume, SHA-256 verify, and
   assert.equal(dl.verifiedSha256,expectedSha);
   assert.ok(fs.existsSync(dl.downloadedPath));
 
+  // check() must never overwrite an already-ready download
+  const recheck=await up1.check();
+  assert.equal(recheck.status,'ready');
+  assert.equal(recheck.latestVersion,'2.3.0');
+
   // Simulate post-update marker written before restart and consumed on relaunch
   fs.writeFileSync(path.join(dir,'pending-update.json'),JSON.stringify({fromVersion:'2.2.0',toVersion:'2.3.0',releaseNotes:'Great update!'}),'utf8');
   const up2=new AppUpdater({currentVersion:'2.3.0',dataDir:dir,isPackaged:true});

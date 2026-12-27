@@ -124,7 +124,7 @@ class AppUpdater{
  }
 
  async check(){
-  if(['downloading','verifying','installing'].includes(this.state.status))return this.getStatus();
+  if(['downloading','verifying','ready','installing'].includes(this.state.status))return this.getStatus();
   this.state={...this.state,status:'checking',error:null,statusMessage:''};
   try{
    const r=await this.fetchImpl(`https://api.github.com/repos/${this.repo}/releases/latest`,{
@@ -394,11 +394,16 @@ class AppUpdater{
  }
 
  async applyAndRestart(){
+  if(this.state.status==='installing')return this.getStatus();
   if(this.state.status!=='ready'||!this.state.downloadedPath||!fs.existsSync(this.state.downloadedPath)){
-   throw Error('Download and verify the update first before restarting.');
+   const msg='Download and verify the update first before restarting.';
+   this.state={...this.state,status:this.state.updateAvailable?'available':'idle',error:msg,statusMessage:''};
+   throw Error(msg);
   }
   if(!this.isPackaged||process.platform!=='win32'){
-   throw Error('In-app silent install is available in the installed Windows app. Run the downloaded installer directly.');
+   const msg='In-app silent install is available in the installed Windows app. Run the downloaded installer directly.';
+   this.state={...this.state,error:msg};
+   throw Error(msg);
   }
 
   this.state={...this.state,status:'installing',error:null,statusMessage:'Launching installer and closing DeskPilot…'};
@@ -414,10 +419,6 @@ class AppUpdater{
     startedAt:new Date().toISOString()
    },null,2),'utf8');
   }catch{}
-
-  if(typeof this.onBeforeInstall==='function'){
-   try{await this.onBeforeInstall();}catch{}
-  }
 
   const updateDir=path.dirname(this.state.downloadedPath);
   const targetDir=(this.installDir||path.dirname(this.exePath)).replace(/[\\/]+$/,'');
@@ -490,18 +491,28 @@ class AppUpdater{
   // from Electron's job object/console so the updater survives app.exit(0) 100% reliably!
   const vbs=`CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File ""${scriptPath}""", 0, False\r\n`;
   fs.writeFileSync(launcherPath,vbs,'utf8');
-  execFileSync('wscript.exe',['//B','//Nologo',launcherPath],{windowsHide:true,timeout:5000});
-
-  // Verify the helper script actually started writing update.log before closing DeskPilot
-  let started=false;
-  for(let i=0;i<25;i++){
-   if(fs.existsSync(logPath)){started=true;break;}
-   await new Promise(r=>setTimeout(r,120));
-  }
-  if(!started){
-   const msg='Could not start the background installer helper. Please close DeskPilot and run the downloaded installer from your Temp folder or GitHub.';
+  try{
+   execFileSync('wscript.exe',['//B','//Nologo',launcherPath],{windowsHide:true,timeout:8000});
+  }catch(launchErr){
+   const msg='Could not start Windows updater helper: '+(launchErr.message||String(launchErr));
    this.state={...this.state,status:'ready',error:msg,statusMessage:''};
    throw Error(msg);
+  }
+
+  // Verify the helper script actually started writing update.log (up to 10s) BEFORE killing engine/closing app
+  let started=false;
+  for(let i=0;i<80;i++){
+   if(fs.existsSync(logPath)){started=true;break;}
+   await new Promise(r=>setTimeout(r,125));
+  }
+  if(!started){
+   const msg='Background installer did not start in time. You can run the downloaded installer manually from: '+this.state.downloadedPath;
+   this.state={...this.state,status:'ready',error:msg,statusMessage:''};
+   throw Error(msg);
+  }
+
+  if(typeof this.onBeforeInstall==='function'){
+   try{await this.onBeforeInstall();}catch{}
   }
 
   if(typeof this.onQuit==='function'){
