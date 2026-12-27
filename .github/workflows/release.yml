@@ -70,8 +70,40 @@ jobs:
         shell: pwsh
         run: |
           python installer/make_icon.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m PyInstaller --noconfirm --clean --distpath backend-dist installer/deskpilot-backend.spec
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path "backend-dist/deskpilot-engine/deskpilot-engine.exe")) { throw "deskpilot-engine.exe missing" }
+
+      - name: Smoke-test compiled deskpilot-engine.exe (/health)
+        shell: pwsh
+        run: |
+          $tmpData = Join-Path $env:RUNNER_TEMP "deskpilot-smoke-data"
+          New-Item -ItemType Directory -Force $tmpData | Out-Null
+          $env:VOICE_AGENT_DATA = $tmpData
+          $env:VOICE_AGENT_TOKEN = "ci-smoke-test-token-1234567890"
+          $logOut = Join-Path $tmpData "out.log"
+          $logErr = Join-Path $tmpData "err.log"
+          $proc = Start-Process -FilePath "backend-dist/deskpilot-engine/deskpilot-engine.exe" -PassThru -NoNewWindow -RedirectStandardOutput $logOut -RedirectStandardError $logErr
+          $ok = $false
+          for ($i = 0; $i -lt 40; $i++) {
+            Start-Sleep -Milliseconds 500
+            if ($proc.HasExited) { break }
+            try {
+              $res = Invoke-RestMethod -Uri "http://127.0.0.1:8776/health" -Headers @{ "X-Agent-Token" = $env:VOICE_AGENT_TOKEN } -TimeoutSec 2
+              Write-Host "Engine /health OK:" ($res | ConvertTo-Json -Compress)
+              $ok = $true
+              break
+            } catch { }
+          }
+          if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+          if (-not $ok) {
+            Write-Host "=== STDOUT ==="
+            if (Test-Path $logOut) { Get-Content $logOut }
+            Write-Host "=== STDERR ==="
+            if (Test-Path $logErr) { Get-Content $logErr }
+            throw "Compiled deskpilot-engine.exe failed /health smoke test!"
+          }
 
       - name: Install Node deps, build UI & compile NSIS installer
         shell: pwsh

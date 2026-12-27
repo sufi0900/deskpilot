@@ -29,10 +29,22 @@ hiddenimports = [
 ] + collect_submodules('agent')
 
 datas = []
-for rel in ('agent/page_text.js', 'browser-tool-schema.json', 'tool-registry.json'):
+for rel in (
+    'agent/page_text.js',
+    'agent/chat_composer.js',
+    'agent/chat_message_evidence.js',
+    'standing-orders.json',
+    'browser-tool-schema.json',
+    'tool-registry.json',
+    'package.json',
+):
     p = ROOT / rel
     if p.is_file():
         datas.append((str(p), str(Path(rel).parent) if '/' in rel else '.'))
+for folder in ('knowledge', 'contracts', 'tab-extension'):
+    d = ROOT / folder
+    if d.is_dir():
+        datas.append((str(d), folder))
 
 engine_a = Analysis(
     [str(ROOT / 'agent' / 'engine_main.py')],
