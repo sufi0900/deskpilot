@@ -177,6 +177,64 @@ const ALL_PROVIDER_IDS=Object.freeze(['auto','chatgpt',...Object.keys(PROVIDER_P
 const CLOUD_API_PROVIDERS=Object.freeze(['gemini','openai','anthropic','groq','openrouter','deepseek','mistral','xai','custom']);
 const LOCAL_PROVIDERS=Object.freeze(['ollama','lmstudio']);
 
+const AUTO_TIER_OPTIONS=Object.freeze([
+ {id:'auto:balanced',tier:'balanced',label:'✦ Auto · Balanced (Recommended)'},
+ {id:'auto:best',tier:'best',label:'✦ Auto · Latest Flagship (Best Quality)'},
+ {id:'auto:fast',tier:'fast',label:'✦ Auto · Fast & Lightweight (Lowest Cost)'}
+]);
+
+const NON_CHAT_MODEL_RE=/(?:embed|embedding|whisper|tts|speech|dall-e|imagen|veo|moderation|realtime|transcribe|rerank|aqa|babbage|davinci|omni-moderation|sora|lyria|chirp|vision-preview-old)/i;
+
+function isChatModelId(providerId='',modelId=''){
+ const id=String(modelId||'').trim();
+ if(!id||id.length>160)return false;
+ if(NON_CHAT_MODEL_RE.test(id))return false;
+ if(providerId==='gemini'&&!/^gemini-/i.test(id))return false;
+ if(providerId==='openai'&&!/^(?:gpt-|o[1-9]|chatgpt-)/i.test(id))return false;
+ if(providerId==='anthropic'&&!/^claude-/i.test(id))return false;
+ return true;
+}
+
+function versionWeight(id=''){
+ const nums=[...String(id).matchAll(/(\d+)(?:\.(\d+))?/g)].map(m=>Number(m[1])+(m[2]?Number(m[2])/10:0));
+ const reasonable=nums.filter(n=>n>0&&n<100);
+ return reasonable.length?Math.max(...reasonable):0;
+}
+
+function rankModelsForTier(providerId='',modelIds=[],tier='balanced'){
+ const unique=[...new Set((Array.isArray(modelIds)?modelIds:[]).map(x=>typeof x==='string'?x:x?.id).filter(Boolean))];
+ if(!unique.length){
+  return PROVIDER_PRESETS[providerId]?.defaultModel||'';
+ }
+ const scored=unique.map(id=>{
+  const low=id.toLowerCase();
+  const ver=versionWeight(low);
+  const isLite=/(?:^|[-_/:])(?:lite|mini|nano|haiku|instant|8b|7b|4b|3b|2b|1b|small|flash-lite|free)(?:$|[-_/:])/.test(low)||low.endsWith(':free');
+  const isFlagship=/(?:^|[-_/:])(?:pro|opus|sonnet-4|sonnet-3\.7|gpt-5|gpt-4\.1(?!-mini|-nano)|gpt-4o(?!-mini)|o3(?!-mini)|o4|reasoner|large|70b|72b|405b|grok-3(?!-mini)|grok-4)(?:$|[-_/:])/.test(low);
+  const isBalanced=/(?:^|[-_/:])(?:flash(?!-lite)|sonnet|gpt-4\.1-mini|gpt-4o-mini|deepseek-chat|small|32b|27b|20b|14b|12b|9b|8b-instruct|grok-3-mini)(?:$|[-_/:])/.test(low);
+  const isPreview=/(?:^|[-_/:])(?:preview|exp|experimental|beta|test)(?:$|[-_/:])/.test(low);
+  let score=ver*10-(isPreview?2:0);
+  if(tier==='best'){
+   score+=(isFlagship?60:0)+(isBalanced?20:0)-(isLite?25:0);
+  }else if(tier==='fast'){
+   score+=(isLite?60:0)+((/(?:^|[-_/:])(?:flash-lite|lite|haiku|instant|nano|mini|free)(?:$|[-_/:])/.test(low)||low.endsWith(':free'))?20:0)-(isFlagship?20:0);
+  }else{
+   score+=(isBalanced?60:0)+(!isLite&&!isFlagship?15:0)+(isFlagship?10:0)-(isLite?5:0);
+  }
+  return {id,score};
+ });
+ scored.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+ return scored[0].id;
+}
+
+function parseAutoTier(model=''){
+ const s=String(model||'').trim().toLowerCase();
+ if(s==='auto'||s==='auto:balanced')return 'balanced';
+ if(s==='auto:best')return 'best';
+ if(s==='auto:fast')return 'fast';
+ return null;
+}
+
 function detectProviderFromKey(rawKey=''){
  const key=String(rawKey||'').trim();
  if(!key)return null;
@@ -310,7 +368,7 @@ class ProviderVault{
   return false;
  }
 
- save({provider,key,model,baseUrl,remember=true,setAsDefault=false,markSetupComplete=false}={}){
+ save({provider,key,model,baseUrl,remember=true,setAsDefault=false,markSetupComplete=false,cachedModels=null}={}){
   const id=String(provider||'').toLowerCase();
   const preset=PROVIDER_PRESETS[id];
   if(!preset)throw Error('Unsupported provider: '+provider);
@@ -332,11 +390,13 @@ class ProviderVault{
   const nextBase=baseUrl!==undefined?normalizeBaseUrl(baseUrl,preset.baseUrl):(prev.baseUrl||preset.baseUrl);
   const nextModel=typeof model==='string'&&model.trim()?model.trim().slice(0,160):(prev.model||preset.defaultModel);
   if(id==='custom'&&(!nextBase||!nextModel))throw Error('Custom API requires both a Base URL and a Model ID.');
+  const cleanCached=Array.isArray(cachedModels)?cachedModels.slice(0,120).map(m=>typeof m==='string'?{id:m,label:m}:{id:String(m.id||'').trim(),label:String(m.label||m.id||'').trim()}).filter(m=>m.id):prev.cachedModels;
   this.config.providers[id]={
    ...prev,
    baseUrl:nextBase,
    model:nextModel,
    ...(trimmedKey?{keyHint:maskApiKey(trimmedKey)}:{}),
+   ...(Array.isArray(cleanCached)?{cachedModels:cleanCached,modelsFetchedAt:Array.isArray(cachedModels)?new Date().toISOString():prev.modelsFetchedAt}:{}),
    configured:true,
    updatedAt:new Date().toISOString()
   };
@@ -344,6 +404,169 @@ class ProviderVault{
   if(markSetupComplete)this.config.setupCompleted=true;
   this._saveConfig();
   return this.statusSync();
+ }
+
+ addCustomModel({provider,modelId}={}){
+  const id=String(provider||'').toLowerCase();
+  if(!PROVIDER_PRESETS[id])throw Error('Unsupported provider: '+provider);
+  const clean=String(modelId||'').trim();
+  if(!clean||clean.length>160||/\s/.test(clean)||clean.includes('://'))throw Error('Enter a valid model ID without spaces.');
+  const prev=this.config.providers[id]||{};
+  const existing=Array.isArray(prev.customModels)?prev.customModels:[];
+  const nextCustom=[...new Set([clean,...existing])].slice(0,40);
+  this.config.providers[id]={...prev,customModels:nextCustom,model:clean,updatedAt:new Date().toISOString()};
+  this._saveConfig();
+  return this.statusSync();
+ }
+
+ removeCustomModel({provider,modelId}={}){
+  const id=String(provider||'').toLowerCase();
+  if(!PROVIDER_PRESETS[id])throw Error('Unsupported provider: '+provider);
+  const prev=this.config.providers[id]||{};
+  const nextCustom=(Array.isArray(prev.customModels)?prev.customModels:[]).filter(m=>m!==modelId);
+  this.config.providers[id]={...prev,customModels:nextCustom,updatedAt:new Date().toISOString()};
+  this._saveConfig();
+  return this.statusSync();
+ }
+
+ async fetchLiveModels({provider,key,baseUrl}={}){
+  const id=String(provider||'').toLowerCase();
+  const preset=PROVIDER_PRESETS[id];
+  if(!preset)throw Error('Unsupported provider: '+provider);
+  const cfg=this.getProviderConfig(id);
+  const effectiveKey=(typeof key==='string'&&key.trim())?key.trim():cfg.key;
+  const effectiveBase=baseUrl?normalizeBaseUrl(baseUrl,preset.baseUrl):cfg.baseUrl;
+  let fetched=[];
+  if(preset.protocol==='ollama'){
+   const r=await this.fetchImpl(effectiveBase+'/api/tags',{method:'GET',signal:AbortSignal.timeout(8000)});
+   if(!r.ok)throw Error(`Ollama returned HTTP ${r.status} when listing models.`);
+   const d=await r.json();
+   fetched=(Array.isArray(d?.models)?d.models:[])
+    .map(m=>String(m?.name||m?.model||'').trim())
+    .filter(m=>m&&!/embed/i.test(m))
+    .map(m=>({id:m,label:m}));
+  }else if(preset.protocol==='gemini'){
+   if(!effectiveKey)throw Error('Enter your Google Gemini API key to fetch available models.');
+   const r=await this.fetchImpl(`${effectiveBase}/models?pageSize=100`,{
+    method:'GET',
+    headers:{'x-goog-api-key':effectiveKey},
+    signal:AbortSignal.timeout(12000)
+   });
+   if(!r.ok)throw Error(`Google Gemini returned HTTP ${r.status} while listing models. Check your API key.`);
+   const d=await r.json();
+   const raw=Array.isArray(d?.models)?d.models:[];
+   fetched=raw
+    .filter(m=>Array.isArray(m?.supportedGenerationMethods)&&m.supportedGenerationMethods.includes('generateContent'))
+    .map(m=>{
+     const cleanId=String(m.name||'').replace(/^models\//,'').trim();
+     const disp=String(m.displayName||cleanId).trim();
+     return {id:cleanId,label:disp&&disp!==cleanId?`${cleanId} (${disp})`:cleanId};
+    })
+    .filter(m=>isChatModelId('gemini',m.id));
+  }else if(preset.protocol==='anthropic'){
+   if(!effectiveKey)throw Error('Enter your Anthropic API key to fetch available models.');
+   const r=await this.fetchImpl(`${effectiveBase}/models?limit=100`,{
+    method:'GET',
+    headers:{'x-api-key':effectiveKey,'anthropic-version':'2023-06-01'},
+    signal:AbortSignal.timeout(12000)
+   });
+   if(!r.ok)throw Error(`Anthropic returned HTTP ${r.status} while listing models. Check your API key.`);
+   const d=await r.json();
+   fetched=(Array.isArray(d?.data)?d.data:[])
+    .map(m=>({id:String(m?.id||'').trim(),label:m?.display_name?`${m.id} (${m.display_name})`:String(m?.id||'').trim()}))
+    .filter(m=>isChatModelId('anthropic',m.id));
+  }else{
+   const headers={};
+   if(effectiveKey)headers.Authorization='Bearer '+effectiveKey;
+   if(id==='openrouter'){
+    headers['HTTP-Referer']='https://github.com/sufi0900/deskpilot';
+    headers['X-Title']='DeskPilot';
+   }
+   const r=await this.fetchImpl(`${effectiveBase}/models`,{method:'GET',headers,signal:AbortSignal.timeout(12000)});
+   if(!r.ok)throw Error(`${preset.name} returned HTTP ${r.status} while listing models. Check your API key or Base URL.`);
+   const d=await r.json();
+   const raw=Array.isArray(d?.data)?d.data:(Array.isArray(d?.models)?d.models:[]);
+   fetched=raw
+    .map(m=>{
+     const cleanId=String(m?.id||m?.name||'').trim();
+     const disp=String(m?.name||m?.display_name||'').trim();
+     return {id:cleanId,label:disp&&disp!==cleanId&&disp.length<60?`${cleanId} (${disp})`:cleanId};
+    })
+    .filter(m=>isChatModelId(id,m.id));
+  }
+
+  // Deduplicate and sort newest/recommended first
+  const seen=new Set();
+  const deduped=[];
+  for(const m of fetched){
+   if(!m.id||seen.has(m.id))continue;
+   seen.add(m.id);
+   deduped.push(m);
+  }
+  const best=rankModelsForTier(id,deduped,'best');
+  const balanced=rankModelsForTier(id,deduped,'balanced');
+  const fast=rankModelsForTier(id,deduped,'fast');
+  const topIds=new Set([balanced,best,fast].filter(Boolean));
+  deduped.sort((a,b)=>{
+   const aTop=topIds.has(a.id)?0:1,bTop=topIds.has(b.id)?0:1;
+   if(aTop!==bTop)return aTop-bTop;
+   return versionWeight(b.id)-versionWeight(a.id)||a.id.localeCompare(b.id);
+  });
+
+  const savedPrev=this.config.providers[id]||{};
+  if(deduped.length){
+   this.config.providers[id]={
+    ...savedPrev,
+    cachedModels:deduped.slice(0,120),
+    modelsFetchedAt:new Date().toISOString()
+   };
+   this._saveConfig();
+  }
+  const customModels=(Array.isArray(savedPrev.customModels)?savedPrev.customModels:[]).map(m=>({id:m,label:`${m} (Custom)`}));
+  return {
+   provider:id,
+   source:deduped.length?'live':'preset',
+   fetchedAt:new Date().toISOString(),
+   count:deduped.length,
+   recommended:{best,balanced,fast},
+   models:[...AUTO_TIER_OPTIONS,...customModels,...(deduped.length?deduped:preset.models)]
+  };
+ }
+
+ getMergedModelList(providerId){
+  const id=String(providerId||'').toLowerCase();
+  const preset=PROVIDER_PRESETS[id];
+  if(!preset)return [];
+  const saved=this.config.providers?.[id]||{};
+  const custom=(Array.isArray(saved.customModels)?saved.customModels:[]).map(m=>({id:m,label:`${m} (Custom)`}));
+  const live=Array.isArray(saved.cachedModels)&&saved.cachedModels.length?saved.cachedModels:preset.models;
+  const seen=new Set();
+  const out=[];
+  for(const item of [...AUTO_TIER_OPTIONS,...custom,...live]){
+   if(!item?.id||seen.has(item.id))continue;
+   seen.add(item.id);
+   out.push(item);
+  }
+  return out;
+ }
+
+ async resolveModelForExecution(providerId,requestedModel=''){
+  const id=String(providerId||'').toLowerCase();
+  const preset=PROVIDER_PRESETS[id];
+  if(!preset)return requestedModel;
+  const saved=this.config.providers?.[id]||{};
+  const raw=String(requestedModel||saved.model||'auto:balanced').trim();
+  const tier=parseAutoTier(raw);
+  if(!tier)return raw;
+  let pool=Array.isArray(saved.cachedModels)&&saved.cachedModels.length?saved.cachedModels:[];
+  if(!pool.length&&(this.getKey(id)||id==='ollama'||id==='lmstudio')){
+   try{
+    const liveRes=await this.fetchLiveModels({provider:id});
+    pool=liveRes.models.filter(m=>!parseAutoTier(m.id));
+   }catch{}
+  }
+  if(!pool.length)pool=preset.models||[];
+  return rankModelsForTier(id,pool,tier)||preset.defaultModel;
  }
 
  clear({provider}={}){
@@ -421,10 +644,13 @@ class ProviderVault{
     configured,
     keyHint:liveHint,
     updatedAt:savedMeta.updatedAt||null,
+    modelsFetchedAt:savedMeta.modelsFetchedAt||null,
+    liveModelsCount:Array.isArray(savedMeta.cachedModels)?savedMeta.cachedModels.length:0,
+    customModels:Array.isArray(savedMeta.customModels)?savedMeta.customModels:[],
     baseUrl:cfg.baseUrl,
     model:cfg.model,
     defaultModel:preset.defaultModel,
-    models:preset.models
+    models:this.getMergedModelList(id)
    };
   }
   return {
@@ -482,7 +708,17 @@ class ProviderVault{
   const cfg=this.getProviderConfig(id);
   const effectiveKey=(typeof key==='string'&&key.trim())?key.trim():cfg.key;
   const effectiveBase=baseUrl?normalizeBaseUrl(baseUrl,preset.baseUrl):cfg.baseUrl;
-  const effectiveModel=(typeof model==='string'&&model.trim())?model.trim():cfg.model;
+  const effectiveModelRaw=(typeof model==='string'&&model.trim())?model.trim():cfg.model;
+  let effectiveModel=effectiveModelRaw;
+  const tier=parseAutoTier(effectiveModelRaw);
+  if(tier){
+   try{
+    const live=await this.fetchLiveModels({provider:id,key:effectiveKey,baseUrl:effectiveBase});
+    effectiveModel=live.recommended?.[tier]||preset.defaultModel;
+   }catch{
+    effectiveModel=preset.defaultModel;
+   }
+  }
   const {ollamaAdapter,geminiAdapter,openaiCompatAdapter,anthropicAdapter}=require('./conversation-core/adapters.cjs');
   const signal=AbortSignal.timeout(25000);
   const pingMessages=[
@@ -537,7 +773,11 @@ module.exports={
  ALL_PROVIDER_IDS,
  CLOUD_API_PROVIDERS,
  LOCAL_PROVIDERS,
+ AUTO_TIER_OPTIONS,
  detectProviderFromKey,
  maskApiKey,
- normalizeBaseUrl
+ normalizeBaseUrl,
+ isChatModelId,
+ rankModelsForTier,
+ parseAutoTier
 };

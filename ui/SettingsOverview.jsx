@@ -7,6 +7,8 @@ const CLOUD_ORDER=['gemini','groq','openrouter','openai','anthropic','deepseek',
 export default function SettingsOverview({configuration,health,disabled,onConfigure,onReconnect,onOpenWizard,onProvidersChanged,onExportDiagnostics,updateInfo=null,onCheckUpdates=null,onInstallUpdate=null,showDevTelemetry=false,onToggleDevTelemetry=null,providersVersion=0,call,children}){
  const c=configuration;
  const [hub,setHub]=useState(null);
+ const [customDrafts,setCustomDrafts]=useState({});
+ const [addingCustomFor,setAddingCustomFor]=useState(null);
  const [busy,setBusy]=useState(false);
  const [notice,setNotice]=useState('');
  const [err,setErr]=useState('');
@@ -55,10 +57,12 @@ export default function SettingsOverview({configuration,health,disabled,onConfig
    credentialLabel:p.keyHint||'Encrypted key saved',
    model:p.model||p.defaultModel,
    models:Array.isArray(p.models)?p.models:[],
+   liveModelsCount:p.liveModelsCount||0,
    isDefault:defaultProv===id,
    online:true,
    removable:true,
-   editable:true
+   editable:true,
+   canSyncModels:true
   });
  }
  if(hub?.providers?.ollama?.configured||(ollamaOnline&&ollamaModels.length>0)){
@@ -68,12 +72,19 @@ export default function SettingsOverview({configuration,health,disabled,onConfig
    name:'Local Ollama',
    kind:'Local Model',
    credentialLabel:p.baseUrl||'http://127.0.0.1:11434',
-   model:p.model||ollamaModels[0]||'qwen3:8b',
-   models:ollamaModels.map(m=>({id:m,label:m})),
+   model:p.model||ollamaModels[0]||'auto:balanced',
+   models:[
+    {id:'auto:balanced',label:'✦ Auto · Balanced (Recommended)'},
+    {id:'auto:best',label:'✦ Auto · Latest Flagship (Best Quality)'},
+    {id:'auto:fast',label:'✦ Auto · Fast & Lightweight (Lowest Cost)'},
+    ...ollamaModels.map(m=>({id:m,label:m}))
+   ],
+   liveModelsCount:ollamaModels.length,
    isDefault:defaultProv==='ollama',
    online:ollamaOnline,
    removable:Boolean(p.configured),
-   editable:true
+   editable:true,
+   canSyncModels:true
   });
  }
  if(hub?.providers?.lmstudio?.configured||(lmstudioOnline&&lmstudioModels.length>0)){
@@ -83,12 +94,19 @@ export default function SettingsOverview({configuration,health,disabled,onConfig
    name:'LM Studio / Local OpenAI',
    kind:'Local Model',
    credentialLabel:p.baseUrl||'http://127.0.0.1:1234/v1',
-   model:p.model||lmstudioModels[0]||'local-model',
-   models:lmstudioModels.map(m=>({id:m,label:m})),
+   model:p.model||lmstudioModels[0]||'auto:balanced',
+   models:[
+    {id:'auto:balanced',label:'✦ Auto · Balanced (Recommended)'},
+    {id:'auto:best',label:'✦ Auto · Latest Flagship (Best Quality)'},
+    {id:'auto:fast',label:'✦ Auto · Fast & Lightweight (Lowest Cost)'},
+    ...lmstudioModels.map(m=>({id:m,label:m}))
+   ],
+   liveModelsCount:lmstudioModels.length,
    isDefault:defaultProv==='lmstudio',
    online:lmstudioOnline,
    removable:Boolean(p.configured),
-   editable:true
+   editable:true,
+   canSyncModels:true
   });
  }
  if(chatgptStatus.connected){
@@ -99,10 +117,12 @@ export default function SettingsOverview({configuration,health,disabled,onConfig
    credentialLabel:chatgptStatus.account||'Signed in',
    model:localStorage.getItem('pcva-chatgpt-model')||'auto',
    models:[],
+   liveModelsCount:0,
    isDefault:defaultProv==='chatgpt',
    online:true,
    removable:true,
-   editable:false
+   editable:false,
+   canSyncModels:false
   });
  }
 
@@ -146,6 +166,7 @@ export default function SettingsOverview({configuration,health,disabled,onConfig
        <div className="connected-key-title">
         <strong>{row.name}</strong>
         <span className="connected-key-kind">{row.kind}</span>
+        {row.liveModelsCount>0&&<span className="connected-key-kind">{row.liveModelsCount} live models</span>}
         <span className={'connection-badge '+(row.online?'connected':'')}>{isEffectiveDefault?'● Active Default':row.online?'● Connected':'Offline'}</span>
        </div>
        <div className="connected-key-meta">
@@ -168,6 +189,11 @@ export default function SettingsOverview({configuration,health,disabled,onConfig
       </div>
 
       <div className="connected-key-actions">
+       {row.canSyncModels&&<button type="button" className="secondary compact-btn" disabled={busy||disabled} onClick={()=>act(async()=>{
+        const res=await call('POST','/providers/fetch-models',{provider:row.id});
+        return `Synced ${res.count} live models from ${row.name} (Balanced: ${res.recommended?.balanced||'auto'}).`;
+       })} title="Live-fetch currently available models from this provider's API">↻ Sync Models</button>}
+       {row.editable&&<button type="button" className="secondary compact-btn" disabled={busy||disabled} onClick={()=>setAddingCustomFor(addingCustomFor===row.id?null:row.id)} title="Manually add any custom or preview model ID">＋ Custom ID</button>}
        {!isEffectiveDefault&&<button type="button" className="secondary compact-btn" disabled={busy||disabled} onClick={()=>act(async()=>{await call('POST','/providers/default',{provider:row.id});},`Set ${row.name} as default provider.`)}>Set Default</button>}
        <button type="button" className="secondary compact-btn" disabled={busy||disabled} onClick={()=>act(async()=>{const res=await call('POST','/providers/test',{provider:row.id,model:row.model});return `${res.detail} (${res.model})`;})}>Test</button>
        {row.editable&&<button type="button" className="secondary compact-btn" disabled={busy||disabled} onClick={()=>onOpenWizard?.({pathway:row.kind==='Local Model'?'local':'cloud',provider:row.id})}>Update</button>}
@@ -179,6 +205,15 @@ export default function SettingsOverview({configuration,health,disabled,onConfig
         },`Removed ${row.name}.`);
        }}>Remove</button>}
       </div>
+      {addingCustomFor===row.id&&<div className="custom-model-inline-row">
+       <input type="text" disabled={busy||disabled} value={customDrafts[row.id]||''} onChange={e=>setCustomDrafts(prev=>({...prev,[row.id]:e.target.value}))} placeholder={`Enter exact ${row.name} model ID (e.g. gemini-2.5-pro-preview)`}/>
+       <button type="button" className="compact-btn" disabled={busy||disabled||!(customDrafts[row.id]||'').trim()} onClick={()=>act(async()=>{
+        const mId=(customDrafts[row.id]||'').trim();
+        await call('POST','/providers/custom-model',{provider:row.id,modelId:mId});
+        setCustomDrafts(prev=>({...prev,[row.id]:''}));
+        setAddingCustomFor(null);
+       },`Added custom model ID to ${row.name}.`)}>Add &amp; Select</button>
+      </div>}
      </article>;
     })}
    </div>}

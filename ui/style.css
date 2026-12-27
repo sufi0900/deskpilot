@@ -1433,3 +1433,12 @@ textarea[aria-label="Review captured transcript"] {
 .update-progress-wrap{margin-top:12px;display:flex;flex-direction:column;gap:6px}
 .update-progress-bar{height:8px;border-radius:999px;background:#0b1525;border:1px solid #294163;overflow:hidden}
 .update-progress-fill{height:100%;background:linear-gradient(90deg,#6ea8ff,#54e0c5);transition:width .25s ease}
+
+
+/* v2.2.0 — Live Model Discovery, 3-Tier Auto & Custom Model Controls */
+.key-input-with-btn{display:flex;gap:8px;align-items:stretch;margin-top:8px}
+.key-input-with-btn input{margin-top:0!important;flex:1}
+.key-input-with-btn button{flex-shrink:0;white-space:nowrap}
+.inline-model-tier-select{max-width:260px!important;background:#101e33!important;border-color:#2c4466!important;font-weight:500!important}
+.custom-model-inline-row{flex-basis:100%;display:flex;gap:8px;align-items:center;padding-top:10px;border-top:1px solid #223652}
+.custom-model-inline-row input{margin-top:0!important;flex:1;min-height:36px;padding:7px 10px;font-size:13px}

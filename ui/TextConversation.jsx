@@ -261,22 +261,28 @@ export default function TextConversation({call,onTaskOpen,configuration=null,rea
  const isCallTranscribing=Boolean(liveCall.active&&(['Transcribing','Finishing recording','Finishing spoken turn','Checking transcript wording'].includes(liveCall.state)||liveCall.transcript?.status==='finalizing'));
 
  const configuredList=Object.entries(catalog?.status?.configured_providers||{}).filter(([,ok])=>ok).map(([id])=>id);
- const activeProviderLabel=provider==='auto'?(configuredList.length?`Smart Auto (${PROVIDER_LABELS[catalog?.status?.default_provider]||PROVIDER_LABELS[configuredList[0]]||'Auto'})`:'Smart Auto (No key yet)'):`${PROVIDER_LABELS[provider]||provider}${model&&model!=='auto'?' · '+model:''}`;
+ const activeProviderLabel=provider==='auto'?(configuredList.length?`Smart Auto (${PROVIDER_LABELS[catalog?.status?.default_provider]||PROVIDER_LABELS[configuredList[0]]||'Auto'})`:'Smart Auto (No key yet)'):`${PROVIDER_LABELS[provider]||provider}`;
 
  return <section className="conversation-panel text-conversation">
   <div className="text-chat-topbar">
    <div className="text-chat-title">
     {typeof onToggleSidebar==="function"&&sidebarCollapsed&&<button type="button" className="secondary compact-btn sidebar-toggle-topbar-btn" aria-label="Expand sidebar" title="Show left navigation sidebar" onClick={onToggleSidebar}>☰</button>}
-    <label className="inline-model-picker" aria-label="Active AI model">
+    <label className="inline-model-picker" aria-label="Active AI provider">
      <select className="inline-model-pill-select" disabled={busy} value={provider} onChange={e=>{
       const v=e.target.value;
       if(v==='__add_key__'){onOpenWizard?.({pathway:'cloud'});return;}
       providerRef.current=v;setProvider(v);setError('');setFailure(null);
-      const def=getModelDefaults(catalog)[v]||'auto';setModel(def);refreshModels(v);
+      const def=v==='auto'?'auto:balanced':(getModelDefaults(catalog)[v]||'auto:balanced');
+      setModel(def);refreshModels(v);
      }} title="Switch active AI provider">
       <option value="auto">✦ {activeProviderLabel}</option>
-      {configuredList.map(id=><option key={id} value={id}>● {PROVIDER_LABELS[id]||id} ({getModelDefaults(catalog)[id]||'auto'})</option>)}
+      {configuredList.map(id=><option key={id} value={id}>● {PROVIDER_LABELS[id]||id}</option>)}
       <option value="__add_key__">＋ Add API Key or Local Model…</option>
+     </select>
+    </label>
+    <label className="inline-model-picker" aria-label="Active model or Auto tier">
+     <select className="inline-model-pill-select inline-model-tier-select" disabled={busy} value={model==='auto'?'auto:balanced':model} onChange={e=>saveModelPref(provider,e.target.value)} title="Choose Auto tier (Balanced / Flagship / Fast) or an exact live model">
+      {dropdownOptions.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}
      </select>
     </label>
     <button type="button" id="pcva-live-vision-btn" className="vision-pill-btn" title="Toggle Live Screen Vision so DeskPilot can see your active windows and browser tabs" onClick={async e=>{const btn=e.currentTarget;const active=btn.classList.contains('is-active');try{const res=await call('POST','/text-chat/vision',{enabled:!active});const on=Boolean(res?.running);btn.classList.toggle('is-active',on);btn.textContent=on?'● Vision ON':'○ Vision';setTimeout(()=>composerRef.current?.focus(),30);}catch(err){setError(err.message);}}}>○ Vision</button>
@@ -378,8 +384,8 @@ export default function TextConversation({call,onTaskOpen,configuration=null,rea
       <option value="chatgpt">🔒 ChatGPT Plus OAuth {catalog?.status?.chatgpt_connected?'✓':''}</option>
      </select>
     </label>
-    <label aria-label="Model selector" className="model-select-wrap">Model
-     <select aria-label="Text model select" value={model} disabled={busy||provider==='auto'} onChange={e=>saveModelPref(provider,e.target.value)} title="Select an installed Local Ollama, Gemini, or ChatGPT model">
+    <label aria-label="Model selector" className="model-select-wrap">Model / Auto Tier
+     <select aria-label="Text model select" value={model==='auto'?'auto:balanced':model} disabled={busy} onChange={e=>saveModelPref(provider,e.target.value)} title="Choose Auto tier (Balanced / Latest Flagship / Fast) or an exact model">
       {dropdownOptions.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}
      </select>
     </label>

@@ -1,15 +1,21 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
+
+const AUTO_TIERS=[
+ {id:'auto:balanced',label:'✦ Auto · Balanced (Recommended)'},
+ {id:'auto:best',label:'✦ Auto · Latest Flagship (Best Quality)'},
+ {id:'auto:fast',label:'✦ Auto · Fast & Lightweight (Lowest Cost)'}
+];
 
 const CLOUD_LIST=[
- {id:'gemini',name:'Google Gemini',badge:'Free tier',keyUrl:'https://aistudio.google.com/apikey',keyPlaceholder:'AIzaSy...',defaultModel:'gemini-2.5-flash',baseUrl:'https://generativelanguage.googleapis.com/v1beta',models:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.5-pro','gemini-2.0-flash','gemini-flash-latest']},
- {id:'groq',name:'Groq Cloud',badge:'Free · Ultra-fast',keyUrl:'https://console.groq.com/keys',keyPlaceholder:'gsk_...',defaultModel:'llama-3.3-70b-versatile',baseUrl:'https://api.groq.com/openai/v1',models:['llama-3.3-70b-versatile','llama-3.1-8b-instant','openai/gpt-oss-20b','qwen/qwen3-32b']},
- {id:'openrouter',name:'OpenRouter',badge:'300+ models · Free',keyUrl:'https://openrouter.ai/keys',keyPlaceholder:'sk-or-v1-...',defaultModel:'meta-llama/llama-3.3-70b-instruct:free',baseUrl:'https://openrouter.ai/api/v1',models:['meta-llama/llama-3.3-70b-instruct:free','deepseek/deepseek-chat-v3-0324:free','google/gemini-2.5-flash','anthropic/claude-3.7-sonnet','openai/gpt-4o-mini']},
- {id:'openai',name:'OpenAI API',badge:'GPT-4.1 / 4o',keyUrl:'https://platform.openai.com/api-keys',keyPlaceholder:'sk-proj-...',defaultModel:'gpt-4.1-mini',baseUrl:'https://api.openai.com/v1',models:['gpt-4.1-mini','gpt-4.1','gpt-4o','gpt-4o-mini','o3-mini']},
- {id:'anthropic',name:'Anthropic Claude',badge:'Claude API',keyUrl:'https://console.anthropic.com/settings/keys',keyPlaceholder:'sk-ant-api03-...',defaultModel:'claude-sonnet-4-5',baseUrl:'https://api.anthropic.com/v1',models:['claude-sonnet-4-5','claude-3-7-sonnet-latest','claude-3-5-haiku-latest']},
- {id:'deepseek',name:'DeepSeek',badge:'V3 / R1',keyUrl:'https://platform.deepseek.com/api_keys',keyPlaceholder:'sk-...',defaultModel:'deepseek-chat',baseUrl:'https://api.deepseek.com/v1',models:['deepseek-chat','deepseek-reasoner']},
- {id:'mistral',name:'Mistral AI',badge:'Fast & EU',keyUrl:'https://console.mistral.ai/api-keys',keyPlaceholder:'Mistral API key...',defaultModel:'mistral-small-latest',baseUrl:'https://api.mistral.ai/v1',models:['mistral-small-latest','mistral-large-latest','codestral-latest']},
- {id:'xai',name:'xAI (Grok)',badge:'Grok 3',keyUrl:'https://console.x.ai/',keyPlaceholder:'xai-...',defaultModel:'grok-3-mini',baseUrl:'https://api.x.ai/v1',models:['grok-3-mini','grok-3']},
- {id:'custom',name:'Custom OpenAI API',badge:'Any URL',keyUrl:'',keyPlaceholder:'API key (if required)',defaultModel:'gpt-4o-mini',baseUrl:'https://api.together.xyz/v1',models:[]}
+ {id:'gemini',name:'Google Gemini',badge:'Free tier',keyUrl:'https://aistudio.google.com/apikey',keyPlaceholder:'AIzaSy...',defaultModel:'auto:balanced',baseUrl:'https://generativelanguage.googleapis.com/v1beta',models:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.5-pro','gemini-2.0-flash']},
+ {id:'groq',name:'Groq Cloud',badge:'Free · Ultra-fast',keyUrl:'https://console.groq.com/keys',keyPlaceholder:'gsk_...',defaultModel:'auto:balanced',baseUrl:'https://api.groq.com/openai/v1',models:['llama-3.3-70b-versatile','llama-3.1-8b-instant','openai/gpt-oss-20b','qwen/qwen3-32b']},
+ {id:'openrouter',name:'OpenRouter',badge:'300+ models · Free',keyUrl:'https://openrouter.ai/keys',keyPlaceholder:'sk-or-v1-...',defaultModel:'auto:fast',baseUrl:'https://openrouter.ai/api/v1',models:['meta-llama/llama-3.3-70b-instruct:free','deepseek/deepseek-chat-v3-0324:free','google/gemini-2.5-flash','anthropic/claude-3.7-sonnet','openai/gpt-4o-mini']},
+ {id:'openai',name:'OpenAI API',badge:'GPT-4.1 / 4o',keyUrl:'https://platform.openai.com/api-keys',keyPlaceholder:'sk-proj-...',defaultModel:'auto:balanced',baseUrl:'https://api.openai.com/v1',models:['gpt-4.1-mini','gpt-4.1','gpt-4o','gpt-4o-mini','o3-mini']},
+ {id:'anthropic',name:'Anthropic Claude',badge:'Claude API',keyUrl:'https://console.anthropic.com/settings/keys',keyPlaceholder:'sk-ant-api03-...',defaultModel:'auto:balanced',baseUrl:'https://api.anthropic.com/v1',models:['claude-sonnet-4-5','claude-3-7-sonnet-latest','claude-3-5-haiku-latest']},
+ {id:'deepseek',name:'DeepSeek',badge:'V3 / R1',keyUrl:'https://platform.deepseek.com/api_keys',keyPlaceholder:'sk-...',defaultModel:'auto:balanced',baseUrl:'https://api.deepseek.com/v1',models:['deepseek-chat','deepseek-reasoner']},
+ {id:'mistral',name:'Mistral AI',badge:'Fast & EU',keyUrl:'https://console.mistral.ai/api-keys',keyPlaceholder:'Mistral API key...',defaultModel:'auto:balanced',baseUrl:'https://api.mistral.ai/v1',models:['mistral-small-latest','mistral-large-latest','codestral-latest']},
+ {id:'xai',name:'xAI (Grok)',badge:'Grok 3',keyUrl:'https://console.x.ai/',keyPlaceholder:'xai-...',defaultModel:'auto:balanced',baseUrl:'https://api.x.ai/v1',models:['grok-3-mini','grok-3']},
+ {id:'custom',name:'Custom OpenAI API',badge:'Any URL',keyUrl:'',keyPlaceholder:'API key (if required)',defaultModel:'auto:balanced',baseUrl:'https://api.together.xyz/v1',models:[]}
 ];
 
 function detectFromKey(raw=''){
@@ -32,16 +38,20 @@ export default function SetupWizard({call,initialPathway='cloud',initialProvider
  const [model,setModel]=useState(startCloud.defaultModel);
  const [baseUrl,setBaseUrl]=useState(startCloud.baseUrl);
  const [remember,setRemember]=useState(true);
+ const [liveModels,setLiveModels]=useState([]);
+ const [liveSummary,setLiveSummary]=useState('');
+ const [fetchingModels,setFetchingModels]=useState(false);
 
  const [localEngine,setLocalEngine]=useState(initialProvider==='lmstudio'?'lmstudio':'ollama');
  const [ollamaUrl,setOllamaUrl]=useState('http://127.0.0.1:11434');
  const [lmstudioUrl,setLmstudioUrl]=useState('http://127.0.0.1:1234/v1');
  const [localScan,setLocalScan]=useState(null);
- const [localModel,setLocalModel]=useState('');
+ const [localModel,setLocalModel]=useState('auto:balanced');
 
  const [busy,setBusy]=useState(false);
  const [statusMsg,setStatusMsg]=useState('');
  const [error,setError]=useState('');
+ const fetchTimer=useRef(null);
 
  const activeMeta=CLOUD_LIST.find(x=>x.id===provider)||CLOUD_LIST[0];
 
@@ -50,28 +60,70 @@ export default function SetupWizard({call,initialPathway='cloud',initialProvider
   setProvider(meta.id);
   setModel(meta.defaultModel);
   setBaseUrl(meta.baseUrl);
+  setLiveModels([]);
+  setLiveSummary('');
   setError('');
   setStatusMsg('');
+ }
+
+ async function fetchModelsNow(targetProv=provider,targetKey=apiKey,targetBase=baseUrl){
+  const trimmedKey=String(targetKey||'').trim();
+  if(!trimmedKey&&targetProv!=='custom')return;
+  setFetchingModels(true);
+  setError('');
+  try{
+   const res=await call('POST','/providers/fetch-models',{
+    provider:targetProv,
+    key:trimmedKey||undefined,
+    baseUrl:String(targetBase||'').trim()||undefined
+   });
+   const onlyReal=(res?.models||[]).filter(m=>!String(m.id||'').startsWith('auto:'));
+   setLiveModels(onlyReal);
+   if(onlyReal.length){
+    const rec=res?.recommended||{};
+    setLiveSummary(`✓ Live-fetched ${onlyReal.length} available models (Balanced: ${rec.balanced||onlyReal[0].id} · Flagship: ${rec.best||onlyReal[0].id})`);
+   }else{
+    setLiveSummary('Connected, using Auto or custom model ID.');
+   }
+  }catch(e){
+   setLiveSummary('');
+   setError(e.message||String(e));
+  }finally{
+   setFetchingModels(false);
+  }
  }
 
  function onKeyChange(val){
   setApiKey(val);
   setError('');
+  clearTimeout(fetchTimer.current);
+  let targetProv=provider;
+  let targetBase=baseUrl;
   const hit=detectFromKey(val);
   if(hit){
    setDetectedNote(`Auto-detected ${hit.label}`);
    if(hit.id!==provider){
     const meta=CLOUD_LIST.find(x=>x.id===hit.id);
     if(meta){
+     targetProv=meta.id;
+     targetBase=meta.baseUrl;
      setProvider(meta.id);
      setModel(meta.defaultModel);
      setBaseUrl(meta.baseUrl);
+     setLiveModels([]);
+     setLiveSummary('');
     }
    }
   }else{
    setDetectedNote('');
   }
+  const clean=String(val||'').trim();
+  if(clean.length>=20){
+   fetchTimer.current=setTimeout(()=>{fetchModelsNow(targetProv,clean,targetBase);},650);
+  }
  }
+
+ useEffect(()=>()=>clearTimeout(fetchTimer.current),[]);
 
  async function scanLocal(){
   setBusy(true);setError('');setStatusMsg('');
@@ -80,11 +132,11 @@ export default function SetupWizard({call,initialPathway='cloud',initialProvider
    setLocalScan(res);
    if(res?.ollama?.online&&res.ollama.models?.length){
     setLocalEngine('ollama');
-    setLocalModel(res.ollama.models[0]);
+    setLocalModel('auto:balanced');
     setStatusMsg(`Found Ollama running with ${res.ollama.models.length} installed model(s).`);
    }else if(res?.lmstudio?.online&&res.lmstudio.models?.length){
     setLocalEngine('lmstudio');
-    setLocalModel(res.lmstudio.models[0]);
+    setLocalModel('auto:balanced');
     setStatusMsg(`Found LM Studio / local server with ${res.lmstudio.models.length} model(s).`);
    }else{
     setStatusMsg('No local model server detected yet. Start Ollama or LM Studio and click Rescan.');
@@ -100,21 +152,26 @@ export default function SetupWizard({call,initialPathway='cloud',initialProvider
   try{
    const trimmedKey=apiKey.trim();
    if(!trimmedKey&&provider!=='custom')throw Error(`Paste your ${activeMeta.name} API key first.`);
-   if(!model.trim())throw Error('Enter or select a model ID.');
+   const chosen=model.trim()||'auto:balanced';
    if(testFirst){
     setStatusMsg(`Verifying ${activeMeta.name} connection…`);
-    await call('POST','/providers/test',{provider,key:trimmedKey,model:model.trim(),baseUrl:baseUrl.trim()});
+    await call('POST','/providers/test',{provider,key:trimmedKey,model:chosen,baseUrl:baseUrl.trim()});
    }
    await call('POST','/providers/save',{
     provider,
     key:trimmedKey,
-    model:model.trim(),
+    model:chosen,
     baseUrl:baseUrl.trim(),
     remember,
     setAsDefault:true,
-    markSetupComplete:true
+    markSetupComplete:true,
+    cachedModels:liveModels.length?liveModels:undefined
    });
-   onComplete?.({provider,model:model.trim()});
+   const isKnown=AUTO_TIERS.some(t=>t.id===chosen)||liveModels.some(m=>m.id===chosen)||activeMeta.models.includes(chosen);
+   if(!isKnown&&!chosen.startsWith('auto:')){
+    await call('POST','/providers/custom-model',{provider,modelId:chosen});
+   }
+   onComplete?.({provider,model:chosen});
   }catch(e){
    setError(e.message||String(e));
    setStatusMsg('');
@@ -127,7 +184,7 @@ export default function SetupWizard({call,initialPathway='cloud',initialProvider
   setBusy(true);setError('');setStatusMsg('');
   try{
    const url=localEngine==='ollama'?ollamaUrl.trim():lmstudioUrl.trim();
-   const chosenModel=localModel.trim()||(localEngine==='ollama'?'qwen3:8b':'local-model');
+   const chosenModel=localModel.trim()||'auto:balanced';
    setStatusMsg(`Checking ${localEngine==='ollama'?'Ollama':'LM Studio'} server…`);
    await call('POST','/providers/test',{provider:localEngine,baseUrl:url,model:chosenModel});
    await call('POST','/providers/save',{
@@ -152,6 +209,8 @@ export default function SetupWizard({call,initialPathway='cloud',initialProvider
  }
 
  const activeLocalModels=localEngine==='ollama'?(localScan?.ollama?.models||[]):(localScan?.lmstudio?.models||[]);
+ const cloudDropdownModels=liveModels.length?liveModels:activeMeta.models.map(id=>({id,label:id}));
+ const allDropdownIds=new Set([...AUTO_TIERS.map(t=>t.id),...cloudDropdownModels.map(m=>m.id)]);
 
  return <div className="setup-wizard-backdrop" role="dialog" aria-modal="true" aria-labelledby="setup-wizard-title" onKeyDown={e=>{if(e.key==='Escape'&&!busy)closeModal();}}>
   <div className="setup-wizard-modal">
@@ -159,7 +218,7 @@ export default function SetupWizard({call,initialPathway='cloud',initialProvider
     <div>
      <span className="badge">CONNECT AI PROVIDER</span>
      <h2 id="setup-wizard-title">{initialProvider?`Update ${activeMeta.name}`:'Add an API Key or Local Model'}</h2>
-     <p>{promptMessage||'Connect any Cloud API key (free tiers available for Gemini, Groq & OpenRouter) or a Local AI model running privately on your PC. Keys are encrypted locally with Windows DPAPI.'}</p>
+     <p>{promptMessage||'Paste any Cloud API key to automatically fetch its live available models, or connect a Local AI model running privately on your PC.'}</p>
     </div>
     <button type="button" className="secondary compact-btn setup-close-btn" aria-label="Close" disabled={busy} onClick={closeModal}>✕</button>
    </header>
@@ -167,7 +226,7 @@ export default function SetupWizard({call,initialPathway='cloud',initialProvider
    <div className="setup-pathway-tabs" role="tablist" aria-label="AI connection pathway">
     <button type="button" role="tab" aria-selected={pathway==='cloud'} className={'setup-pathway-card'+(pathway==='cloud'?' is-active':'')} onClick={()=>{setPathway('cloud');setError('');setStatusMsg('');}}>
      <strong>☁️ Cloud API Key</strong>
-     <small>Gemini (Free), Groq (Free), OpenRouter, OpenAI, Claude, DeepSeek, Mistral, xAI, or Custom URL</small>
+     <small>Auto-fetches live models for Gemini (Free), Groq (Free), OpenRouter, OpenAI, Claude, DeepSeek, Mistral, xAI, or Custom URL</small>
     </button>
     <button type="button" role="tab" aria-selected={pathway==='local'} className={'setup-pathway-card'+(pathway==='local'?' is-active':'')} onClick={()=>{setPathway('local');setError('');setStatusMsg('');}}>
      <strong>🖥️ Local Model on PC</strong>
@@ -186,9 +245,13 @@ export default function SetupWizard({call,initialPathway='cloud',initialProvider
     <div className="setup-form-grid">
      <label>
       <span>{activeMeta.name} API Key {activeMeta.keyUrl&&<a className="setup-inline-link" href={activeMeta.keyUrl} target="_blank" rel="noopener noreferrer">Get API key ↗</a>}</span>
-      <input type="password" autoComplete="off" autoFocus disabled={busy} value={apiKey} onChange={e=>onKeyChange(e.target.value)} placeholder={activeMeta.keyPlaceholder}/>
+      <div className="key-input-with-btn">
+       <input type="password" autoComplete="off" autoFocus disabled={busy} value={apiKey} onChange={e=>onKeyChange(e.target.value)} placeholder={activeMeta.keyPlaceholder}/>
+       <button type="button" className="secondary compact-btn" disabled={busy||fetchingModels||(!apiKey.trim()&&provider!=='custom')} onClick={()=>fetchModelsNow()}>{fetchingModels?'Fetching…':'↻ Fetch Live Models'}</button>
+      </div>
       {detectedNote&&<small className="setup-detected-pill">✓ {detectedNote}</small>}
-      {!detectedNote&&<small>Paste any Gemini (<code>AIza...</code>), Groq (<code>gsk_...</code>), OpenRouter (<code>sk-or-...</code>), Claude (<code>sk-ant-...</code>), or OpenAI (<code>sk-...</code>) key — DeskPilot auto-detects the provider.</small>}
+      {liveSummary&&<small className="setup-detected-pill">{liveSummary}</small>}
+      {!detectedNote&&!liveSummary&&<small>Paste any API key — DeskPilot auto-detects the provider and fetches live available models directly from your key.</small>}
      </label>
 
      {provider==='custom'&&<label>
@@ -197,16 +260,21 @@ export default function SetupWizard({call,initialPathway='cloud',initialProvider
      </label>}
 
      <div className="setup-two-col">
-      {activeMeta.models.length>0&&<label>
-       <span>Recommended Model</span>
-       <select disabled={busy} value={activeMeta.models.includes(model)?model:''} onChange={e=>{if(e.target.value)setModel(e.target.value);}}>
-        {activeMeta.models.map(m=><option key={m} value={m}>{m}</option>)}
-        {!activeMeta.models.includes(model)&&<option value="">Custom model ID…</option>}
-       </select>
-      </label>}
       <label>
-       <span>Model ID (editable)</span>
-       <input type="text" disabled={busy} value={model} onChange={e=>setModel(e.target.value)} placeholder={activeMeta.defaultModel}/>
+       <span>Model Selection ({liveModels.length?`${liveModels.length} Live Models`:'Auto + Presets'})</span>
+       <select disabled={busy} value={allDropdownIds.has(model)?model:''} onChange={e=>{if(e.target.value)setModel(e.target.value);}}>
+        <optgroup label="Smart Auto (Never breaks on version updates)">
+         {AUTO_TIERS.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}
+        </optgroup>
+        <optgroup label={liveModels.length?'Live Models Available on Your Key':'Fallback Presets'}>
+         {cloudDropdownModels.map(m=><option key={m.id} value={m.id}>{m.label||m.id}</option>)}
+        </optgroup>
+        {!allDropdownIds.has(model)&&<option value="">Custom manual model ID…</option>}
+       </select>
+      </label>
+      <label>
+       <span>Or Enter Any Custom Model ID</span>
+       <input type="text" disabled={busy} value={model} onChange={e=>setModel(e.target.value)} placeholder="auto:balanced or exact model ID"/>
       </label>
      </div>
 
@@ -225,11 +293,11 @@ export default function SetupWizard({call,initialPathway='cloud',initialProvider
     </div>
    </div>:<div className="setup-wizard-body">
     <div className="setup-provider-pills">
-     <button type="button" className={'setup-provider-pill'+(localEngine==='ollama'?' selected':' secondary')} onClick={()=>{setLocalEngine('ollama');const m=localScan?.ollama?.models?.[0];if(m)setLocalModel(m);}}>
+     <button type="button" className={'setup-provider-pill'+(localEngine==='ollama'?' selected':' secondary')} onClick={()=>{setLocalEngine('ollama');setLocalModel('auto:balanced');}}>
       <span>Ollama</span>
       <small>{localScan?.ollama?.online?`Online · ${localScan.ollama.models.length} models`:'Default :11434'}</small>
      </button>
-     <button type="button" className={'setup-provider-pill'+(localEngine==='lmstudio'?' selected':' secondary')} onClick={()=>{setLocalEngine('lmstudio');const m=localScan?.lmstudio?.models?.[0];if(m)setLocalModel(m);}}>
+     <button type="button" className={'setup-provider-pill'+(localEngine==='lmstudio'?' selected':' secondary')} onClick={()=>{setLocalEngine('lmstudio');setLocalModel('auto:balanced');}}>
       <span>LM Studio / Local OpenAI</span>
       <small>{localScan?.lmstudio?.online?`Online · ${localScan.lmstudio.models.length} models`:'Default :1234/v1'}</small>
      </button>
@@ -244,13 +312,18 @@ export default function SetupWizard({call,initialPathway='cloud',initialProvider
      <div className="setup-two-col">
       <label>
        <span>Detected Local Models</span>
-       <select disabled={busy||!activeLocalModels.length} value={activeLocalModels.includes(localModel)?localModel:''} onChange={e=>{if(e.target.value)setLocalModel(e.target.value);}}>
-        {activeLocalModels.length?activeLocalModels.map(m=><option key={m} value={m}>{m}</option>):<option value="">No local models detected yet</option>}
+       <select disabled={busy} value={[...AUTO_TIERS.map(t=>t.id),...activeLocalModels].includes(localModel)?localModel:''} onChange={e=>{if(e.target.value)setLocalModel(e.target.value);}}>
+        <optgroup label="Smart Auto">
+         {AUTO_TIERS.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}
+        </optgroup>
+        <optgroup label="Installed Local Models">
+         {activeLocalModels.length?activeLocalModels.map(m=><option key={m} value={m}>{m}</option>):<option value="" disabled>No local models detected yet</option>}
+        </optgroup>
        </select>
       </label>
       <label>
        <span>Or Type Exact Local Model ID</span>
-       <input type="text" disabled={busy} value={localModel} onChange={e=>setLocalModel(e.target.value)} placeholder={localEngine==='ollama'?'e.g. llama3.2, qwen3:8b':'e.g. local-model'}/>
+       <input type="text" disabled={busy} value={localModel} onChange={e=>setLocalModel(e.target.value)} placeholder="auto:balanced or llama3.2"/>
       </label>
      </div>
 

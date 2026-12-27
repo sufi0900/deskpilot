@@ -229,3 +229,67 @@ test('AppUpdater compares semver, parses SHA256SUMS, and detects newer releases'
  assert.equal(st.latestVersion,'2.2.0');
  assert.equal(st.assetName,'DeskPilot-Setup-2.2.0.exe');
 });
+
+test('Live model discovery, 3-tier Auto ranking, custom models, and 404 self-healing work cleanly',async()=>{
+ const {rankModelsForTier}=require('../desktop/provider-vault.cjs');
+ const gemIds=['gemini-2.5-pro','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'];
+ assert.equal(rankModelsForTier('gemini',gemIds,'best'),'gemini-2.5-pro');
+ assert.equal(rankModelsForTier('gemini',gemIds,'balanced'),'gemini-2.5-flash');
+ assert.equal(rankModelsForTier('gemini',gemIds,'fast'),'gemini-2.5-flash-lite');
+
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'deskpilot-live-models-'));
+ try{
+  const safe=mockSafeStorage();
+  const fetchImpl=async(url)=>{
+   const u=String(url);
+   if(u.includes('/models?pageSize=')){
+    return {
+     ok:true,
+     status:200,
+     json:async()=>({
+      models:[
+       {name:'models/gemini-2.5-pro',displayName:'Gemini 2.5 Pro',supportedGenerationMethods:['generateContent']},
+       {name:'models/gemini-2.5-flash',displayName:'Gemini 2.5 Flash',supportedGenerationMethods:['generateContent']},
+       {name:'models/gemini-2.5-flash-lite',displayName:'Gemini 2.5 Flash Lite',supportedGenerationMethods:['generateContent']},
+       {name:'models/text-embedding-004',displayName:'Embedding',supportedGenerationMethods:['embedContent']}
+      ]
+     })
+    };
+   }
+   if(u.includes('retired-model')){
+    return {ok:false,status:404,text:async()=>'{"error":{"message":"not found"}}'};
+   }
+   return {
+    ok:true,
+    status:200,
+    json:async()=>({
+     modelVersion:'gemini-2.5-flash',
+     candidates:[{finishReason:'STOP',content:{parts:[{text:'Self-healed reply OK!'}]}}],
+     usageMetadata:{promptTokenCount:10,candidatesTokenCount:5}
+    })
+   };
+  };
+  const vault=new ProviderVault({root:dir,safeStorage:safe,fetchImpl});
+  vault.save({provider:'gemini',key:'AIzaSyD1234567890abcdefghijk',model:'auto:best'});
+  const live=await vault.fetchLiveModels({provider:'gemini'});
+  assert.equal(live.source,'live');
+  assert.equal(live.count,3);
+  assert.equal(live.recommended.best,'gemini-2.5-pro');
+  assert.equal(live.recommended.balanced,'gemini-2.5-flash');
+  assert.equal(live.recommended.fast,'gemini-2.5-flash-lite');
+
+  const resolvedBest=await vault.resolveModelForExecution('gemini','auto:best');
+  assert.equal(resolvedBest,'gemini-2.5-pro');
+  vault.addCustomModel({provider:'gemini',modelId:'gemini-exp-custom-preview'});
+  assert.ok(vault.getMergedModelList('gemini').some(m=>m.id==='gemini-exp-custom-preview'));
+
+  // Test 404 self-healing on a retired model ID
+  const store=new ChatStore(path.join(dir,'chat'),safe);
+  const session=new TextSession({store,providerVault:vault,fetchImpl,enableAutoWebSearch:false});
+  const out=await session.send({text:'Hello after model retirement',provider:'gemini',model:'gemini-retired-model',webSearch:'off',fallback:false});
+  assert.equal(out.status,'replied');
+  assert.equal(out.reply,'Self-healed reply OK!');
+ }finally{
+  fs.rmSync(dir,{recursive:true,force:true});
+ }
+});

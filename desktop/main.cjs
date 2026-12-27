@@ -252,6 +252,16 @@ app.whenReady().then(async()=>{
      if(method==='POST'&&p==='/providers/test'){
        return providerVault.testConnection({...(body||{}),chatgptStatusFn:()=>request('GET','/chatgpt/status')});
      }
+     if(method==='POST'&&p==='/providers/fetch-models'){
+       const res=await providerVault.fetchLiveModels(body||{});
+       textSession.invalidateModelCatalog?.();
+       return res;
+     }
+     if(method==='POST'&&p==='/providers/custom-model'){
+       const out=body?.action==='remove'?providerVault.removeCustomModel(body||{}):providerVault.addCustomModel(body||{});
+       textSession.invalidateModelCatalog?.();
+       return out;
+     }
      throw Error('Unsupported providers request.');
    }
    if(p.startsWith('/provider/')){

@@ -13,7 +13,7 @@ const crypto=require('crypto');
 const {audit,fingerprint}=require('../audit-trace.cjs');
 const {ConversationService}=require('./service.cjs');
 const {ollamaAdapter,geminiAdapter,chatgptAdapter,openaiCompatAdapter,anthropicAdapter}=require('./adapters.cjs');
-const {PROVIDER_PRESETS,ALL_PROVIDER_IDS,CLOUD_API_PROVIDERS}=require('../provider-vault.cjs');
+const {PROVIDER_PRESETS,ALL_PROVIDER_IDS,CLOUD_API_PROVIDERS,AUTO_TIER_OPTIONS,parseAutoTier}=require('../provider-vault.cjs');
 const {textContext}=require('./text-context.cjs');
 const {localGuidance}=require('./local-guidance.cjs');
 const {shouldSearchWeb,needsSelfSearchRetry,buildSearchQuery,decomposeSearchQuery,searchWeb,buildSearchStepsTrace,repairCollapsedMarkdownTable,verifyAndEnrichWebResearchAnswer}=require('./web-search.cjs');
@@ -198,10 +198,11 @@ function resolveProviderPlan({requestedProvider='auto',requestedModel='',text=''
  const classification=classifyComplexity(text,history);
  const baseOrder=Array.isArray(preferredOrder)&&preferredOrder.length?preferredOrder:classification.order;
  const customModel=typeof requestedModel==='string'?requestedModel.trim():'';
+ const requestedTier=parseAutoTier(customModel);
  if(requestedProvider==='auto'){
   const candidates=baseOrder.map((provider,idx)=>({
    provider,
-   model:idx===0&&customModel&&customModel!=='auto'&&!customModel.includes(' ')?customModel:defaults[provider]
+   model:requestedTier?`auto:${requestedTier}`:(idx===0&&customModel&&customModel!=='auto'&&!customModel.includes(' ')?customModel:defaults[provider])
   }));
   return {mode:'auto',tier:classification.tier,reason:classification.reason,candidates};
  }
@@ -888,26 +889,26 @@ class TextSession{
   const configuredProviders={};
   for(const id of CLOUD_API_PROVIDERS){
    if(id==='gemini')continue;
-   const preset=PROVIDER_PRESETS[id];
-   const cfg=this.providerVault?.getProviderConfig?.(id);
-   const list=[...(preset?.models||[])];
-   if(cfg?.model&&!list.some(x=>x.id===cfg.model)){
-    list.unshift({id:cfg.model,label:`${cfg.model} (Configured)`});
+   if(this.providerVault?.getMergedModelList){
+    vaultCatalog[id]=this.providerVault.getMergedModelList(id);
+   }else{
+    const preset=PROVIDER_PRESETS[id];
+    vaultCatalog[id]=[...AUTO_TIER_OPTIONS,...(preset?.models||[])];
    }
-   vaultCatalog[id]=list;
    configuredProviders[id]=Boolean(this.providerVault?.isConfigured?.(id));
   }
+  const mergedGemini=this.providerVault?.getMergedModelList?this.providerVault.getMergedModelList('gemini'):[...AUTO_TIER_OPTIONS,...gemini];
   configuredProviders.gemini=geminiConfigured;
   configuredProviders.chatgpt=chatgptConnected;
   configuredProviders.ollama=ollamaOnline&&ollama.length>0;
   configuredProviders.lmstudio=lmstudioOnline&&lmstudio.length>0;
   return {
-   auto:[{id:'auto',label:'auto (Smart Auto: Your Configured Cloud Keys ➔ Local Model)'}],
+   auto:[...AUTO_TIER_OPTIONS],
    chatgpt,
-   gemini,
+   gemini:mergedGemini,
    ...vaultCatalog,
-   lmstudio,
-   ollama,
+   lmstudio:[...AUTO_TIER_OPTIONS,...lmstudio],
+   ollama:[...AUTO_TIER_OPTIONS,...ollama],
    status:{
     chatgpt_connected:chatgptConnected,
     gemini_configured:geminiConfigured,
@@ -1520,6 +1521,12 @@ class TextSession{
     c.phase=candidate.provider==='ollama'?'loading_model':'replying';
     try{
      const executeCandidateTurn=async(activeSearch,currentWebResult,revision='')=>{
+      if(candidate.provider!=='chatgpt'&&parseAutoTier(candidate.model)&&this.providerVault?.resolveModelForExecution){
+       try{
+        const resolved=await this.providerVault.resolveModelForExecution(candidate.provider,candidate.model);
+        if(resolved&&!parseAutoTier(resolved))candidate.model=resolved;
+       }catch{}
+      }
       let adapter;
       if(candidate.provider==='ollama'){
        const isMultiCandidate=useFailover&&plan.candidates.length>1;
@@ -1651,6 +1658,16 @@ class TextSession{
      };
 
      let result=await executeCandidateTurn(searchActive,webResult);
+     if(result?.status==='failed'&&/_HTTP_404$/.test(String(result.error_code||''))&&candidate.provider!=='chatgpt'&&this.providerVault?.fetchLiveModels){
+      try{
+       const refreshed=await this.providerVault.fetchLiveModels({provider:candidate.provider});
+       const replacement=refreshed?.recommended?.balanced||refreshed?.recommended?.fast||refreshed?.recommended?.best;
+       if(replacement&&replacement!==candidate.model){
+        candidate.model=replacement;
+        result=await executeCandidateTurn(searchActive,webResult);
+       }
+      }catch{}
+     }
      if(this.current!==c||c.controller.signal.aborted)return {status:'cancelled'};
 
      if(!reaction&&!echoFeedback&&result.status==='replied'&&!/\b(?:repeat|quote|copy|echo|transcribe|verbatim|say exactly|translate|spell|proofread)\b/i.test(text)){
