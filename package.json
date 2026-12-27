@@ -1,7 +1,7 @@
 {
   "name": "deskpilot",
   "productName": "DeskPilot",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Local-first autonomous Windows AI workstation agent — chat, voice, browser research, files, screen capture, scheduler, and coding.",
   "private": true,
   "main": "desktop/main.cjs",
