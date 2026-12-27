@@ -291,7 +291,7 @@ export default function SettingsOverview({configuration,health,disabled,onConfig
      <dt>Workspace</dt>
      <dd className="settings-path">{health?.workspace||'Checking…'}</dd>
      <dt>Local Whisper input</dt>
-     <dd>{health?.voice_ready?'Installed':'Optional · install via Setup-Voice.ps1'}</dd>
+     <dd>{health?.voice_ready?'Installed':'Optional · use free Groq Voice for instant setup'}</dd>
     </dl>
    </details>
    <div id="session-settings-slot"/>

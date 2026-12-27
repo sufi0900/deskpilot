@@ -1456,3 +1456,11 @@ textarea[aria-label="Review captured transcript"] {
 .update-notes-box{padding:12px 14px;border-radius:12px;background:#0d1727;border:1px solid #243854}
 .update-notes-box summary{font-weight:600;color:#d6e6ff;font-size:13.5px}
 .update-notes-pre{margin:10px 0 0!important;padding:0!important;background:transparent!important;max-height:200px!important;font-family:inherit!important;font-size:13px!important;line-height:1.55;color:#b8c9e0}
+
+
+/* v2.4.0 — Inline Voice Setup Card */
+.inline-voice-setup-card{flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding:14px 16px!important;border-radius:14px!important;background:linear-gradient(145deg,#13233b,#0f1c2f)!important;border:1px solid #3c6ca8!important}
+.inline-voice-setup-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.inline-voice-setup-header strong{display:block;font-size:14px;color:#f0f6ff;margin-bottom:4px}
+.inline-voice-setup-header p{margin:0;font-size:12.5px;color:#b8c9e0;line-height:1.5}
+.inline-voice-setup-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}

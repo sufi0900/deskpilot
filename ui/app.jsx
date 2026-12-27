@@ -171,7 +171,13 @@ function App(){
    initialPathway={wizardModal.pathway}
    initialProvider={wizardModal.provider}
    promptMessage={wizardModal.promptMessage}
-   onComplete={()=>{setWizardModal(null);setProvidersVersion(v=>v+1);}}
+   onComplete={saved=>{
+    setWizardModal(null);
+    setProvidersVersion(v=>v+1);
+    if(saved?.provider==='groq'&&!health?.voice_ready){
+     saveCallSettings({...callSettings,input:'groq'});
+    }
+   }}
    onClose={()=>setWizardModal(null)}
   />}
   {showUpdateModal&&updateInfo&&<UpdateModal

@@ -120,8 +120,8 @@ export async function checkLocalRecognition({call,capture,device='',language='en
  const cancelled=()=>({status:'cancelled'});
  if(!['auto','en','ur'].includes(language))throw Error('Choose a supported recognition language.');
  const health=input==='groq'?await call('GET','/provider/groq/status'):await call('GET','/health');if(!isCurrent())return cancelled();
- if(input==='groq'&&!health.configured)throw Error('Configure your Groq API key in Voice settings first.');
- if(input!=='groq'&&!health.voice_ready)throw Error('Local Whisper model is missing. Run Setup-Voice.ps1, then restart the app.');
+ if(input==='groq'&&!health.configured){const e=Error('Groq API key needed for fast cloud voice input.');e.code='GROQ_VOICE_KEY_MISSING';throw e;}
+ if(input!=='groq'&&!health.voice_ready){const e=Error('Offline voice model is not installed on this PC. Switch to free Groq Voice for instant speech-to-text.');e.code='LOCAL_VOICE_MISSING';throw e;}
  const result=await capture.start(device);if(!isCurrent())return cancelled();if(result.status!=='recorded')return result;
  onState(input==='groq'?'Transcribing your recording…':'Recognizing locally — this may take a moment');
  const bytes=Array.from(new Uint8Array(await result.blob.arrayBuffer()));if(!isCurrent())return cancelled();
