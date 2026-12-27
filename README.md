@@ -19,7 +19,7 @@ DeskPilot combines an **Electron + React 19** desktop interface with a local **P
 
 ## Quick Start (Windows Installer — Recommended)
 
-1. Download **`DeskPilot-Setup-1.0.1.exe`** from the [Latest GitHub Release](https://github.com/sufi0900/deskpilot/releases/latest).
+1. Download **`DeskPilot-Setup-1.0.2.exe`** from the [Latest GitHub Release](https://github.com/sufi0900/deskpilot/releases/latest).
 2. Run the per-user installer (no Python or Node.js installation required).
 3. Launch **DeskPilot**, choose your AI provider (**Local Ollama**, **Gemini**, **ChatGPT**, or **Groq**) in Settings, and start chatting or speaking to your PC.
 
