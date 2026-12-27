@@ -4,7 +4,7 @@ import React,{useState,useEffect} from 'react';
 const inputLabel={gemini:'Gemini Live',groq:'Groq transcription',local:'Local Whisper'};
 const CLOUD_ORDER=['gemini','groq','openrouter','openai','anthropic','deepseek','mistral','xai','custom'];
 
-export default function SettingsOverview({configuration,health,disabled,onConfigure,onReconnect,onOpenWizard,onProvidersChanged,onExportDiagnostics,showDevTelemetry=false,onToggleDevTelemetry=null,providersVersion=0,call,children}){
+export default function SettingsOverview({configuration,health,disabled,onConfigure,onReconnect,onOpenWizard,onProvidersChanged,onExportDiagnostics,updateInfo=null,onCheckUpdates=null,onInstallUpdate=null,showDevTelemetry=false,onToggleDevTelemetry=null,providersVersion=0,call,children}){
  const c=configuration;
  const [hub,setHub]=useState(null);
  const [busy,setBusy]=useState(false);
@@ -210,6 +210,26 @@ export default function SettingsOverview({configuration,health,disabled,onConfig
   </section>
 
   <StorageOverview call={call}/>
+
+  <section className="settings-secondary" aria-label="App Updates">
+   <div className="settings-card-heading">
+    <div>
+     <h3>App Updates (1-Click In-App Upgrade)</h3>
+     <p>{updateInfo?.updateAvailable?`DeskPilot v${updateInfo.latestVersion} is ready to install — downloads, verifies SHA-256, updates in-place, and restarts automatically.`:updateInfo?.status==='up_to_date'?`You are on the latest version (v${updateInfo.currentVersion}).`:'Check GitHub Releases for the latest DeskPilot version.'}</p>
+    </div>
+    <span className={'connection-badge '+(updateInfo?.updateAvailable?'update-ready':'connected')}>{updateInfo?.updateAvailable?`v${updateInfo.latestVersion} available`:`v${updateInfo?.currentVersion||'2.1.0'}`}</span>
+   </div>
+   {['downloading','verifying','installing'].includes(updateInfo?.status)&&<div className="update-progress-wrap">
+    <div className="update-progress-bar"><div className="update-progress-fill" style={{width:`${updateInfo.percent||0}%`}}/></div>
+    <small>{updateInfo.status==='downloading'?`Downloading update… ${updateInfo.percent||0}%`:updateInfo.status==='verifying'?'Verifying SHA-256 cryptographic checksum…':'Installing update and restarting DeskPilot…'}</small>
+   </div>}
+   {updateInfo?.error&&<p className="error">{updateInfo.error}</p>}
+   <div className="row" style={{marginTop:'12px'}}>
+    {updateInfo?.updateAvailable&&typeof onInstallUpdate==='function'&&<button type="button" disabled={['downloading','verifying','installing'].includes(updateInfo?.status)} onClick={onInstallUpdate}>{['downloading','verifying','installing'].includes(updateInfo?.status)?'Updating…':`⬇ Update & Restart to v${updateInfo.latestVersion}`}</button>}
+    {typeof onCheckUpdates==='function'&&<button type="button" className="secondary compact-btn" disabled={['checking','downloading','verifying','installing'].includes(updateInfo?.status)} onClick={onCheckUpdates}>{updateInfo?.status==='checking'?'Checking…':'↻ Check for Updates'}</button>}
+    {updateInfo?.releaseUrl&&<a className="setup-inline-link" style={{alignSelf:'center'}} href={updateInfo.releaseUrl} target="_blank" rel="noopener noreferrer">View release notes ↗</a>}
+   </div>
+  </section>
 
   <section className="settings-secondary" aria-label="System and Advanced">
    <div className="settings-card-heading">

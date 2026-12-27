@@ -1,17 +1,49 @@
 const {ConversationController}=require('./conversation-controller.cjs');
 const {preferNaturalReply,verifyVoiceWording}=require('./reply-grounding.cjs');
 const {app,net,BrowserWindow,ipcMain,session,desktopCapturer,safeStorage,screen,nativeImage,shell}=require('electron');
-const {spawn}=require('child_process'),crypto=require('crypto'),path=require('path'),fs=require('fs');
+const {spawn,execFileSync}=require('child_process'),crypto=require('crypto'),path=require('path'),fs=require('fs'),nodeNet=require('net');
 const {KeyStore,GeminiBridge,trace}=require('./gemini.cjs');
 const {configureAudit}=require('./audit-trace.cjs');
 const {behaviorManifest}=require('./behavior-manifest.cjs');
 const {decodeResponse}=require('./network-diagnostics.cjs');
-let transcriptRefiner,gemini,keyStore,reasoningProvider,providerVault,speechOutput,chatStore,cf2,textSession,unifiedCall;
+const {AppUpdater}=require('./updater.cjs');
+let transcriptRefiner,gemini,keyStore,reasoningProvider,providerVault,appUpdater,speechOutput,chatStore,cf2,textSession,unifiedCall;
 const root=path.resolve(__dirname,'..'),token=crypto.randomBytes(32).toString('hex');let child,win;let quitting=false;
-if(!app.requestSingleInstanceLock())app.exit(0);
 const defaultBaseData=app.isPackaged?path.join(process.env.LOCALAPPDATA||app.getPath('appData'),'DeskPilot','data'):path.join(root,'data');
 const desktopData=path.join(process.env.VOICE_AGENT_DATA||defaultBaseData,'DesktopProfile');fs.mkdirSync(desktopData,{recursive:true});app.setPath('userData',desktopData);
-const endpoint='http://127.0.0.1:8776';
+if(!app.requestSingleInstanceLock())app.exit(0);
+let endpoint='http://127.0.0.1:8776';
+function findAvailablePort(preferred=8776){
+ return new Promise(resolve=>{
+  const tryBind=port=>{
+   const srv=nodeNet.createServer();
+   srv.unref();
+   srv.once('error',()=>{
+    if(port!==0)tryBind(0);
+    else resolve(preferred);
+   });
+   srv.listen(port,'127.0.0.1',()=>{
+    const addr=srv.address();
+    const chosen=typeof addr==='object'&&addr?addr.port:preferred;
+    srv.close(()=>resolve(chosen));
+   });
+  };
+  tryBind(preferred);
+ });
+}
+function killChildTree(){
+ if(!child||child.killed)return;
+ const pid=child.pid;
+ try{
+  if(process.platform==='win32'&&pid){
+   execFileSync('taskkill',['/F','/T','/PID',String(pid)],{stdio:'ignore',windowsHide:true,timeout:3000});
+  }else{
+   child.kill();
+  }
+ }catch{
+  try{child.kill();}catch{}
+ }
+}
 const {assertAllowed}=require('./backend-routes.cjs');
 async function request(method,p,body){
  assertAllowed(method,p);
@@ -29,7 +61,7 @@ async function request(method,p,body){
  const fetchOpts=()=>({method,signal:AbortSignal.timeout(p==='/health'?3000:voice?(purpose==='activity'?3000:purpose==='preview'?60000:600000):600000),headers:{'X-Agent-Token':token,'Content-Type':voice?'application/octet-stream':'application/json',...(voice?{'X-Speech-Purpose':purpose}:{}),...(voice&&body?.session?{'X-Voice-Session':body.session,'X-Voice-Sequence':String(body.sequence)}:{}),...(voice&&language?{'X-Speech-Language':language}:{})},body:method==='POST'?(voice?Buffer.from(recording):JSON.stringify(body||{})):undefined});let response;try{response=await fetch(endpoint+p,fetchOpts());}catch(fErr){if(p!=='/browser/personal-tabs'&&/ECONNRESET|fetch failed/i.test(String(fErr?.message||fErr?.cause?.code||''))){await new Promise(r=>setTimeout(r,60));response=await fetch(endpoint+p,fetchOpts());}else throw fErr;}
  if(logged)trace('engine.response',{route:p.replace(/[a-f0-9]{24}/g,':session'),httpStatus:response.status,requestId:response.headers.get('X-Request-ID'),elapsedMs:Date.now()-started});const decoded=await decodeResponse(response);
  if(method==='POST'&&p==='/practice/browser'){
-  if(!/^http:\/\/127\.0\.0\.1:8776\/practice\/[a-f0-9]{24}$/.test(decoded.url))throw Error('Invalid local practice address.');
+  if(!/^http:\/\/127\.0\.0\.1:\d+\/practice\/[a-f0-9]{24}$/.test(decoded.url))throw Error('Invalid local practice address.');
   await shell.openExternal(decoded.url);
  }
  return historySeed?{...decoded,history_seed:historySeed}:decoded;
@@ -43,21 +75,56 @@ app.whenReady().then(async()=>{
  if(!usePackagedBackend&&!fs.existsSync(python)){dialog.showErrorBox('Setup required','Run Setup.ps1 in this project folder first.');return app.quit();}
  const data=process.env.VOICE_AGENT_DATA||defaultBaseData;fs.mkdirSync(data,{recursive:true});const auditLog=configureAudit(data);auditLog.add('application.started',{manifest_id:behaviorManifest(root).id});
  try{require('./conversation-core/aci-world-state-index.cjs').globalAciWorldStateIndex.startBootIndexer({intervalMs:4000});}catch{}
- const backendLogger=require('./backend-log.cjs').backendLog(data);
- const backendBin=usePackagedBackend?packagedEngine:python;
- const backendArgs=usePackagedBackend?[]:['-m','uvicorn','agent.server:create_app','--factory','--host','127.0.0.1','--port','8776'];
- const backendCwd=usePackagedBackend?path.dirname(packagedEngine):root;
- child=spawn(backendBin,backendArgs,{cwd:backendCwd,env:{...process.env,VOICE_AGENT_TOKEN:token,VOICE_AGENT_DATA:data},stdio:['ignore','pipe','pipe'],windowsHide:true});
- child.stdout.on('data',chunk=>backendLogger.write(chunk));child.stderr.on('data',chunk=>backendLogger.write(chunk));child.on('close',()=>backendLogger.close());
- child.on('error',()=>{dialog.showErrorBox('Agent failed','Could not start Python. Run Setup.ps1 again.');app.quit();});
- let healthy=false;
- for(let i=0;i<60;i++){try{await request('GET','/health');healthy=true;break;}catch{}await new Promise(r=>setTimeout(r,250));}
- if(!healthy){dialog.showErrorBox('Agent unavailable','The engine did not start. Check data/backend.log. Port 8776 may be occupied.');return app.quit();}
+ const iconCandidates=[
+  app.isPackaged?path.join(process.resourcesPath,'assets','deskpilot.ico'):null,
+  path.join(root,'assets','deskpilot.ico')
+ ].filter(Boolean);
+ const windowIcon=iconCandidates.find(p=>fs.existsSync(p));
  session.defaultSession.setPermissionRequestHandler((contents,permission,callback)=>callback(permission==='media'&&contents===win?.webContents&&contents.getURL().startsWith('file://')));
- win=new BrowserWindow({width:1100,height:800,minWidth:720,minHeight:600,backgroundColor:'#101827',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ win=new BrowserWindow({width:1180,height:820,minWidth:760,minHeight:600,backgroundColor:'#0c1420',...(windowIcon?{icon:windowIcon}:{}),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  const releaseTitle='DeskPilot '+app.getVersion();
  win.on('page-title-updated',event=>event.preventDefault());
  win.setTitle(releaseTitle);
+ win.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent('<!doctype html><html><body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#0c1420;color:#e8eef9;font-family:Segoe UI,Arial,sans-serif"><div style="text-align:center"><div style="width:48px;height:48px;border-radius:14px;margin:0 auto 16px;background:linear-gradient(135deg,#6ea8ff,#54e0c5);color:#091322;font-weight:800;font-size:24px;line-height:48px">D</div><div style="font-size:18px;font-weight:600">Starting DeskPilot…</div><div style="font-size:13px;color:#8fa6c7;margin-top:8px">Initializing local workstation engine</div></div></body></html>')).catch(()=>{});
+ const enginePort=await findAvailablePort(8776);
+ endpoint=`http://127.0.0.1:${enginePort}`;
+ const backendLogger=require('./backend-log.cjs').backendLog(data);
+ const backendBin=usePackagedBackend?packagedEngine:python;
+ const backendArgs=usePackagedBackend?[]:['-m','uvicorn','agent.server:create_app','--factory','--host','127.0.0.1','--port',String(enginePort)];
+ const backendCwd=usePackagedBackend?path.dirname(packagedEngine):root;
+ let childExitedEarly=false;let childExitCode=null;
+ child=spawn(backendBin,backendArgs,{cwd:backendCwd,env:{...process.env,DESKPILOT_PORT:String(enginePort),VOICE_AGENT_TOKEN:token,VOICE_AGENT_DATA:data},stdio:['ignore','pipe','pipe'],windowsHide:true});
+ child.stdout.on('data',chunk=>backendLogger.write(chunk));child.stderr.on('data',chunk=>backendLogger.write(chunk));child.on('close',code=>{childExitedEarly=true;childExitCode=code;backendLogger.close();});
+ child.on('error',()=>{dialog.showErrorBox('Agent failed','Could not start DeskPilot engine. Reinstall DeskPilot onto your main drive (C:).');app.quit();});
+ let healthy=false;
+ for(let i=0;i<180;i++){
+  if(childExitedEarly)break;
+  try{await request('GET','/health');healthy=true;break;}catch{}
+  await new Promise(r=>setTimeout(r,250));
+ }
+ if(!healthy){
+  let logHint='';
+  try{
+   const logFile=path.join(data,'backend.log');
+   if(fs.existsSync(logFile)){
+    const lines=fs.readFileSync(logFile,'utf8').trim().split(/\r?\n/).slice(-5).join('\n');
+    if(lines)logHint='\n\nLast engine log:\n'+lines;
+   }
+  }catch{}
+  const detail=childExitedEarly?`The local engine exited early (code ${childExitCode}).`:'The local engine did not respond in time.';
+  dialog.showErrorBox('DeskPilot engine unavailable',`${detail}${logHint}\n\nIf DeskPilot is installed on an external or failing HDD, try reinstalling onto your C: drive.`);
+  killChildTree();
+  return app.quit();
+ }
+ appUpdater=new AppUpdater({
+  currentVersion:app.getVersion(),
+  isPackaged:app.isPackaged,
+  installDir:app.isPackaged?path.dirname(process.execPath):root,
+  exePath:process.execPath,
+  fetchImpl:fetch,
+  onBeforeInstall:async()=>{killChildTree();},
+  onQuit:()=>{quitting=true;app.exit(0);}
+ });
  keyStore=new KeyStore(data,safeStorage);
  reasoningProvider=new (require('./reasoning-provider.cjs').ReasoningProvider)({root:data,safeStorage,request});
  const sharedTextFetch=require('./conversation-core/text-transport.cjs').textTransport({nodeFetch:fetch,chromiumFetch:(url,options)=>net.fetch(url,options)});
@@ -143,6 +210,12 @@ app.whenReady().then(async()=>{
      }
      throw Error('Unsupported speech request.');
    }
+   if(p.startsWith('/updater/')){
+     if(method==='GET'&&p==='/updater/status')return appUpdater.getStatus();
+     if(method==='POST'&&p==='/updater/check')return appUpdater.check();
+     if(method==='POST'&&p==='/updater/install')return appUpdater.downloadAndInstall();
+     throw Error('Unsupported updater request.');
+   }
    if(p.startsWith('/providers/')){
      if(method==='GET'&&p==='/providers/status'){
        const base=providerVault.statusSync();
@@ -227,5 +300,5 @@ app.on('window-all-closed',()=>app.quit());
 app.on('before-quit',event=>{
  if(quitting)return;event.preventDefault();quitting=true;cf2?.cancel();speechOutput?.cancel();speechOutput?.piper?.close();
  try{require('./conversation-core/aci-world-state-index.cjs').globalAciWorldStateIndex.stopBootIndexer();}catch{}
- unifiedCall?.end();textSession?.cancel();Promise.race([Promise.all([gemini?.stop(),reasoningProvider?.end()]).then(()=>request('POST','/stop')),new Promise(r=>setTimeout(r,1500))]).finally(()=>{if(child)child.kill();app.quit();});
+ unifiedCall?.end();textSession?.cancel();Promise.race([Promise.all([gemini?.stop(),reasoningProvider?.end()]).then(()=>request('POST','/stop')),new Promise(r=>setTimeout(r,1500))]).finally(()=>{killChildTree();app.quit();});
 });

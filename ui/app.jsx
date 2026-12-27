@@ -47,8 +47,36 @@ function App(){
  const [wizardModal,setWizardModal]=useState(null);
  const [providersVersion,setProvidersVersion]=useState(0);
  const [hasProviderConnected,setHasProviderConnected]=useState(null);
+ const [updateInfo,setUpdateInfo]=useState(null);
  const [showDevTelemetry,setShowDevTelemetry]=useState(()=>{try{return localStorage.getItem('deskpilot-dev-telemetry')==='true';}catch{return false;}});
  function toggleDevTelemetry(val){setShowDevTelemetry(Boolean(val));try{localStorage.setItem('deskpilot-dev-telemetry',String(Boolean(val)));}catch{}}
+
+ async function checkForUpdates(){
+  try{
+   const res=await call('POST','/updater/check');
+   if(res)setUpdateInfo(res);
+   return res;
+  }catch(e){setError(e.message);return null;}
+ }
+
+ async function installUpdate(){
+  setError('');
+  let poll=setInterval(async()=>{
+   try{
+    const st=await call('GET','/updater/status');
+    if(st)setUpdateInfo(st);
+   }catch{}
+  },350);
+  try{
+   const res=await call('POST','/updater/install');
+   if(res)setUpdateInfo(res);
+  }catch(e){
+   setError(e.message);
+   try{const st=await call('GET','/updater/status');if(st)setUpdateInfo(st);}catch{}
+  }finally{
+   clearInterval(poll);
+  }
+ }
 
  const [callSettings,setCallSettings]=useState(()=>{try{const v=JSON.parse(localStorage.getItem('pcva-unified-call-settings'));if(v&&['local','groq'].includes(v.input)&&['windows','piper','groq','gemini'].includes(v.output?.provider))return v;}catch{}return {input:configuration.input==='groq'?'groq':'local',output:configuration.output.provider!=='live'?configuration.output:{provider:'windows',language:'English',model:'',voice:''}};});
  function saveCallSettings(v){setCallSettings(v);localStorage.setItem('pcva-unified-call-settings',JSON.stringify(v));}
@@ -81,7 +109,7 @@ function App(){
   if(configuration.reasoning==='ollama'){try{setModels((await call('GET','/models')).models);}catch{}}
  }
 
- useEffect(()=>{perform(refresh);return()=>{clearTimeout(timer.current);stream.current?.getTracks().forEach(t=>t.stop());};},[]);
+ useEffect(()=>{perform(refresh);const upTimer=setTimeout(()=>{checkForUpdates();},4000);return()=>{clearTimeout(upTimer);clearTimeout(timer.current);stream.current?.getTracks().forEach(t=>t.stop());};},[]);
  useEffect(()=>{if(providersVersion>0)checkProviderStatus();},[providersVersion]);
  useEffect(()=>{if(task?.status!=='running')return;let active=true;const id=setInterval(async()=>{try{const next=await call('GET','/tasks/'+task.id);if(active){setTask(next);if(next.status!=='running')setHistory(await call('GET','/tasks'));}}catch(e){if(active)setError(e.message);}},700);return()=>{active=false;clearInterval(id);};},[task?.id,task?.status]);
  useEffect(()=>{if(speak&&!liveActive&&task?.status==='completed'&&lastSpoken.current!==task.id){lastSpoken.current=task.id;const u=new SpeechSynthesisUtterance(task.result);u.lang='en-US';speechSynthesis.speak(u);}},[task,speak,liveActive]);
@@ -128,6 +156,9 @@ function App(){
    </div>
 
    <div className="nav-bottom-group">
+    {updateInfo?.updateAvailable&&<button type="button" className="nav-update-pill" disabled={['downloading','verifying','installing'].includes(updateInfo.status)} onClick={installUpdate} title={`Download, verify SHA-256, and update DeskPilot to v${updateInfo.latestVersion}`}>
+     <span>{updateInfo.status==='downloading'?`⬇ Updating ${updateInfo.percent||0}%`:updateInfo.status==='verifying'?'✓ Verifying SHA-256…':updateInfo.status==='installing'?'↻ Restarting…':`⬆ Update to v${updateInfo.latestVersion}`}</span>
+    </button>}
     <button aria-current={panel==="Settings"?"page":undefined} className={"nav-settings-btn "+(panel==="Settings"?"selected":"secondary")} onClick={()=>setPanel("Settings")}>
      <span className="nav-symbol" aria-hidden="true">🔑</span>
      <span className="nav-settings-label">Models &amp; Settings</span>
@@ -156,6 +187,9 @@ function App(){
      health={health}
      disabled={liveActive||busy||running}
      providersVersion={providersVersion}
+     updateInfo={updateInfo}
+     onCheckUpdates={checkForUpdates}
+     onInstallUpdate={installUpdate}
      showDevTelemetry={showDevTelemetry}
      onToggleDevTelemetry={toggleDevTelemetry}
      onExportDiagnostics={()=>perform(exportDiagnostics)}

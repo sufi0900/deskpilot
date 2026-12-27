@@ -179,8 +179,11 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "DeskPilot",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
     }
   }
 }

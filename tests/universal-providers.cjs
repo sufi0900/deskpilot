@@ -181,6 +181,7 @@ test('All desktop/main.cjs startup modules load cleanly without missing requires
   '../desktop/communication-qualification.cjs',
   '../desktop/chat-store.cjs',
   '../desktop/provider-vault.cjs',
+  '../desktop/updater.cjs',
   '../desktop/reasoning-provider.cjs',
   '../desktop/speech-output.cjs',
   '../desktop/piper-output.cjs',
@@ -197,4 +198,34 @@ test('All desktop/main.cjs startup modules load cleanly without missing requires
  for(const mod of startupModules){
   assert.doesNotThrow(()=>require(mod),`Failed to load startup module: ${mod}`);
  }
+});
+
+test('AppUpdater compares semver, parses SHA256SUMS, and detects newer releases',async()=>{
+ const {AppUpdater,isNewerVersion,parseSha256Sums}=require('../desktop/updater.cjs');
+ assert.equal(isNewerVersion('2.2.0','2.1.0'),true);
+ assert.equal(isNewerVersion('2.1.0','2.1.0'),false);
+ assert.equal(isNewerVersion('2.0.9','2.1.0'),false);
+ const sampleHash='a'.repeat(64);
+ assert.equal(parseSha256Sums(`${sampleHash}  DeskPilot-Setup-2.2.0.exe\n`,'DeskPilot-Setup-2.2.0.exe'),sampleHash);
+ const updater=new AppUpdater({
+  currentVersion:'2.1.0',
+  isPackaged:true,
+  fetchImpl:async()=>({
+   ok:true,
+   status:200,
+   json:async()=>({
+    tag_name:'v2.2.0',
+    html_url:'https://github.com/sufi0900/deskpilot/releases/tag/v2.2.0',
+    assets:[
+     {name:'DeskPilot-Setup-2.2.0.exe',size:160000000,browser_download_url:'https://example.com/DeskPilot-Setup-2.2.0.exe'},
+     {name:'SHA256SUMS.txt',size:90,browser_download_url:'https://example.com/SHA256SUMS.txt'}
+    ]
+   })
+  })
+ });
+ const st=await updater.check();
+ assert.equal(st.status,'available');
+ assert.equal(st.updateAvailable,true);
+ assert.equal(st.latestVersion,'2.2.0');
+ assert.equal(st.assetName,'DeskPilot-Setup-2.2.0.exe');
 });

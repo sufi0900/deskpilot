@@ -1425,3 +1425,11 @@ textarea[aria-label="Review captured transcript"] {
 .setup-wizard-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .setup-close-btn{min-height:34px!important;padding:6px 11px!important;border-radius:8px!important}
 .advanced-toggles{margin-top:14px}
+
+
+/* v2.1.0 — 1-Click In-App Auto-Updater Styles */
+.nav-update-pill{background:linear-gradient(135deg,#2c6ef2,#20b89e)!important;color:#06121f!important;font-weight:700!important;justify-content:center!important;padding:10px 12px!important;border-radius:10px!important;font-size:12.5px!important;box-shadow:0 4px 16px rgba(32,184,158,.28)}
+.connection-badge.update-ready{background:#183354;border-color:#4c8ce0;color:#b8dcff}
+.update-progress-wrap{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.update-progress-bar{height:8px;border-radius:999px;background:#0b1525;border:1px solid #294163;overflow:hidden}
+.update-progress-fill{height:100%;background:linear-gradient(90deg,#6ea8ff,#54e0c5);transition:width .25s ease}
