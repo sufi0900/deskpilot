@@ -357,8 +357,34 @@ test('AppUpdater supports 2-step download with Range resume, SHA-256 verify, and
   assert.equal(just.fromVersion,'2.2.0');
   assert.equal(just.currentVersion,'2.3.0');
   assert.equal(fs.existsSync(path.join(dir,'pending-update.json')),false);
+  // Test user-initiated Pause / Cancel never reports a network error
+  const up3=new AppUpdater({
+   currentVersion:'2.3.0',
+   dataDir:dir,
+   isPackaged:true,
+   fetchImpl:async(url)=>{
+    if(String(url).includes('api.github.com')){
+     return {ok:true,status:200,json:async()=>({tag_name:'v2.5.0',assets:[{name:'DeskPilot-Setup-2.5.0.exe',size:100,browser_download_url:'https://example.com/setup.exe'}]})};
+    }
+    return {
+     ok:true,status:200,
+     headers:{get:k=>k.toLowerCase()==='content-length'?'100':null},
+     body:{getReader:()=>({read:()=>new Promise(resolve=>setTimeout(()=>resolve({done:false,value:Buffer.alloc(10)}),80)),cancel:async()=>{}})}
+    };
+   }
+  });
+  await up3.check();
+  const dlPromise=up3.download();
+  await new Promise(r=>setTimeout(r,20));
+  const paused=up3.cancelDownload();
+  assert.equal(paused.status,'paused');
+  assert.equal(paused.error,null);
+  const donePaused=await dlPromise;
+  assert.equal(donePaused.status,'paused');
+  assert.equal(donePaused.error,null);
  }finally{
   fs.rmSync(dir,{recursive:true,force:true});
   try{fs.unlinkSync(path.join(os.tmpdir(),'DeskPilot-Update','DeskPilot-Setup-2.3.0.exe'));}catch{}
+  try{fs.unlinkSync(path.join(os.tmpdir(),'DeskPilot-Update','DeskPilot-Setup-2.5.0.exe.download'));}catch{}
  }
 });

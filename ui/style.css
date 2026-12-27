@@ -1464,3 +1464,14 @@ textarea[aria-label="Review captured transcript"] {
 .inline-voice-setup-header strong{display:block;font-size:14px;color:#f0f6ff;margin-bottom:4px}
 .inline-voice-setup-header p{margin:0;font-size:12.5px;color:#b8c9e0;line-height:1.5}
 .inline-voice-setup-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+
+/* v2.5.0 — Clean Rendered Release Notes & Neutral Pause Notice */
+.update-notes-rendered{margin-top:10px;max-height:210px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.update-notes-title{display:block;font-size:13.5px;color:#e6f0ff}
+.update-notes-heading{margin:6px 0 2px;font-size:13.5px;font-weight:700;color:#d6e6ff}
+.update-notes-para{margin:0;font-size:13px;line-height:1.5;color:#b8c9e0;word-break:break-word}
+.update-notes-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.update-notes-list li{padding:0;font-size:13px;line-height:1.5;color:#c3d3ea;word-break:break-word}
+.update-inline-code{display:inline!important;margin:0!important;padding:1px 6px;border-radius:5px;background:#091322;color:#9ed0ff;font-family:Consolas,monospace;font-size:12px}
+.update-paused-notice{margin:0;padding:12px 14px;border-radius:10px;background:#142842;border:1px solid #355a8a;color:#c9e1ff;font-size:13px;line-height:1.45}

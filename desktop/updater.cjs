@@ -2,7 +2,7 @@ const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
 const crypto=require('node:crypto');
-const {spawn}=require('node:child_process');
+const {execFileSync}=require('node:child_process');
 
 const DEFAULT_REPO='sufi0900/deskpilot';
 
@@ -56,6 +56,7 @@ class AppUpdater{
   this.onBeforeInstall=onBeforeInstall;
   this.onQuit=onQuit;
   this.downloadAbort=null;
+  this.userPaused=false;
   this.markerFile=path.join(this.dataDir,'pending-update.json');
   this.justUpdatedInfo=this._consumePostUpdateMarker();
   this.state={
@@ -73,6 +74,7 @@ class AppUpdater{
    totalBytes:0,
    downloadedPath:null,
    verifiedSha256:null,
+   statusMessage:'',
    error:null,
    canResume:false,
    retryAttempt:0,
@@ -123,7 +125,7 @@ class AppUpdater{
 
  async check(){
   if(['downloading','verifying','installing'].includes(this.state.status))return this.getStatus();
-  this.state={...this.state,status:'checking',error:null};
+  this.state={...this.state,status:'checking',error:null,statusMessage:''};
   try{
    const r=await this.fetchImpl(`https://api.github.com/repos/${this.repo}/releases/latest`,{
     method:'GET',
@@ -138,10 +140,24 @@ class AppUpdater{
    const exeAsset=assets.find(a=>/^DeskPilot-Setup-.*\.exe$/i.test(String(a?.name||'')))||assets.find(a=>/\.exe$/i.test(String(a?.name||'')));
    const sumAsset=assets.find(a=>/^SHA256SUMS\.txt$/i.test(String(a?.name||'')));
    const available=Boolean(latest&&isNewerVersion(latest,this.currentVersion)&&exeAsset?.browser_download_url);
+   const updateDir=path.join(os.tmpdir(),'DeskPilot-Update');
+   const candidatePath=exeAsset?.name?path.join(updateDir,path.basename(exeAsset.name)):null;
    const alreadyReady=available&&this.state.downloadedPath&&fs.existsSync(this.state.downloadedPath)&&this.state.latestVersion===latest&&this.state.verifiedSha256;
+   let hasPartial=false;
+   let partialBytes=0;
+   if(available&&!alreadyReady&&candidatePath){
+    const tmpPath=candidatePath+'.download';
+    try{
+     if(fs.existsSync(tmpPath)){
+      partialBytes=fs.statSync(tmpPath).size;
+      hasPartial=partialBytes>0;
+     }
+    }catch{}
+   }
+   const totalSize=Number(exeAsset?.size)||0;
    this.state={
     ...this.state,
-    status:alreadyReady?'ready':(available?'available':'up_to_date'),
+    status:alreadyReady?'ready':(hasPartial?'paused':(available?'available':'up_to_date')),
     latestVersion:latest||this.currentVersion,
     updateAvailable:available,
     releaseUrl:rel?.html_url||`https://github.com/${this.repo}/releases/latest`,
@@ -149,7 +165,11 @@ class AppUpdater{
     assetName:exeAsset?.name||null,
     downloadUrl:exeAsset?.browser_download_url||null,
     checksumUrl:sumAsset?.browser_download_url||null,
-    totalBytes:Number(exeAsset?.size)||0,
+    totalBytes:totalSize,
+    downloadedBytes:alreadyReady?totalSize:partialBytes,
+    percent:alreadyReady?100:(totalSize>0&&partialBytes>0?Math.min(99,Math.round((partialBytes/totalSize)*100)):0),
+    canResume:hasPartial,
+    statusMessage:hasPartial?'Previous download saved. Click Resume Download to continue.':'',
     checkedAt:new Date().toISOString(),
     error:null
    };
@@ -158,18 +178,25 @@ class AppUpdater{
    const msg=/fetch failed|ENOTFOUND|ECONNRESET|ETIMEDOUT|TimeoutError|network/i.test(String(e?.message||e?.name||''))
     ?'No internet connection. Reconnect and click Check for Updates.'
     :(e.message||String(e));
-   this.state={...this.state,status:'error',error:msg,checkedAt:new Date().toISOString()};
+   this.state={...this.state,status:'error',error:msg,statusMessage:'',checkedAt:new Date().toISOString()};
    return this.getStatus();
   }
  }
 
  cancelDownload(){
+  this.userPaused=true;
   if(this.downloadAbort){
    try{this.downloadAbort.abort();}catch{}
    this.downloadAbort=null;
   }
   if(['downloading','verifying'].includes(this.state.status)){
-   this.state={...this.state,status:'paused',canResume:true,error:'Download paused. Click Resume Download to continue.'};
+   this.state={
+    ...this.state,
+    status:'paused',
+    canResume:true,
+    error:null,
+    statusMessage:'Download paused by you. Progress is saved — click Resume Download whenever you are ready.'
+   };
   }
   return this.getStatus();
  }
@@ -188,19 +215,35 @@ class AppUpdater{
   const installerPath=path.join(updateDir,installerName);
   const tmpPath=installerPath+'.download';
 
+  // Clean up old installer files from previous versions so temp folder stays tidy
+  try{
+   for(const f of fs.readdirSync(updateDir)){
+    if(/^DeskPilot-Setup-.*\.exe(\.download)?$/i.test(f)&&!f.startsWith(installerName)){
+     try{fs.unlinkSync(path.join(updateDir,f));}catch{}
+    }
+   }
+  }catch{}
+
   // Reuse already-verified installer if present
   if(fs.existsSync(installerPath)&&this.state.verifiedSha256&&this.state.downloadedPath===installerPath){
-   this.state={...this.state,status:'ready',percent:100,error:null};
+   this.state={...this.state,status:'ready',percent:100,error:null,statusMessage:'Update verified and ready to install.'};
    return this.getStatus();
   }
 
+  this.userPaused=false;
   this.downloadAbort=new AbortController();
   const maxRetries=3;
   let lastErr=null;
 
   for(let attempt=1;attempt<=maxRetries;attempt++){
-   if(this.downloadAbort.signal.aborted){
-    this.state={...this.state,status:'paused',canResume:true,error:'Download paused.'};
+   if(this.userPaused||this.downloadAbort?.signal?.aborted){
+    this.state={
+     ...this.state,
+     status:'paused',
+     canResume:fs.existsSync(tmpPath)&&fs.statSync(tmpPath).size>0,
+     error:null,
+     statusMessage:'Download paused by you. Progress is saved — click Resume Download whenever you are ready.'
+    };
     return this.getStatus();
    }
    let existingBytes=0;
@@ -212,6 +255,7 @@ class AppUpdater{
     downloadedBytes:existingBytes,
     percent:this.state.totalBytes>0?Math.min(99,Math.round((existingBytes/this.state.totalBytes)*100)):0,
     error:null,
+    statusMessage:attempt>1?`Reconnecting (attempt ${attempt}/${maxRetries})…`:(existingBytes>0?'Resuming download…':'Downloading update…'),
     canResume:false
    };
 
@@ -225,7 +269,7 @@ class AppUpdater{
      signal:this.downloadAbort.signal
     });
     if(res.status===416&&existingBytes>0){
-     // Already fully downloaded in tmpPath
+     lastErr=null;
      break;
     }
     if(!res.ok||!res.body)throw Error(`Download failed (HTTP ${res.status}).`);
@@ -245,6 +289,10 @@ class AppUpdater{
     try{
      armStall();
      while(true){
+      if(this.userPaused){
+       try{await reader.cancel();}catch{}
+       break;
+      }
       const {done,value}=await reader.read();
       if(done)break;
       armStall();
@@ -255,7 +303,18 @@ class AppUpdater{
       this.state.percent=this.state.totalBytes>0?Math.min(99,Math.round((received/this.state.totalBytes)*100)):50;
      }
      clearTimeout(stallTimer);
-     await new Promise((resolve,reject)=>{out.end(err=>err?reject(err):resolve());});
+     await new Promise(resolve=>{try{out.end(()=>resolve());}catch{resolve();}});
+     if(this.userPaused){
+      this.state={
+       ...this.state,
+       status:'paused',
+       canResume:fs.existsSync(tmpPath)&&fs.statSync(tmpPath).size>0,
+       error:null,
+       statusMessage:'Download paused by you. Progress is saved — click Resume Download whenever you are ready.'
+      };
+      this.downloadAbort=null;
+      return this.getStatus();
+     }
      lastErr=null;
      break;
     }catch(streamErr){
@@ -264,13 +323,20 @@ class AppUpdater{
      throw streamErr;
     }
    }catch(err){
-    if(this.downloadAbort?.signal?.aborted){
-     this.state={...this.state,status:'paused',canResume:true,error:'Download paused. Click Resume Download to continue.'};
+    if(this.userPaused||this.downloadAbort?.signal?.aborted||err?.name==='AbortError'){
+     this.downloadAbort=null;
+     this.state={
+      ...this.state,
+      status:'paused',
+      canResume:fs.existsSync(tmpPath)&&fs.statSync(tmpPath).size>0,
+      error:null,
+      statusMessage:'Download paused by you. Progress is saved — click Resume Download whenever you are ready.'
+     };
      return this.getStatus();
     }
     lastErr=err;
     if(attempt<maxRetries){
-     this.state={...this.state,error:`Network interrupted (retry ${attempt}/${maxRetries-1})…`};
+     this.state={...this.state,error:null,statusMessage:`Connection dropped — retrying automatically (${attempt}/${maxRetries-1})…`};
      await new Promise(r=>setTimeout(r,1500*attempt));
     }
    }
@@ -282,12 +348,12 @@ class AppUpdater{
    const friendly=/fetch failed|ENOTFOUND|ECONNRESET|ETIMEDOUT|stalled|network/i.test(String(lastErr?.message||''))
     ?'Network disconnected during download. Progress was saved — reconnect and click Resume Download.'
     :(lastErr.message||String(lastErr));
-   this.state={...this.state,status:'paused',canResume:hasPartial,error:friendly};
+   this.state={...this.state,status:'paused',canResume:hasPartial,statusMessage:'',error:friendly};
    throw Error(friendly);
   }
 
   // Verify SHA-256 checksum before marking Ready
-  this.state={...this.state,status:'verifying',percent:99,error:null};
+  this.state={...this.state,status:'verifying',percent:99,error:null,statusMessage:'Verifying SHA-256 cryptographic checksum…'};
   const actualSha=await hashFileSha256(tmpPath);
   if(this.state.checksumUrl){
    try{
@@ -302,8 +368,8 @@ class AppUpdater{
      const expectedSha=parseSha256Sums(sumText,installerName);
      if(expectedSha&&expectedSha!==actualSha){
       try{fs.unlinkSync(tmpPath);}catch{}
-      const msg='Integrity verification failed (SHA-256 mismatch). Corrupted file was removed — click Retry Download.';
-      this.state={...this.state,status:'error',percent:0,downloadedBytes:0,canResume:false,error:msg};
+      const msg='Integrity verification failed (SHA-256 mismatch). Corrupted file was removed — click Download Update again.';
+      this.state={...this.state,status:'error',percent:0,downloadedBytes:0,canResume:false,statusMessage:'',error:msg};
       throw Error(msg);
      }
     }
@@ -321,7 +387,8 @@ class AppUpdater{
    downloadedPath:installerPath,
    verifiedSha256:actualSha,
    canResume:false,
-   error:null
+   error:null,
+   statusMessage:'100% downloaded & SHA-256 verified. Ready to install and restart.'
   };
   return this.getStatus();
  }
@@ -334,7 +401,7 @@ class AppUpdater{
    throw Error('In-app silent install is available in the installed Windows app. Run the downloaded installer directly.');
   }
 
-  this.state={...this.state,status:'installing',error:null};
+  this.state={...this.state,status:'installing',error:null,statusMessage:'Launching installer and closing DeskPilot…'};
 
   // Save post-update marker so the relaunched app displays "What's New" and verifies upgrade succeeded
   try{
@@ -356,11 +423,12 @@ class AppUpdater{
   const targetDir=(this.installDir||path.dirname(this.exePath)).replace(/[\\/]+$/,'');
   const targetExe=this.exePath||path.join(targetDir,'DeskPilot.exe');
   const scriptPath=path.join(updateDir,'apply-update.ps1');
+  const launcherPath=path.join(updateDir,'launch-update.vbs');
   const logPath=path.join(updateDir,'update.log');
+  try{if(fs.existsSync(logPath))fs.unlinkSync(logPath);}catch{}
   const psEsc=s=>String(s||'').replace(/'/g,"''");
 
   // CRITICAL NSIS RULE: /D= MUST be the final argument with NO quotes around /D= or the path (even with spaces!)
-  // Passing a single string "/S /D=$installDir" to Start-Process preserves NSIS's exact unquoted /D= syntax.
   const script=[
    `$log = '${psEsc(logPath)}'`,
    `"=== DeskPilot Update $(Get-Date -Format o) ===" | Set-Content -Path $log -Encoding UTF8`,
@@ -369,11 +437,12 @@ class AppUpdater{
    `$exe = '${psEsc(targetExe)}'`,
    `$targetVer = '${psEsc(this.state.latestVersion||'latest')}'`,
    'Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue',
+   'Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue',
    '$form = $null',
    'try {',
    '  $form = New-Object System.Windows.Forms.Form',
    '  $form.Text = "Updating DeskPilot"',
-   '  $form.Size = New-Object System.Drawing.Size(420,140)',
+   '  $form.Size = New-Object System.Drawing.Size(440,145)',
    '  $form.StartPosition = "CenterScreen"',
    '  $form.FormBorderStyle = "FixedDialog"',
    '  $form.ControlBox = $false',
@@ -383,29 +452,29 @@ class AppUpdater{
    '  $lbl = New-Object System.Windows.Forms.Label',
    '  $lbl.Text = "Installing DeskPilot v$targetVer...`r`nPlease wait ~30-60 seconds. DeskPilot will reopen automatically."',
    '  $lbl.Location = New-Object System.Drawing.Point(20,20)',
-   '  $lbl.Size = New-Object System.Drawing.Size(370,45)',
+   '  $lbl.Size = New-Object System.Drawing.Size(390,45)',
    '  $bar = New-Object System.Windows.Forms.ProgressBar',
    '  $bar.Style = "Marquee"',
    '  $bar.MarqueeAnimationSpeed = 25',
-   '  $bar.Location = New-Object System.Drawing.Point(20,75)',
-   '  $bar.Size = New-Object System.Drawing.Size(365,18)',
+   '  $bar.Location = New-Object System.Drawing.Point(20,76)',
+   '  $bar.Size = New-Object System.Drawing.Size(385,18)',
    '  $form.Controls.Add($lbl)',
    '  $form.Controls.Add($bar)',
    '  $form.Show()',
    '  [System.Windows.Forms.Application]::DoEvents()',
-   '} catch {}',
+   '} catch { "GUI warning: $($_.Exception.Message)" | Add-Content $log }',
    'Start-Sleep -Milliseconds 1200',
    `Get-Process -Name 'deskpilot-engine' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue`,
    `Get-Process -Name 'DeskPilot' -ErrorAction SilentlyContinue | ForEach-Object { try { $_.WaitForExit(8000) | Out-Null } catch {} }`,
    `Get-Process -Name 'DeskPilot' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue`,
-   'Start-Sleep -Milliseconds 600',
+   'Start-Sleep -Milliseconds 700',
    `"Running silent upgrade into: $installDir" | Add-Content $log`,
    `$argLine = "/S /D=$installDir"`,
    `$p = Start-Process -FilePath $installer -ArgumentList $argLine -PassThru`,
    'while (-not $p.HasExited) { Start-Sleep -Milliseconds 250; try { [System.Windows.Forms.Application]::DoEvents() } catch {} }',
    `"Installer exited with code: $($p.ExitCode)" | Add-Content $log`,
    'if ($form) { try { $form.Close(); $form.Dispose() } catch {} }',
-   'Start-Sleep -Milliseconds 800',
+   'Start-Sleep -Milliseconds 900',
    'if (Test-Path $exe) {',
    '  $newVer = (Get-Item $exe).VersionInfo.ProductVersion',
    '  "Launching updated DeskPilot ($newVer): $exe" | Add-Content $log',
@@ -416,15 +485,27 @@ class AppUpdater{
   ].join('\r\n');
   fs.writeFileSync(scriptPath,script,'utf8');
 
-  const helper=spawn('powershell.exe',['-NoProfile','-WindowStyle','Hidden','-ExecutionPolicy','Bypass','-STA','-File',scriptPath],{
-   detached:true,
-   stdio:'ignore',
-   windowsHide:true
-  });
-  helper.unref();
+  // CRITICAL WINDOWS FIX: Launch via wscript.exe + WScript.Shell.Run(..., 0, False)
+  // Unlike Node spawn({detached:true, windowsHide:true}), WScript.Shell truly detaches
+  // from Electron's job object/console so the updater survives app.exit(0) 100% reliably!
+  const vbs=`CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File ""${scriptPath}""", 0, False\r\n`;
+  fs.writeFileSync(launcherPath,vbs,'utf8');
+  execFileSync('wscript.exe',['//B','//Nologo',launcherPath],{windowsHide:true,timeout:5000});
+
+  // Verify the helper script actually started writing update.log before closing DeskPilot
+  let started=false;
+  for(let i=0;i<25;i++){
+   if(fs.existsSync(logPath)){started=true;break;}
+   await new Promise(r=>setTimeout(r,120));
+  }
+  if(!started){
+   const msg='Could not start the background installer helper. Please close DeskPilot and run the downloaded installer from your Temp folder or GitHub.';
+   this.state={...this.state,status:'ready',error:msg,statusMessage:''};
+   throw Error(msg);
+  }
 
   if(typeof this.onQuit==='function'){
-   setTimeout(()=>{try{this.onQuit();}catch{}},250);
+   setTimeout(()=>{try{this.onQuit();}catch{}},200);
   }
   return this.getStatus();
  }

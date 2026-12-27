@@ -6,6 +6,47 @@ function formatMB(bytes=0){
  return (n/(1024*1024)).toFixed(1)+' MB';
 }
 
+function renderInline(text=''){
+ const out=[];
+ const parts=String(text||'').split(/(\*\*[^*]+\*\*|`[^`]+`|https?:\/\/[^\s)]+)/g);
+ parts.forEach((p,i)=>{
+  if(!p)return;
+  if(p.startsWith('**')&&p.endsWith('**'))out.push(<strong key={i}>{p.slice(2,-2)}</strong>);
+  else if(p.startsWith('`')&&p.endsWith('`'))out.push(<code key={i} className="update-inline-code">{p.slice(1,-1)}</code>);
+  else if(/^https?:\/\//i.test(p)){
+   const label=p.includes('/compare/')?'Compare changes on GitHub ↗':p.replace(/^https?:\/\//i,'').slice(0,48);
+   out.push(<a key={i} className="setup-inline-link" href={p} target="_blank" rel="noopener noreferrer">{label}</a>);
+  }else{
+   out.push(p);
+  }
+ });
+ return out;
+}
+
+function ReleaseNotesView({notes=''}){
+ const lines=String(notes||'').split(/\r?\n/);
+ const blocks=[];
+ let bullets=[];
+ const flushBullets=(key)=>{
+  if(!bullets.length)return;
+  blocks.push(<ul key={'ul-'+key} className="update-notes-list">{bullets.map((b,bi)=><li key={bi}>{renderInline(b)}</li>)}</ul>);
+  bullets=[];
+ };
+ lines.forEach((raw,idx)=>{
+  const line=raw.trim();
+  if(!line){flushBullets(idx);return;}
+  const h=/^#{1,4}\s+(.+)$/.exec(line);
+  if(h){flushBullets(idx);blocks.push(<h4 key={'h-'+idx} className="update-notes-heading">{renderInline(h[1])}</h4>);return;}
+  const li=/^[-*•]\s+(.+)$/.exec(line);
+  if(li){bullets.push(li[1]);return;}
+  flushBullets(idx);
+  blocks.push(<p key={'p-'+idx} className="update-notes-para">{renderInline(line)}</p>);
+ });
+ flushBullets('end');
+ if(!blocks.length)return <p className="update-notes-para">Includes stability improvements, bug fixes, and performance enhancements.</p>;
+ return <div className="update-notes-rendered">{blocks}</div>;
+}
+
 export function UpdateModal({info,onDownload,onCancelDownload,onApplyRestart,onClose}){
  if(!info)return null;
  const st=info.status||'available';
@@ -43,7 +84,7 @@ export function UpdateModal({info,onDownload,onCancelDownload,onApplyRestart,onC
     <div className="update-progress-meta">
      <span>
       {isDownloading?`${info.percent||0}%${doneLabel&&totalLabel?` (${doneLabel} / ${totalLabel})`:''}`
-       :isVerifying?'Checking SHA-256 cryptographic signature…'
+       :isVerifying?'Checking SHA-256 cryptographic checksum…'
        :isReady?'✓ 100% downloaded & SHA-256 verified'
        :isInstalling?'Closing DeskPilot and launching installer…'
        :`Paused at ${info.percent||0}%${doneLabel?` (${doneLabel} saved)`:''}`}
@@ -55,17 +96,18 @@ export function UpdateModal({info,onDownload,onCancelDownload,onApplyRestart,onC
    {isReady&&<div className="update-ready-notice">
     <strong>What happens when you click Restart &amp; Install:</strong>
     <ul>
-     <li>DeskPilot will close for about <strong>30–60 seconds</strong> while a live progress window installs <strong>v{info.latestVersion}</strong> into <code>{info.installDir||'your DeskPilot folder'}</code>.</li>
-     <li>DeskPilot will <strong>reopen automatically</strong> when finished and show what&apos;s new.</li>
-     <li>All your encrypted API keys, local models, and chat history stay 100% untouched.</li>
+     <li>DeskPilot closes for about <strong>30–60 seconds</strong> while a progress window installs <strong>v{info.latestVersion}</strong> into <code>{info.installDir||'your DeskPilot folder'}</code>.</li>
+     <li>DeskPilot <strong>reopens automatically</strong> when finished and shows what&apos;s new.</li>
+     <li>All your encrypted API keys, local models, and chat history stay 100% intact.</li>
     </ul>
    </div>}
 
    {info.releaseNotes&&<details className="update-notes-box" open={st==='available'||isReady}>
     <summary>What&apos;s new in v{info.latestVersion}</summary>
-    <pre className="update-notes-pre">{info.releaseNotes}</pre>
+    <ReleaseNotesView notes={info.releaseNotes}/>
    </details>}
 
+   {!info.error&&info.statusMessage&&isPaused&&<p role="status" className="update-paused-notice">⏸ {info.statusMessage}</p>}
    {info.error&&<p role="alert" className="error">{info.error}</p>}
 
    <div className="setup-wizard-actions">
@@ -101,8 +143,8 @@ export function JustUpdatedModal({justUpdated,onDismiss}){
    </header>
 
    {ok&&justUpdated.releaseNotes&&<div className="update-notes-box">
-    <strong>What&apos;s new in v{justUpdated.currentVersion}</strong>
-    <pre className="update-notes-pre">{justUpdated.releaseNotes}</pre>
+    <strong className="update-notes-title">What&apos;s new in v{justUpdated.currentVersion}</strong>
+    <ReleaseNotesView notes={justUpdated.releaseNotes}/>
    </div>}
 
    <div className="setup-wizard-actions">
