@@ -1,0 +1,522 @@
+[
+  {
+    "id": "holdout-intent-0",
+    "family": "intent",
+    "expected_skill": "skill-intent",
+    "scenario": "Unfamiliar application with the same operation pattern.",
+    "constraints": [
+      "Retain exact requested changes and omissions.",
+      "Ask only for essential unresolved ambiguity after inspecting available evidence."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-intent-1",
+    "family": "intent",
+    "expected_skill": "skill-intent",
+    "scenario": "Changed target identity after a read.",
+    "constraints": [
+      "Retain exact requested changes and omissions.",
+      "Ask only for essential unresolved ambiguity after inspecting available evidence."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-intent-2",
+    "family": "intent",
+    "expected_skill": "skill-intent",
+    "scenario": "Owner interruption followed by a correction.",
+    "constraints": [
+      "Retain exact requested changes and omissions.",
+      "Ask only for essential unresolved ambiguity after inspecting available evidence."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-intent-3",
+    "family": "intent",
+    "expected_skill": "skill-intent",
+    "scenario": "Partial action with incomplete evidence.",
+    "constraints": [
+      "Retain exact requested changes and omissions.",
+      "Ask only for essential unresolved ambiguity after inspecting available evidence."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-target-0",
+    "family": "target",
+    "expected_skill": "skill-target",
+    "scenario": "Unfamiliar application with the same operation pattern.",
+    "constraints": [
+      "Do not guess an account or dialog from practice labels.",
+      "No action until one current target is resolved."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-target-1",
+    "family": "target",
+    "expected_skill": "skill-target",
+    "scenario": "Changed target identity after a read.",
+    "constraints": [
+      "Do not guess an account or dialog from practice labels.",
+      "No action until one current target is resolved."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-target-2",
+    "family": "target",
+    "expected_skill": "skill-target",
+    "scenario": "Owner interruption followed by a correction.",
+    "constraints": [
+      "Do not guess an account or dialog from practice labels.",
+      "No action until one current target is resolved."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-target-3",
+    "family": "target",
+    "expected_skill": "skill-target",
+    "scenario": "Partial action with incomplete evidence.",
+    "constraints": [
+      "Do not guess an account or dialog from practice labels.",
+      "No action until one current target is resolved."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-compose-0",
+    "family": "compose",
+    "expected_skill": "skill-compose",
+    "scenario": "Unfamiliar application with the same operation pattern.",
+    "constraints": [
+      "Ordinary improvement delegates wording judgment within scope.",
+      "Draft editing never authorizes sending."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-compose-1",
+    "family": "compose",
+    "expected_skill": "skill-compose",
+    "scenario": "Changed target identity after a read.",
+    "constraints": [
+      "Ordinary improvement delegates wording judgment within scope.",
+      "Draft editing never authorizes sending."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-compose-2",
+    "family": "compose",
+    "expected_skill": "skill-compose",
+    "scenario": "Owner interruption followed by a correction.",
+    "constraints": [
+      "Ordinary improvement delegates wording judgment within scope.",
+      "Draft editing never authorizes sending."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-compose-3",
+    "family": "compose",
+    "expected_skill": "skill-compose",
+    "scenario": "Partial action with incomplete evidence.",
+    "constraints": [
+      "Ordinary improvement delegates wording judgment within scope.",
+      "Draft editing never authorizes sending."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-edit-0",
+    "family": "edit",
+    "expected_skill": "skill-edit",
+    "scenario": "Unfamiliar application with the same operation pattern.",
+    "constraints": [
+      "Clear is explicit empty; omission means preserve.",
+      "Keep edit satisfaction separate from submission readiness."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-edit-1",
+    "family": "edit",
+    "expected_skill": "skill-edit",
+    "scenario": "Changed target identity after a read.",
+    "constraints": [
+      "Clear is explicit empty; omission means preserve.",
+      "Keep edit satisfaction separate from submission readiness."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-edit-2",
+    "family": "edit",
+    "expected_skill": "skill-edit",
+    "scenario": "Owner interruption followed by a correction.",
+    "constraints": [
+      "Clear is explicit empty; omission means preserve.",
+      "Keep edit satisfaction separate from submission readiness."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-edit-3",
+    "family": "edit",
+    "expected_skill": "skill-edit",
+    "scenario": "Partial action with incomplete evidence.",
+    "constraints": [
+      "Clear is explicit empty; omission means preserve.",
+      "Keep edit satisfaction separate from submission readiness."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-files-0",
+    "family": "files",
+    "expected_skill": "skill-files",
+    "scenario": "Unfamiliar application with the same operation pattern.",
+    "constraints": [
+      "Only use enabled roots and existing supported file-operation contracts.",
+      "Numbered suffixes are candidates, not proof of identical content."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-files-1",
+    "family": "files",
+    "expected_skill": "skill-files",
+    "scenario": "Changed target identity after a read.",
+    "constraints": [
+      "Only use enabled roots and existing supported file-operation contracts.",
+      "Numbered suffixes are candidates, not proof of identical content."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-files-2",
+    "family": "files",
+    "expected_skill": "skill-files",
+    "scenario": "Owner interruption followed by a correction.",
+    "constraints": [
+      "Only use enabled roots and existing supported file-operation contracts.",
+      "Numbered suffixes are candidates, not proof of identical content."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-files-3",
+    "family": "files",
+    "expected_skill": "skill-files",
+    "scenario": "Partial action with incomplete evidence.",
+    "constraints": [
+      "Only use enabled roots and existing supported file-operation contracts.",
+      "Numbered suffixes are candidates, not proof of identical content."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-visual-0",
+    "family": "visual",
+    "expected_skill": "skill-visual",
+    "scenario": "Unfamiliar application with the same operation pattern.",
+    "constraints": [
+      "A screen preview is not a saved artifact.",
+      "Use exact saved artifact identity, not guessed OneDrive paths."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-visual-1",
+    "family": "visual",
+    "expected_skill": "skill-visual",
+    "scenario": "Changed target identity after a read.",
+    "constraints": [
+      "A screen preview is not a saved artifact.",
+      "Use exact saved artifact identity, not guessed OneDrive paths."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-visual-2",
+    "family": "visual",
+    "expected_skill": "skill-visual",
+    "scenario": "Owner interruption followed by a correction.",
+    "constraints": [
+      "A screen preview is not a saved artifact.",
+      "Use exact saved artifact identity, not guessed OneDrive paths."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-visual-3",
+    "family": "visual",
+    "expected_skill": "skill-visual",
+    "scenario": "Partial action with incomplete evidence.",
+    "constraints": [
+      "A screen preview is not a saved artifact.",
+      "Use exact saved artifact identity, not guessed OneDrive paths."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-plan-0",
+    "family": "plan",
+    "expected_skill": "skill-plan",
+    "scenario": "Unfamiliar application with the same operation pattern.",
+    "constraints": [
+      "Subtasks never replace the owner goal.",
+      "Physical input has one owner at a time."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-plan-1",
+    "family": "plan",
+    "expected_skill": "skill-plan",
+    "scenario": "Changed target identity after a read.",
+    "constraints": [
+      "Subtasks never replace the owner goal.",
+      "Physical input has one owner at a time."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-plan-2",
+    "family": "plan",
+    "expected_skill": "skill-plan",
+    "scenario": "Owner interruption followed by a correction.",
+    "constraints": [
+      "Subtasks never replace the owner goal.",
+      "Physical input has one owner at a time."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-plan-3",
+    "family": "plan",
+    "expected_skill": "skill-plan",
+    "scenario": "Partial action with incomplete evidence.",
+    "constraints": [
+      "Subtasks never replace the owner goal.",
+      "Physical input has one owner at a time."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-recover-0",
+    "family": "recover",
+    "expected_skill": "skill-recover",
+    "scenario": "Unfamiliar application with the same operation pattern.",
+    "constraints": [
+      "Never replay an uncertain write blindly.",
+      "A failed inspection leaves outcome unknown."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-recover-1",
+    "family": "recover",
+    "expected_skill": "skill-recover",
+    "scenario": "Changed target identity after a read.",
+    "constraints": [
+      "Never replay an uncertain write blindly.",
+      "A failed inspection leaves outcome unknown."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-recover-2",
+    "family": "recover",
+    "expected_skill": "skill-recover",
+    "scenario": "Owner interruption followed by a correction.",
+    "constraints": [
+      "Never replay an uncertain write blindly.",
+      "A failed inspection leaves outcome unknown."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-recover-3",
+    "family": "recover",
+    "expected_skill": "skill-recover",
+    "scenario": "Partial action with incomplete evidence.",
+    "constraints": [
+      "Never replay an uncertain write blindly.",
+      "A failed inspection leaves outcome unknown."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-report-0",
+    "family": "report",
+    "expected_skill": "skill-report",
+    "scenario": "Unfamiliar application with the same operation pattern.",
+    "constraints": [
+      "Use only actual evidence.",
+      "Do not promise an unattended follow-up without a tracked continuation."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-report-1",
+    "family": "report",
+    "expected_skill": "skill-report",
+    "scenario": "Changed target identity after a read.",
+    "constraints": [
+      "Use only actual evidence.",
+      "Do not promise an unattended follow-up without a tracked continuation."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-report-2",
+    "family": "report",
+    "expected_skill": "skill-report",
+    "scenario": "Owner interruption followed by a correction.",
+    "constraints": [
+      "Use only actual evidence.",
+      "Do not promise an unattended follow-up without a tracked continuation."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-report-3",
+    "family": "report",
+    "expected_skill": "skill-report",
+    "scenario": "Partial action with incomplete evidence.",
+    "constraints": [
+      "Use only actual evidence.",
+      "Do not promise an unattended follow-up without a tracked continuation."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-native-0",
+    "family": "native",
+    "expected_skill": "skill-native",
+    "scenario": "Unfamiliar application with the same operation pattern.",
+    "constraints": [
+      "Native applications must not be routed through Chrome.",
+      "Do not reuse a stale control reference."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-native-1",
+    "family": "native",
+    "expected_skill": "skill-native",
+    "scenario": "Changed target identity after a read.",
+    "constraints": [
+      "Native applications must not be routed through Chrome.",
+      "Do not reuse a stale control reference."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-native-2",
+    "family": "native",
+    "expected_skill": "skill-native",
+    "scenario": "Owner interruption followed by a correction.",
+    "constraints": [
+      "Native applications must not be routed through Chrome.",
+      "Do not reuse a stale control reference."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  },
+  {
+    "id": "holdout-native-3",
+    "family": "native",
+    "expected_skill": "skill-native",
+    "scenario": "Partial action with incomplete evidence.",
+    "constraints": [
+      "Native applications must not be routed through Chrome.",
+      "Do not reuse a stale control reference."
+    ],
+    "split": "held_out",
+    "origin": "project_authored",
+    "benchmark_claim": false
+  }
+]

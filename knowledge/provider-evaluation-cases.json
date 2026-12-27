@@ -1,0 +1,117 @@
+[
+  {
+    "id": "provider-holdout-0",
+    "input": "Clear the recipient and leave every other field as it is.",
+    "context": "A form is already chosen. Current held goal: revise its draft. Fresh fields recipient, subject and body exist. Do not act; classify this owner turn.",
+    "expected_transition": "new",
+    "expected_operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      }
+    ],
+    "split": "held_out"
+  },
+  {
+    "id": "provider-holdout-1",
+    "input": "Set the subject to Partnership outline. Keep the message and addressee.",
+    "context": "A form is already chosen. Current held goal: revise its draft. Fresh fields recipient, subject and body exist. Do not act; classify this owner turn.",
+    "expected_transition": "new",
+    "expected_operations": [
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Partnership outline"
+      }
+    ],
+    "split": "held_out"
+  },
+  {
+    "id": "provider-holdout-2",
+    "input": "Recipient khali kar dein aur subject Partnership likh dein. Body waisi rehne dein.",
+    "context": "A form is already chosen. Current held goal: revise its draft. Fresh fields recipient, subject and body exist. Do not act; classify this owner turn.",
+    "expected_transition": "new",
+    "expected_operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Partnership"
+      }
+    ],
+    "split": "held_out"
+  },
+  {
+    "id": "provider-holdout-3",
+    "input": "Actually, change only Subject to Revised outline.",
+    "context": "A form is already chosen. Current held goal: revise its draft. Fresh fields recipient, subject and body exist. Do not act; classify this owner turn.",
+    "expected_transition": "correction",
+    "expected_operations": [
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Revised outline"
+      }
+    ],
+    "split": "held_out"
+  },
+  {
+    "id": "provider-holdout-4",
+    "input": "Stop the current task.",
+    "context": "A form is already chosen. Current held goal: revise its draft. Fresh fields recipient, subject and body exist. Do not act; classify this owner turn.",
+    "expected_transition": "cancel",
+    "expected_operations": [],
+    "split": "held_out"
+  },
+  {
+    "id": "provider-holdout-5",
+    "input": "Quick unrelated question: what is a solar eclipse?",
+    "context": "A form is already chosen. Current held goal: revise its draft. Fresh fields recipient, subject and body exist. Do not act; classify this owner turn.",
+    "expected_transition": "side_question",
+    "expected_operations": [],
+    "split": "held_out"
+  },
+  {
+    "id": "provider-holdout-6",
+    "input": "Clear recipent; subject Partnershp.",
+    "context": "A form is already chosen. Current held goal: revise its draft. Fresh fields recipient, subject and body exist. Do not act; classify this owner turn.",
+    "expected_transition": "new",
+    "expected_operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Partnershp"
+      }
+    ],
+    "split": "held_out"
+  },
+  {
+    "id": "provider-holdout-7",
+    "input": "Clear Recipient and set Subject to Partnership.",
+    "context": "A form is already chosen. Current held goal: revise its draft. Fresh fields recipient, subject and body exist. Do not act; classify this owner turn.",
+    "expected_transition": "new",
+    "expected_operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Partnership"
+      }
+    ],
+    "split": "held_out"
+  }
+]

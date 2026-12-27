@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
+const {insertTranscript}=require('../ui/voice-draft.cjs');
+assert.deepEqual(insertTranscript('Start end','middle',{start:6,end:6}),{text:'Start middle end',cursor:13});assert.equal(insertTranscript('X'.repeat(16000),'extra'),null);assert.equal(insertTranscript('Hello old world','new',{start:6,end:9}).text,'Hello new world');
+const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync('ui/speech-playback.js','utf8').replace('export class','class')+';globalThis.Playback=SpeechPlayback',ctx);
+const formatted='## Plan\n\n**Budget:** PKR 3,000.\n- Keep offline access.\n1. Review Monday.\n[Reference](https://example.com)\n```js\nsecret_code()\n```';const plain=ctx.Playback.plainText(formatted);assert(!/[#*`]/.test(plain));assert(plain.includes('PKR 3,000'));assert(plain.includes('offline access'));assert(!plain.includes('secret_code'));assert(!plain.includes('https://'));assert(ctx.Playback.plainText('Use D:\\work-notes\\draft_v2.txt').includes('draft_v2.txt'));
+console.log('Voice mode output: clean spoken formatting, preserved budget/path facts, code/link handling and cursor insertion/replacement/overflow passed.');

@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const {run}=require('../evaluation/answer-quality-baseline.cjs');
+const {DEFAULT_MODEL}=require('../desktop/conversation-core/text-session.cjs');
+(async()=>{
+ const calls=[];const fetchImpl=async(url,o={})=>{assert(url.startsWith('http://127.0.0.1:11434/'));const body=o.body?JSON.parse(o.body):null;let d;if(url.endsWith('/version'))d={version:'fixture'};else if(url.endsWith('/tags'))d={models:[{name:DEFAULT_MODEL,digest:'a'.repeat(64)}]};else if(url.endsWith('/show'))d={template:'fixture'};else if(url.endsWith('/generate'))d={model:DEFAULT_MODEL,done:true};else{assert(url.endsWith('/chat'));calls.push(body);d={model:DEFAULT_MODEL,done:true,done_reason:'stop',message:{content:'Synthetic reply, not semantic qualification.'}};}return {ok:true,status:200,json:async()=>d};};
+ const r=await run({grounding:true,fetchImpl});assert.equal(r.status,'completed');assert.equal(calls.length,4);assert.equal(r.generation_requests,4);assert.equal(r.preloads.length,1);assert.equal(r.experiment,'reference-grounding');assert.equal(r.plan.reply_requests_max,4);
+ for(let i=0;i<4;i+=2){const a=calls[i],b=calls[i+1];assert.deepEqual(a.options,b.options);assert.equal(a.messages[0].content,b.messages[0].content);assert.equal(a.messages.length,2);assert.equal(b.messages.length,2);assert.equal(a.messages.at(-1).content,r.rows[i].input);assert(b.messages.at(-1).content.endsWith(a.messages.at(-1).content));assert(!r.rows[i].reference_fixture);assert.equal(r.rows[i+1].reference_sha256.length,64);assert(r.rows[i+1].reference_fixture.url.startsWith('https://'));}
+ assert(r.rows.every(x=>x.semantic_grade===null&&x.result.executed===false));assert(!calls.some(x=>x.tools));assert.equal(calls[0].messages.at(-1).content.includes('Model Context Protocol'),false);
+ const partial=await run({grounding:true,fetchImpl:async(url,o)=>{if(url.endsWith('/chat'))throw new DOMException('timeout','TimeoutError');return fetchImpl(url,o);}});assert.equal(partial.status,'partial');assert.equal(partial.generation_requests,1);assert.equal(partial.rows.length,1);
+ console.log('Grounding isolation, two-topic/four-request budget, source provenance, no baseline leakage and fail-stop passed with simulated provider.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

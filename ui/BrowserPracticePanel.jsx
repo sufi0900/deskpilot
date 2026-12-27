@@ -1,0 +1,8 @@
+import React,{useState} from 'react';
+export default function BrowserPracticePanel({call,ready}){
+ const[busy,setBusy]=useState(false),[fixture,setFixture]=useState(null),[snapshot,setSnapshot]=useState(null),[result,setResult]=useState(null),[error,setError]=useState('');
+ async function work(fn){setBusy(true);setError('');try{await fn();}catch(e){setError(e.message);}finally{setBusy(false);}}
+ return <section><h2>P2A browser checkpoint</h2><p>Open the disposable two-draft page in Chrome, enable interaction for its website in the extension, then read and edit Draft A. No AI model or email sending is involved.</p><button disabled={!ready||busy} onClick={()=>work(async()=>{setFixture(await call('POST','/practice/browser'));setSnapshot(null);setResult(null);})}>Open P2A practice page</button>{fixture&&<><p>Chrome must be your default browser, or copy this address into Chrome:</p><code>{fixture.url}</code><button disabled={busy} onClick={()=>work(async()=>{
+ const data=await call('POST','/practice/browser/read',{id:fixture.id});setSnapshot(data);setResult(null);
+})}>Read Draft A fields</button></>}{snapshot&&<><pre>{JSON.stringify(snapshot.content.form,null,2)}</pre><button disabled={busy||!!result} onClick={()=>work(async()=>setResult(await call('POST','/practice/browser/edit',{id:fixture.id,tab_id:snapshot.tab_id,form_snapshot:snapshot.form_snapshot})))}>Improve Draft A and verify</button></>}{result&&<article><strong>{result.status==='completed'?'Fields verified':'Check partial result'}</strong><pre>{JSON.stringify(result,null,2)}</pre></article>}{error&&<p role="alert" className="error">{error}</p>}</section>;
+}

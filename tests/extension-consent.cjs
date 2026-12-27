@@ -1,0 +1,10 @@
+const vm=require('vm'),fs=require('fs'),assert=require('node:assert/strict');const event=()=>({addListener(){}});let interactionSites={},host=true;const sent=[],tab={id:11,windowId:2,url:'https://example.com/a',title:'Example'};
+const chrome={storage:{onChanged:event(),local:{get:async()=>({enabled:true,control:true,interactionSites}),set:async v=>{if(v.interactionSites)interactionSites=v.interactionSites;}}},permissions:{contains:async()=>host,onAdded:event(),onRemoved:event()},tabs:{get:async()=>tab,query:async()=>[tab],onUpdated:event(),onRemoved:event(),onActivated:event(),onCreated:event()},runtime:{id:'test',connectNative:()=>({postMessage:m=>sent.push(m),onMessage:event(),onDisconnect:event()}),onInstalled:event(),onStartup:event(),onMessage:event()},alarms:{onAlarm:event()}};
+const c=vm.createContext({crypto:require('node:crypto').webcrypto,chrome,TextEncoder,URL,Date,importScripts(){}});vm.runInContext(fs.readFileSync('tab-extension/worker.js','utf8'),c);
+(async()=>{const manifest=JSON.parse(fs.readFileSync('tab-extension/manifest.json'));assert.deepEqual(manifest.host_permissions,['https://*/*','http://*/*']);
+ const cmd={id:'a',kind:'interaction_permission',expires:Date.now()/1000+20,tab,text:JSON.stringify({origin:'https://example.com',enabled:true,approval_id:'owner-'+'a'.repeat(24)})};c.cmd=cmd;
+ await vm.runInContext('command(cmd)',c);assert.equal(interactionSites['https://example.com'],true);assert.equal(sent.at(-1).result.content.interaction,true);
+ interactionSites={};host=false;await vm.runInContext('command(cmd)',c);assert.equal(Object.keys(interactionSites).length,0);assert(sent.at(-1).result.error.includes('HOST_PERMISSION_REQUIRED'));
+ host=true;cmd.text=JSON.stringify({origin:'https://other.example',enabled:true,approval_id:'owner-'+'a'.repeat(24)});await vm.runInContext('command(cmd)',c);assert.equal(Object.keys(interactionSites).length,0);
+ console.log('Required host reading scope, exact-origin approved interaction and browser-withheld-host rejection passed.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

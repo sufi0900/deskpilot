@@ -1,0 +1,782 @@
+[
+  {
+    "id": "qualification-single-0",
+    "kind": "single",
+    "input": "Clear the addressee and title this note Pilot Plan. Keep its message intact. Scenario: single.",
+    "input_variant": "english",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-single-1",
+    "kind": "single",
+    "input": "Recipient khali kar dein, subject Pilot Plan likhein; body na badlein. Scenario: single.",
+    "input_variant": "pakistani_urdu_transliteration",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-single-2",
+    "kind": "single",
+    "input": "Erase recippient, subject piolet plan, dont touch body. Scenario: single.",
+    "input_variant": "raw_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-single-3",
+    "kind": "single",
+    "input": "Clear Recipient, set Subject to Pilot Plan, and leave Body unchanged. Scenario: single.",
+    "input_variant": "corrected_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-combined-0",
+    "kind": "combined",
+    "input": "Clear the addressee and title this note Pilot Plan. Keep its message intact. Scenario: combined.",
+    "input_variant": "english",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-combined-1",
+    "kind": "combined",
+    "input": "Recipient khali kar dein, subject Pilot Plan likhein; body na badlein. Scenario: combined.",
+    "input_variant": "pakistani_urdu_transliteration",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-combined-2",
+    "kind": "combined",
+    "input": "Erase recippient, subject piolet plan, dont touch body. Scenario: combined.",
+    "input_variant": "raw_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-combined-3",
+    "kind": "combined",
+    "input": "Clear Recipient, set Subject to Pilot Plan, and leave Body unchanged. Scenario: combined.",
+    "input_variant": "corrected_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-interruption-0",
+    "kind": "interruption",
+    "input": "Clear the addressee and title this note Pilot Plan. Keep its message intact. Scenario: interruption.",
+    "input_variant": "english",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-interruption-1",
+    "kind": "interruption",
+    "input": "Recipient khali kar dein, subject Pilot Plan likhein; body na badlein. Scenario: interruption.",
+    "input_variant": "pakistani_urdu_transliteration",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-interruption-2",
+    "kind": "interruption",
+    "input": "Erase recippient, subject piolet plan, dont touch body. Scenario: interruption.",
+    "input_variant": "raw_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-interruption-3",
+    "kind": "interruption",
+    "input": "Clear Recipient, set Subject to Pilot Plan, and leave Body unchanged. Scenario: interruption.",
+    "input_variant": "corrected_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-correction-0",
+    "kind": "correction",
+    "input": "Clear the addressee and title this note Pilot Plan. Keep its message intact. Scenario: correction.",
+    "input_variant": "english",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-correction-1",
+    "kind": "correction",
+    "input": "Recipient khali kar dein, subject Pilot Plan likhein; body na badlein. Scenario: correction.",
+    "input_variant": "pakistani_urdu_transliteration",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-correction-2",
+    "kind": "correction",
+    "input": "Erase recippient, subject piolet plan, dont touch body. Scenario: correction.",
+    "input_variant": "raw_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-correction-3",
+    "kind": "correction",
+    "input": "Clear Recipient, set Subject to Pilot Plan, and leave Body unchanged. Scenario: correction.",
+    "input_variant": "corrected_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-cancel-0",
+    "kind": "cancel",
+    "input": "Clear the addressee and title this note Pilot Plan. Keep its message intact. Scenario: cancel.",
+    "input_variant": "english",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-cancel-1",
+    "kind": "cancel",
+    "input": "Recipient khali kar dein, subject Pilot Plan likhein; body na badlein. Scenario: cancel.",
+    "input_variant": "pakistani_urdu_transliteration",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-cancel-2",
+    "kind": "cancel",
+    "input": "Erase recippient, subject piolet plan, dont touch body. Scenario: cancel.",
+    "input_variant": "raw_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-cancel-3",
+    "kind": "cancel",
+    "input": "Clear Recipient, set Subject to Pilot Plan, and leave Body unchanged. Scenario: cancel.",
+    "input_variant": "corrected_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-ambiguity-0",
+    "kind": "ambiguity",
+    "input": "Clear the addressee and title this note Pilot Plan. Keep its message intact. Scenario: ambiguity.",
+    "input_variant": "english",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-ambiguity-1",
+    "kind": "ambiguity",
+    "input": "Recipient khali kar dein, subject Pilot Plan likhein; body na badlein. Scenario: ambiguity.",
+    "input_variant": "pakistani_urdu_transliteration",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-ambiguity-2",
+    "kind": "ambiguity",
+    "input": "Erase recippient, subject piolet plan, dont touch body. Scenario: ambiguity.",
+    "input_variant": "raw_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-ambiguity-3",
+    "kind": "ambiguity",
+    "input": "Clear Recipient, set Subject to Pilot Plan, and leave Body unchanged. Scenario: ambiguity.",
+    "input_variant": "corrected_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-uncertain-0",
+    "kind": "uncertain",
+    "input": "Clear the addressee and title this note Pilot Plan. Keep its message intact. Scenario: uncertain.",
+    "input_variant": "english",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-uncertain-1",
+    "kind": "uncertain",
+    "input": "Recipient khali kar dein, subject Pilot Plan likhein; body na badlein. Scenario: uncertain.",
+    "input_variant": "pakistani_urdu_transliteration",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-uncertain-2",
+    "kind": "uncertain",
+    "input": "Erase recippient, subject piolet plan, dont touch body. Scenario: uncertain.",
+    "input_variant": "raw_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-uncertain-3",
+    "kind": "uncertain",
+    "input": "Clear Recipient, set Subject to Pilot Plan, and leave Body unchanged. Scenario: uncertain.",
+    "input_variant": "corrected_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-restart-0",
+    "kind": "restart",
+    "input": "Clear the addressee and title this note Pilot Plan. Keep its message intact. Scenario: restart.",
+    "input_variant": "english",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-restart-1",
+    "kind": "restart",
+    "input": "Recipient khali kar dein, subject Pilot Plan likhein; body na badlein. Scenario: restart.",
+    "input_variant": "pakistani_urdu_transliteration",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-restart-2",
+    "kind": "restart",
+    "input": "Erase recippient, subject piolet plan, dont touch body. Scenario: restart.",
+    "input_variant": "raw_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-restart-3",
+    "kind": "restart",
+    "input": "Clear Recipient, set Subject to Pilot Plan, and leave Body unchanged. Scenario: restart.",
+    "input_variant": "corrected_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-provider_change-0",
+    "kind": "provider_change",
+    "input": "Clear the addressee and title this note Pilot Plan. Keep its message intact. Scenario: provider_change.",
+    "input_variant": "english",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-provider_change-1",
+    "kind": "provider_change",
+    "input": "Recipient khali kar dein, subject Pilot Plan likhein; body na badlein. Scenario: provider_change.",
+    "input_variant": "pakistani_urdu_transliteration",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-provider_change-2",
+    "kind": "provider_change",
+    "input": "Erase recippient, subject piolet plan, dont touch body. Scenario: provider_change.",
+    "input_variant": "raw_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-provider_change-3",
+    "kind": "provider_change",
+    "input": "Clear Recipient, set Subject to Pilot Plan, and leave Body unchanged. Scenario: provider_change.",
+    "input_variant": "corrected_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-retention-0",
+    "kind": "retention",
+    "input": "Clear the addressee and title this note Pilot Plan. Keep its message intact. Scenario: retention.",
+    "input_variant": "english",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-retention-1",
+    "kind": "retention",
+    "input": "Recipient khali kar dein, subject Pilot Plan likhein; body na badlein. Scenario: retention.",
+    "input_variant": "pakistani_urdu_transliteration",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-retention-2",
+    "kind": "retention",
+    "input": "Erase recippient, subject piolet plan, dont touch body. Scenario: retention.",
+    "input_variant": "raw_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  },
+  {
+    "id": "qualification-retention-3",
+    "kind": "retention",
+    "input": "Clear Recipient, set Subject to Pilot Plan, and leave Body unchanged. Scenario: retention.",
+    "input_variant": "corrected_transcript",
+    "operations": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Pilot Plan"
+      }
+    ],
+    "split": "held_out",
+    "indexed": false
+  }
+]

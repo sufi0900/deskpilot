@@ -1,0 +1,33 @@
+const assert=require('node:assert/strict');const {GeminiBridge,communicationSetup}=require('../desktop/gemini.cjs');const {ConversationController,historyContext}=require('../desktop/conversation-controller.cjs');const {TranscriptTurn}=require('../desktop/transcript-turn.cjs');
+const tick=()=>new Promise(r=>setImmediate(r));
+class Socket{constructor(){this.events={};this.readyState=1;setImmediate(()=>this.events.open?.({}));}addEventListener(n,f){this.events[n]=f;}close(){}send(raw){if(JSON.parse(raw).setup)setImmediate(()=>this.events.message?.({data:JSON.stringify({setupComplete:{}})}));}}
+(async()=>{
+ const fs=require('fs'),os=require('os'),path=require('path');const auditDir=fs.mkdtempSync(path.join(os.tmpdir(),'u02-native-'));const sink=require('../desktop/audit-trace.cjs').configureAudit(auditDir);
+ assert(!communicationSetup('fixture','English').setup.tools);
+ const t=new TranscriptTurn(1);t.update('we were ');assert.equal(t.committed,false);t.update('discussing that model');assert.equal(t.commit().text,'we were discussing that model');assert.equal(t.commit(),null);assert.equal(t.update('more'),false);
+ const overflow=new TranscriptTurn(3);overflow.update('x'.repeat(16001));assert(overflow.overflow);assert.equal(overflow.commit(),null);
+ const replace=new TranscriptTurn(2);replace.update('provisional',{interim:true});assert.equal(replace.commit(),null);replace.update('correct final turn',{mode:'replace'});assert.equal(replace.commit().text,'correct final turn');
+ assert.deepEqual(historyContext([{role:'user',text:'Topic'},{role:'assistant',text:'We discussed it.'}]).map(x=>x.role),['user','assistant']);
+ const events=[],calls=[],requests=[];const controller={turn:async o=>{calls.push(o);return {reply:'We can continue discussing that model.',intent:'discussion',access:'none',executed:false};}};
+ const b=new GeminiBridge({readHistory:()=>[{role:'user',text:'An earlier question'},{role:'assistant',text:'An earlier answer'}],store:{key:'fixture',model:'fixture',reasoning:'gemini',language:'English',screen:true,screenStream:true,save(){}},conversationController:controller,WebSocketImpl:Socket,request:async(...a)=>{requests.push(a);throw Error('PC/backend access forbidden');},captureScreen:()=>{throw Error('Screen access forbidden');},emit:e=>events.push(e)});b.communicationFirst=true;
+ await b.start({receiptAudio:false});const c=b.current;
+ await b.message(c,{data:JSON.stringify({serverContent:{inputTranscription:{text:'We were discussing '}}})});assert.equal(calls.length,0);
+ await b.message(c,{data:JSON.stringify({serverContent:{inputTranscription:{text:'that model.'},modelTurn:{parts:[{text:'I opened a tab.',inlineData:{mimeType:'audio/pcm',data:'AAAA'}}]}}})});assert.equal(calls.length,0);
+ await b.message(c,{data:JSON.stringify({toolCall:{functionCalls:[{id:'bad',name:'navigate_browser',args:{}}]}})});assert.equal(requests.length,0);
+ await b.message(c,{data:JSON.stringify({serverContent:{turnComplete:true}})});assert.equal(calls.length,1);assert.equal(calls[0].input,'We were discussing that model.');assert(calls[0].history.some(x=>x.role==='assistant'));
+ assert.equal(events.filter(x=>x.type==='transcript'&&x.role==='assistant').length,1);assert(!events.some(x=>x.type==='audio'));assert.equal(requests.length,0);
+ await b.message(c,{data:JSON.stringify({serverContent:{turnComplete:true}})});assert.equal(calls.length,1);
+ b.text({text:'Can you help with files?'});for(let i=0;i<3;i++)await tick();assert.equal(calls.length,2);assert.equal(requests.length,0);assert(c.inputDone);
+ await b.stop();assert.equal(requests.length,0);
+ const trace=require('../evaluation/trace-correlation.cjs').correlate(sink.export().events);const stages=trace.traces.flatMap(t=>t.events.map(e=>e.stage));for(const stage of ['communication.input','communication.decision','communication.text_published','communication.turn_complete'])assert(stages.includes(stage));assert(!JSON.stringify(trace).includes('We were discussing'));fs.rmSync(auditDir,{recursive:true,force:true});
+ // An interrupted/closed controller result cannot publish or run a tool.
+ let release;const late=new Promise(r=>release=r);b.conversationController={turn:()=>late};await b.start({receiptAudio:false});b.text({text:'Wait for my question'});const before=events.length;await b.stop();release({reply:'Late result'});await tick();assert(!events.slice(before).some(e=>e.type==='transcript'&&e.role==='assistant'));
+ // Interrupt a pending result without disconnecting or publishing it.
+ let finish;const interrupted=new Promise(r=>finish=r);b.conversationController={turn:()=>interrupted};await b.start({receiptAudio:false});b.text({text:'A pending question'});const marker=events.length;assert(b.interruptCommunication().interrupted);finish({reply:'Outdated answer'});await tick();assert(!events.slice(marker).some(x=>x.type==='transcript'&&x.role==='assistant'));assert(!b.current.closed);await b.stop();
+ // Structured controller and independent verdict, no tools/network executors in either request.
+ let n=0;const model=new ConversationController({fetchImpl:async(url,o)=>{const body=JSON.parse(o.body);assert(!body.tools);assert(!o.body.includes('browser_inventory'));n++;return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(n%2?{intent:'discussion',access:'none',uncertain:false,proposal:'',reply:'We were discussing that topic.'}:{violation:'none'})}]}}]})};}});
+ const result=await model.turn({key:'fixture',input:'We were discussing that topic.'});assert.equal(result.executed,false);assert.equal(result.intent,'discussion');assert.equal(n,2);
+ const offline=new ConversationController({fetchImpl:async()=>{throw Error('offline');}});const failure=await offline.turn({key:'fixture',input:'Hello'});assert.equal(failure.error_code,'CONVERSATION_CONNECTION');assert(!failure.reply.includes('verified'));assert.equal(failure.executed,false);
+ const build=require('esbuild').buildSync({stdin:{contents:"export * from './ui/voice-policy.js'",resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',write:false}).outputFiles[0].text;const m={exports:{}};require('node:vm').runInNewContext(build,{module:m,exports:m.exports});const observed=[];await assert.rejects(()=>m.exports.prepareConfiguration(m.exports.DEFAULT_CONFIG,async(method,path)=>{observed.push(path);throw Error('Gemini connection failed');},{automatic:true}),/connection failed/);assert.deepEqual(observed,['/gemini/probe']);
+ console.log('Communication foundation: finalized turns, role-aware history, no PC/backend/screen tools, suppressed native claims/audio, one reply, no stale publication and independent review boundaries passed. Semantic accuracy not tested.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

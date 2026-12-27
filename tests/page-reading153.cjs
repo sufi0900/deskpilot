@@ -1,0 +1,11 @@
+const vm=require('vm'),fs=require('fs'),assert=require('node:assert/strict'),{JSDOM}=require('jsdom');
+const source=fs.readFileSync('tab-extension/page-controls.js','utf8');const ctx=vm.createContext({});vm.runInContext(source,ctx);
+const w=new JSDOM('<title>Current Active Projects</title><aside>Old sidebar</aside><div data-message-author-role="assistant">Old answer</div><div data-message-author-role="user">Question</div><div data-message-author-role="assistant">Eight useful features</div><textarea>Unsent draft</textarea><div contenteditable="true">Unsent body</div><input type="password" value="hidden-secret">',{url:'https://chatgpt.com/c/test',runScripts:'outside-only'}).window;
+Object.defineProperty(w.document,'readyState',{value:'complete',configurable:true});
+const read=w.eval('('+ctx.pageText.toString().replace(/^function\s+\w+\(/,'function (')+')');
+let result=read('latest_assistant');assert.equal(result.text,'Eight useful features');assert.equal(result.assistant_messages_loaded,2);assert.equal(result.truncated,false);
+result=read('page');assert(result.text.includes('Old sidebar'));assert(!result.text.includes('Unsent'));assert(!result.text.includes('hidden-secret'));
+w.document.querySelectorAll('[data-message-author-role]').forEach(n=>n.remove());assert(read('latest_assistant').error.startsWith('ASSISTANT_RESPONSE_NOT_FOUND'));
+w.document.body.innerHTML='<script>private</script><textarea>draft</textarea>';assert(read('page').error.startsWith('EMPTY_PAGE_TEXT'));
+w.document.body.innerHTML='<div data-message-author-role="assistant">'+ 'x'.repeat(25000)+'</div>';result=read('latest_assistant');assert.equal(result.text.length,24000);assert(result.truncated);
+console.log('Copied page reader: latest assistant reply, general text, input exclusion, missing reply, empty page and truncation passed.');

@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),esbuild=require('esbuild');
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'voice368-'));
+function load(file,name){const out=path.join(dir,name+'.cjs');esbuild.buildSync({entryPoints:[file],bundle:true,platform:'node',outfile:out,logLevel:'silent'});return require(out);}
+(async()=>{try{
+ const {conditionRecording,waveBytes,prepareRecording}=load('ui/recording-audio.js','audio');
+ const rate=16000,a=new Float32Array(rate*10);for(let i=rate;i<rate*6;i++)a[i]=.0007*Math.sin(i*.7)*(1+.5*Math.sin(i*.002));for(let i=rate*3;i<rate*3+.08*rate;i++)a[i]=.3*Math.sin(i*.7);
+ const p=conditionRecording(a);assert(p.acoustic.trimmed_seconds>2);assert(p.acoustic.gain>1);assert(p.samples.every(Number.isFinite));assert(Math.max(...p.samples.slice(0,60000))<1);assert(p.acoustic.speech_spans.at(-1)[1]>4.8,'quiet ending is retained');
+ const wav=Buffer.from(waveBytes(p.samples));assert.equal(wav.toString('ascii',0,4),'RIFF');assert.equal(wav.readUInt32LE(24),rate);assert.equal(wav.length,44+p.samples.length*2);
+ const quiet=new Float32Array(rate*4).fill(.00001);assert.equal(conditionRecording(quiet).samples.length,quiet.length,'stationary low signal is not destructively cropped');
+ const long=new Float32Array(rate*600);for(let i=0;i<long.length;i++)long[i]=i%16000<9000?.001*Math.sin(i):.00001;assert(conditionRecording(long).samples.length>rate*599,'long speech is not a short rolling window');
+ const original=[1,2,3];assert.deepEqual((await prepareRecording(original)).bytes,original,'non-browser fallback retains original');
+ const {transcribeWithRecovery}=load('ui/voice-policy.js','policy');let staleRequests=0;const stale=await transcribeWithRecovery([1,2,3],{input:'groq'},async()=>staleRequests++,undefined,{isCurrent:()=>false});assert(stale.cancelled);assert.equal(staleRequests,0,'no cloud upload after cancellation during preparation');
+ const {SpeechOutput}=require('../desktop/speech-output.cjs');let response,form;const service=new SpeechOutput({groq:{key:'test'},gemini:{},fetchImpl:async(u,o)=>{form=o.body;return {ok:true,json:async()=>response};}});
+ const base='Make a plan for the remote control car.',words=base.split(' ').map((word,i)=>({word,start:i*.4,end:(i+1)*.4}));
+ const ending=[{word:'Thank',start:6,end:6.3},{word:'you.',start:6.3,end:6.5}];
+ response={text:base+' Thank you.',words:[...words,...ending],segments:[{text:base+' Thank you.',start:0,end:6.5,avg_logprob:-.2,no_speech_prob:.02}]};
+ let r=await service.transcribe({bytes:[1],language:'en',acoustic:{duration_seconds:8,speech_spans:[[0,4]]}});assert.equal(r.text,base,'unsupported suffix within a mixed segment removed');assert.equal(r.raw_text,response.text);assert.equal(r.phantom_suppressed.length,1);assert.equal(form.get('temperature'),'0');assert.deepEqual(form.getAll('timestamp_granularities[]'),['segment','word']);
+ r=await service.transcribe({bytes:[1],acoustic:{duration_seconds:8,speech_spans:[[0,4],[5.8,6.7]]}});assert.equal(r.text,response.text,'actually spoken thank-you preserved');
+ r=await service.transcribe({bytes:[1]});assert.equal(r.text,response.text,'no acoustic evidence means no blind blacklist deletion');
+ response={text:'Thank you.',segments:[{text:'Thank you.',avg_logprob:-1.5,no_speech_prob:.98,start:5,end:6}]};r=await service.transcribe({bytes:[1]});assert(r.needs_repeat);assert(!r.text,'a rejected recording must not be restored by a fallback');
+ const {LiveSession}=load('ui/live-session.js','session');let turns=0,reviews=0,spoken=[],scheduled=0,resolveTranscript;const states=[];
+ let transcript={text:'',candidate_text:'Do not move the car. Keep budget 3000.',needs_repeat:true,recognition:{requires_retry:false},reason:'Some words had low recognition confidence.'};
+ const session=new LiveSession({automaticTranscript:true,captureFactory:()=>{},call:async(m,p,b)=>{if(p==='/voice')return resolveTranscript?new Promise(r=>resolveTranscript=r):transcript;if(p.endsWith('/turn')){turns++;assert.equal(b.text,transcript.candidate_text||transcript.text);return {reply:'Understood.'};}return {};},reviewTranscript:()=>{reviews++;},onState:s=>states.push(s),onMessage(){},onTask(){},onError:e=>{throw Error(e);},onLevel(){},speechOutput:{play:async t=>{spoken.push(t);return{};},cancel(){}}});session.id='test';session.scheduleListen=()=>scheduled++;
+ const blob=new Blob(['audio']);for(let i=0;i<30;i++)await session.process(blob,5);assert.equal(turns,30);assert.equal(reviews,0);assert(!states.includes('Review recognized instruction'));assert.equal(scheduled,30,'every reply resumes the conversation');
+ transcript={text:'',candidate_text:'',needs_repeat:true,reason:'No clear speech was detected.'};await session.process(blob,5);assert.equal(turns,30);assert(spoken.at(-1).includes('repeat'));
+ transcript={text:'',candidate_text:'Delete it',needs_repeat:true,recognition:{requires_retry:true},reason:'Repetitive tail'};await session.process(blob,5);assert.equal(turns,30,'severe rejection never becomes a partial command');
+ transcript={text:'Complete instructions',candidate_text:'Complete instructions'};await session.process(blob,5,{capture_limit_reached:true});assert.equal(turns,30,'time limit cannot submit a truncated turn');
+ resolveTranscript=true;const pending=session.process(blob,5);await new Promise(r=>setImmediate(r));await session.end();resolveTranscript({text:'Late command'});await pending;assert.equal(turns,30,'hangup discards in-flight recognition');
+ console.log('0.36.8 final voice: conditioning, long audio, timestamp-backed suffix filtering, real thanks, empty rejection, 30 automatic turns, spoken clarification, limit and hangup checks passed. Synthetic fixtures only.');
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}})().catch(e=>{console.error(e);process.exitCode=1;});

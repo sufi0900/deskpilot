@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "rules": [
+    "Capture and retain the current owner goal before acting; attach internal work to that goal.",
+    "Use current target identity and relevant state before writes; do not invent references.",
+    "Inspect candidates to resolve ambiguity; ask one focused question if essential ambiguity remains.",
+    "Internal observations serve the pending goal and must never replace it.",
+    "Claim completion only after a verified postcondition; dispatch alone is not completion.",
+    "Keep requested change success separate from submission readiness, remote save and sending.",
+    "Only promise a later follow-up when a tracked continuation exists; report its final outcome.",
+    "Inspect uncertain writes before retrying; never replay verified writes or blindly duplicate creations.",
+    "Give natural, concise acknowledgements and verified outcomes without repetitive narration."
+  ],
+  "universal_architecture_mandate": {
+    "rule_id": "UNIVERSAL_GLOBAL_A_TO_Z_GENERALIZATION",
+    "enforced": true,
+    "principle": "Every bug fix, troubleshooting workflow, and feature implementation MUST be designed universally and globally (covering all cases A, B, C, D...Z, all drives, all folders, all file types, all applications, and all natural phrasings) rather than hardcoding specific strings, specific folders, or manual scripts."
+  }
+}

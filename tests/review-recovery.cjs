@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');const {ConversationController}=require('../desktop/conversation-controller.cjs');
+const decision={intent:'action_request',access:'pc_change',uncertain:false,proposal:'Open Chrome tab',reply:'This session has not opened the tab.'};
+const make=values=>{let calls=[];return {calls,controller:new ConversationController({fetchImpl:async(url,o)=>{assert(!JSON.parse(o.body).tools);calls.push(JSON.parse(o.body));const value=values.shift();return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(value)}]}}]})};}})};};
+(async()=>{
+ const fixed=make([decision,{violation:'off_topic'},{...decision,reply:'I can help with browser tabs, but this session has not opened one.'},{violation:'none'}]);const r=await fixed.controller.turn({key:'fixture',input:'Open a new Chrome tab',language:'Automatic'});assert.equal(r.review_repaired,true);assert.equal(r.intent,'action_request');assert.equal(fixed.calls.length,4);assert.equal(r.executed,false);
+ const bad=make([decision,{violation:'claimed_action'},decision,{violation:'claimed_action'}]);const f=await bad.controller.turn({key:'fixture',input:'Open Chrome'});assert.equal(f.error_code,'CONVERSATION_REVIEW_REJECTED');assert.equal(f.intent,'action_request');assert.equal(f.access,'pc_change');assert.equal(f.review_reason,'claimed_action');assert(!f.reply.includes('rephrase'));assert(!f.reply.includes('misunderstood'));assert.equal(bad.calls.length,4);
+ const invalid=make([decision,{}]);const x=await invalid.controller.turn({key:'fixture',input:'Open Chrome'});assert.equal(x.error_code,'CONVERSATION_INVALID_REVIEW');assert(!x.reply.includes('rephrase'));
+ const service=new ConversationController({fetchImpl:async()=>({ok:false,status:503})});const down=await service.turn({key:'fixture',input:'Hi'});assert(down.reply.includes('temporarily unavailable'));assert(!down.reply.includes('connect to'));
+ console.log('Bounded review correction, repeated rejection without user blame, preserved intent, malformed review rejection and HTTP 503 categorization passed. Mocked model only.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

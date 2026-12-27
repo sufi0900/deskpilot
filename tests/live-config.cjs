@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');const {hybridSetup}=require('../desktop/gemini.cjs');
+const c=hybridSetup('gemini-3.1-flash-live-preview','English').setup;
+assert.equal(c.generationConfig.thinkingConfig.thinkingLevel,'MINIMAL');
+assert.equal(c.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName,'Zephyr');
+assert.equal(c.contextWindowCompression.triggerTokens,'104857');
+assert.equal(c.contextWindowCompression.slidingWindow.targetTokens,'52428');
+assert.deepEqual(c.tools[0].functionDeclarations.map(t=>t.name),['reason_with_chatgpt']);
+assert(c.inputAudioTranscription);assert(c.outputAudioTranscription);
+assert.equal(hybridSetup('gemini-2.5-flash-native-audio-preview-12-2025','English').setup.generationConfig.thinkingConfig,undefined);
+console.log('AI Studio configuration mapped to wire setup; transcription and ChatGPT handoff retained.');

@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),esbuild=require('esbuild');
+const file=path.resolve('tests/.preview-test.cjs');esbuild.buildSync({entryPoints:['ui/transcript-preview.js'],bundle:true,platform:'node',outfile:file});
+const {TranscriptPreview,pcmWave,appendCaption}=require(file),tick=()=>new Promise(r=>setImmediate(r));
+(async()=>{try{
+ let now=0;const requests=[],changes=[];
+ const p=new TranscriptPreview({now:()=>now,transcribe:bytes=>new Promise(resolve=>requests.push({bytes,resolve})),onChange:r=>changes.push(r)});
+ const frame=()=>new Int16Array(1600).buffer;
+ const feed=(n,speech=true)=>{for(let i=0;i<n;i++){now+=100;p.push(frame(),speech);}};
+ p.begin();feed(9);await tick();assert.equal(requests.length,0);
+ feed(1);await tick();assert.equal(requests.length,1,'first snapshot starts at one second, not three');
+ const wav=new DataView(Uint8Array.from(requests[0].bytes).buffer);assert.equal(wav.getUint32(24,true),16000);assert.equal(wav.getUint32(40,true),32000);
+ feed(40);await tick();assert.equal(requests.length,1,'no concurrent recognition or queued requests');
+ requests[0].resolve({text:'The project budget'});await tick();assert.equal(requests.length,2,'freshest snapshot starts immediately after slow ASR, without a post-response delay');
+ assert.equal(requests[1].bytes.length,44+50*3200);
+ requests[1].resolve({text:'The project budget is 3000.'});await tick();assert.equal(changes.at(-1).text,'The project budget is 3000.','same window revises in place');
+ feed(60);await tick();assert.equal(requests.length,3);assert(requests[2].bytes.length<=44+128000*2);assert(p.chunks.length<=80);
+ const drain=p.finish();requests[2].resolve({text:'budget is 3000. Keep it on Monday.'});await drain;
+ assert.equal(changes.at(-1).status,'finalizing');assert(!changes.at(-1).text.includes('Keep it on Monday.'),'late preview must not delay or overwrite final recognition');assert.equal(p.chunks.length,0);
+ p.submitted('The verified final transcript.');assert.deepEqual(changes.at(-1),{text:'The verified final transcript.',status:'submitted'});
+ p.begin();feed(10);await tick();const cancelled=requests.at(-1);p.cancel();cancelled.resolve({text:'LATE'});await tick();assert.equal(changes.at(-1),null);
+ assert.equal(appendCaption('keep the budget at 3000','budget at 3000 on Monday'),'keep the budget at 3000 on Monday');
+ assert.equal(appendCaption('one window','unmatched next'),'one window … unmatched next','no invented continuity on unmatched overlap');
+ const cap=[];const q=new TranscriptPreview({now:()=>now,maxRequests:2,transcribe:async()=>({text:'sample'}),onChange:v=>cap.push(v)});q.begin();for(let i=0;i<100;i++){now+=100;q.push(frame());await tick();}assert.equal(q.requests,2);assert(cap.some(c=>c.status==='limited'));q.cancel();
+ const silence=new TranscriptPreview({now:()=>now,transcribe:()=>{throw Error('silence ASR');}});silence.begin();for(let i=0;i<100;i++){now+=100;silence.push(frame(),false);}assert.equal(silence.requests,0);silence.cancel();
+ assert.throws(()=>pcmWave([],880001),/limit/);assert.throws(()=>pcmWave([],1),/Incomplete/);
+ console.log('Caption scheduling: first 1-second snapshot, start-to-start cadence, slow single-flight catch-up, 8-second window/memory bound, literal overlap/visible gaps, nonblocking finalization, request cap, silence and cancellation passed. Synthetic recognition; no hardware latency grade.');
+ }finally{fs.rmSync(file,{force:true});}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,8 @@
+import React,{useEffect,useRef,useState} from 'react';
+export default function DeliveryFeed({call,ready}){
+ const [rows,setRows]=useState([]),[error,setError]=useState('');const acknowledged=useRef(new Set());
+ useEffect(()=>{if(!ready)return;let alive=true,running=false;async function poll(){if(running)return;running=true;try{const result=await call('GET','/communication');if(alive){setRows(result.deliveries||[]);setError('');}}catch(e){if(alive)setError(e.message);}finally{running=false;}}poll();const timer=window.setInterval(poll,1500);return()=>{alive=false;window.clearInterval(timer);};},[ready]);
+ useEffect(()=>{for(const row of rows){if(row.acknowledged_at||acknowledged.current.has(row.id))continue;acknowledged.current.add(row.id);call('POST','/communication/ack',{id:row.id}).catch(()=>acknowledged.current.delete(row.id));}},[rows]);
+ if(!rows.length)return error?<p className="error">Task updates unavailable: {error}</p>:null;
+ return <section className="delivery-feed" aria-label="Assistant deliveries"><h2>Assistant updates</h2><div aria-live="polite">{rows.slice(-8).map(row=><article key={row.id}><strong>{row.kind==='code'?'Copyable command / code':'Assistant'}</strong>{row.kind==='code'?<pre dir="ltr"><code>{row.text}</code></pre>:<p dir="ltr">{row.text}</p>}<button className="secondary" onClick={()=>call('POST','/copy-text',{text:row.text}).catch(e=>setError(e.message))}>Copy</button><small> · {row.acknowledged_at?'Displayed':'Displaying…'} · {row.kind==='code'?'Not read aloud':'Text update'}</small></article>)}</div>{error&&<p role="alert">{error}</p>}</section>;
+}

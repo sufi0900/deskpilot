@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),esbuild=require('esbuild'),{JSDOM}=require('jsdom');
+const dom=new JSDOM('<div id="root"></div>',{url:'https://app.invalid'});Object.assign(global,{window:dom.window,document:dom.window.document,HTMLElement:dom.window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true});
+const React=require('react'),{act}=React,{createRoot}=require('react-dom/client');
+const files=['tests/.long-note.cjs','tests/.long-note-parent.cjs'];
+esbuild.buildSync({entryPoints:['ui/LongVoiceNote.jsx'],bundle:true,platform:'node',external:['react'],outfile:files[0]});const Component=require(path.resolve(files[0])).default;
+// Substitute only microphone hardware in the full parent integration bundle.
+let Parent;const parentReady=esbuild.build({entryPoints:['ui/TextConversation.jsx'],bundle:true,platform:'node',external:['react'],outfile:files[1],plugins:[{name:'fake-microphone',setup(build){build.onLoad({filter:/InlineVoiceInput\.jsx$/},args=>({contents:fs.readFileSync(args.path,'utf8').replace('options=>new LocalVoiceCapture(options)','options=>globalThis.__longNoteFactory(options)'),loader:'jsx'}));}}]});
+let mic,inserted=[],calls=[],pendingRecognition=null;
+function factory(options){assert.equal(options.mode,'long');let finish;mic={cancelled:false,start:async()=>{options.onState('Listening — long note');return new Promise(r=>finish=r);},finishRecording(){finish({status:'recorded',blob:new Blob(['synthetic audio']),capture_limit_reached:true});},cancel(){this.cancelled=true;finish?.({status:'cancelled'});}};return mic;}
+async function call(m,p,b){calls.push({m,p,b});if(p==='/health')return {voice_ready:true};if(p==='/voice')return pendingRecognition?new Promise(r=>pendingRecognition=r):{text:'Recognized long instruction.',needs_repeat:false};throw Error('Unexpected route '+p);}
+const button=text=>[...document.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===text||b.textContent===text);
+const edit=async(el,text)=>act(async()=>{Object.getOwnPropertyDescriptor(dom.window.HTMLTextAreaElement.prototype,'value').set.call(el,text);el.dispatchEvent(new dom.window.Event('input',{bubbles:true}));});
+(async()=>{let root=createRoot(document.getElementById('root'));try{
+ await parentReady;Parent=require(path.resolve(files[1])).default;
+ await act(async()=>root.render(React.createElement(Component,{call,captureFactory:factory,onInsert:t=>{inserted.push(t);return true;}})));
+ await act(async()=>button('Record long voice note').click());assert.equal(calls.length,1);assert.equal(calls[0].p,'/health');assert(!button('Finish recording').disabled);
+ await act(async()=>button('Finish recording').click());assert.equal(calls.length,3);assert.equal(calls[1].p,'/voice');assert(document.body.textContent.includes('unfinished ending'));assert.equal(inserted.length,0);
+ await edit(document.querySelector('[aria-label="Review voice transcript"]'),'Corrected exact instruction.');await act(async()=>button('Use reviewed text').click());assert.deepEqual(inserted,['Corrected exact instruction.']);assert.equal(calls.length,3);
+ await act(async()=>root.render(React.createElement(Component,{call,captureFactory:factory,onInsert:()=>false})));
+ await act(async()=>button('Record long voice note').click());await act(async()=>button('Finish recording').click());await act(async()=>button('Use reviewed text').click());assert(document.querySelector('[aria-label="Review voice transcript"]'));assert(document.body.textContent.includes('combined message exceeds'));
+ pendingRecognition=true;await act(async()=>button('Record long voice note').click());await act(async()=>button('Finish recording').click());assert.equal(typeof pendingRecognition,'function');const late=pendingRecognition;await act(async()=>button('Cancel voice note').click());await act(async()=>late({text:'Late untrusted text.',needs_repeat:false}));assert(!document.querySelector('[aria-label="Review voice transcript"]'));assert(!document.body.textContent.includes('Late untrusted'));pendingRecognition=null;
+ await act(async()=>button('Record long voice note').click());const open=mic;await act(async()=>root.unmount());assert(open.cancelled);
+ // Exercise TextConversation's actual draft append, Send boundary and modality wiring.
+ global.__longNoteFactory=factory;calls=[];const state={active:'c1',chats:[{id:'c1',title:'One'}],messages:[],phase:'idle'};
+ const parentCall=async(m,p,b)=>{if(['/health','/voice'].includes(p))return call(m,p,b);calls.push({m,p,b});if(p==='/text-chat/state')return structuredClone(state);if(p==='/text-chat/turn')return {status:'replied'};return {};};
+ root=createRoot(document.getElementById('root'));await act(async()=>root.render(React.createElement(Parent,{call:parentCall})));
+ await edit(document.querySelector('[aria-label="Text message"]'),'Existing draft.');await act(async()=>button('Record voice note').click());assert(!document.querySelector('.send-btn').disabled);await act(async()=>button('Stop and transcribe').click());await edit(document.querySelector('[aria-label="Text message"]'),'Existing draft. Checked voice instruction.');assert.equal(document.querySelector('[aria-label="Text message"]').value,'Existing draft. Checked voice instruction.');assert(!calls.some(c=>c.p==='/text-chat/turn'));
+ await act(async()=>document.querySelector('.send-btn').click());const turns=calls.filter(c=>c.p==='/text-chat/turn');assert.equal(turns.length,1);assert.equal(turns[0].b.text,'Existing draft. Checked voice instruction.');assert.equal(turns[0].b.modality,'voice_note');assert(!calls.some(c=>['/plan','/execute'].includes(c.p)));
+ console.log('Long voice UI: explicit finish/transcript review, corrected insertion, overflow preservation, cancelled late result/unmount cleanup, parent draft append and explicit voice-note Send boundary passed. Simulated audio/transcription only.');
+ }finally{await act(async()=>root.unmount());delete global.__longNoteFactory;for(const f of files)fs.rmSync(f,{force:true});dom.window.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

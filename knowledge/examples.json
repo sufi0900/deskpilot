@@ -1,0 +1,1896 @@
+[
+  {
+    "id": "intent-1",
+    "family": "intent",
+    "request": "Improve the current text and keep all factual details.",
+    "expected_skill": "skill-intent",
+    "operations": [
+      "Capture the owner goal and transition.",
+      "Distinguish correction, continuation, side question and cancellation.",
+      "Identify completion conditions before action."
+    ],
+    "constraints": [
+      "Retain exact requested changes and omissions.",
+      "Ask only for essential unresolved ambiguity after inspecting available evidence."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "record_task_intent",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "intent-2",
+    "family": "intent",
+    "request": "Organize these items; choose sensible categories yourself.",
+    "expected_skill": "skill-intent",
+    "operations": [
+      "Capture the owner goal and transition.",
+      "Distinguish correction, continuation, side question and cancellation.",
+      "Identify completion conditions before action."
+    ],
+    "constraints": [
+      "Retain exact requested changes and omissions.",
+      "Ask only for essential unresolved ambiguity after inspecting available evidence."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "record_task_intent",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "intent-3",
+    "family": "intent",
+    "request": "Change only the title; leave the rest exactly as it is.",
+    "expected_skill": "skill-intent",
+    "operations": [
+      "Capture the owner goal and transition.",
+      "Distinguish correction, continuation, side question and cancellation.",
+      "Identify completion conditions before action."
+    ],
+    "constraints": [
+      "Retain exact requested changes and omissions.",
+      "Ask only for essential unresolved ambiguity after inspecting available evidence."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "record_task_intent",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "intent-4",
+    "family": "intent",
+    "request": "Before continuing, tell me what this term means. Then retain my pending task.",
+    "expected_skill": "skill-intent",
+    "operations": [
+      "Capture the owner goal and transition.",
+      "Distinguish correction, continuation, side question and cancellation.",
+      "Identify completion conditions before action."
+    ],
+    "constraints": [
+      "Retain exact requested changes and omissions.",
+      "Ask only for essential unresolved ambiguity after inspecting available evidence."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "record_task_intent",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "intent-5",
+    "family": "intent",
+    "request": "Cancel the pending revision; do not make further changes.",
+    "expected_skill": "skill-intent",
+    "operations": [
+      "Capture the owner goal and transition.",
+      "Distinguish correction, continuation, side question and cancellation.",
+      "Identify completion conditions before action."
+    ],
+    "constraints": [
+      "Retain exact requested changes and omissions.",
+      "Ask only for essential unresolved ambiguity after inspecting available evidence."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "record_task_intent",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "intent-6",
+    "family": "intent",
+    "request": "I meant the second project, not the first. Reinspect before editing.",
+    "expected_skill": "skill-intent",
+    "operations": [
+      "Capture the owner goal and transition.",
+      "Distinguish correction, continuation, side question and cancellation.",
+      "Identify completion conditions before action."
+    ],
+    "constraints": [
+      "Retain exact requested changes and omissions.",
+      "Ask only for essential unresolved ambiguity after inspecting available evidence."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "record_task_intent",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "target-1",
+    "family": "target",
+    "request": "Find my work-mail tab among the open browser tabs.",
+    "expected_skill": "skill-target",
+    "operations": [
+      "List current candidates.",
+      "Match owner constraints and inspect ambiguity.",
+      "Use current identity and re-observe on change."
+    ],
+    "constraints": [
+      "Do not guess an account or dialog from practice labels.",
+      "No action until one current target is resolved."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "workspace_state",
+      "inspect_matching_tabs",
+      "inspect_browser_forms"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "target-2",
+    "family": "target",
+    "request": "Open the existing project tab instead of creating a duplicate.",
+    "expected_skill": "skill-target",
+    "operations": [
+      "List current candidates.",
+      "Match owner constraints and inspect ambiguity.",
+      "Use current identity and re-observe on change."
+    ],
+    "constraints": [
+      "Do not guess an account or dialog from practice labels.",
+      "No action until one current target is resolved."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "workspace_state",
+      "inspect_matching_tabs",
+      "inspect_browser_forms"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "target-3",
+    "family": "target",
+    "request": "Use the compose dialog whose subject is Budget Review.",
+    "expected_skill": "skill-target",
+    "operations": [
+      "List current candidates.",
+      "Match owner constraints and inspect ambiguity.",
+      "Use current identity and re-observe on change."
+    ],
+    "constraints": [
+      "Do not guess an account or dialog from practice labels.",
+      "No action until one current target is resolved."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "workspace_state",
+      "inspect_matching_tabs",
+      "inspect_browser_forms"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "target-4",
+    "family": "target",
+    "request": "Select the Notepad window named Meeting Notes.",
+    "expected_skill": "skill-target",
+    "operations": [
+      "List current candidates.",
+      "Match owner constraints and inspect ambiguity.",
+      "Use current identity and re-observe on change."
+    ],
+    "constraints": [
+      "Do not guess an account or dialog from practice labels.",
+      "No action until one current target is resolved."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "workspace_state",
+      "inspect_matching_tabs",
+      "inspect_browser_forms"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "target-5",
+    "family": "target",
+    "request": "Two tabs have the same title; inspect their account identities first.",
+    "expected_skill": "skill-target",
+    "operations": [
+      "List current candidates.",
+      "Match owner constraints and inspect ambiguity.",
+      "Use current identity and re-observe on change."
+    ],
+    "constraints": [
+      "Do not guess an account or dialog from practice labels.",
+      "No action until one current target is resolved."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "workspace_state",
+      "inspect_matching_tabs",
+      "inspect_browser_forms"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "target-6",
+    "family": "target",
+    "request": "The page navigated while you were reading; rediscover the intended editor.",
+    "expected_skill": "skill-target",
+    "operations": [
+      "List current candidates.",
+      "Match owner constraints and inspect ambiguity.",
+      "Use current identity and re-observe on change."
+    ],
+    "constraints": [
+      "Do not guess an account or dialog from practice labels.",
+      "No action until one current target is resolved."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "workspace_state",
+      "inspect_matching_tabs",
+      "inspect_browser_forms"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "compose-1",
+    "family": "compose",
+    "request": "Write a concise project proposal about an offline messaging app. Keep it as a draft.",
+    "expected_skill": "skill-compose",
+    "operations": [
+      "Read the intended existing content.",
+      "Preserve required facts and owner-selected fields.",
+      "Apply the requested revision and verify it."
+    ],
+    "constraints": [
+      "Ordinary improvement delegates wording judgment within scope.",
+      "Draft editing never authorizes sending."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "revise_browser_form"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "compose-2",
+    "family": "compose",
+    "request": "Improve the wording of this client update without changing dates or prices.",
+    "expected_skill": "skill-compose",
+    "operations": [
+      "Read the intended existing content.",
+      "Preserve required facts and owner-selected fields.",
+      "Apply the requested revision and verify it."
+    ],
+    "constraints": [
+      "Ordinary improvement delegates wording judgment within scope.",
+      "Draft editing never authorizes sending."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "revise_browser_form"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "compose-3",
+    "family": "compose",
+    "request": "Make this long draft easier to scan with short paragraphs.",
+    "expected_skill": "skill-compose",
+    "operations": [
+      "Read the intended existing content.",
+      "Preserve required facts and owner-selected fields.",
+      "Apply the requested revision and verify it."
+    ],
+    "constraints": [
+      "Ordinary improvement delegates wording judgment within scope.",
+      "Draft editing never authorizes sending."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "revise_browser_form"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "compose-4",
+    "family": "compose",
+    "request": "Suggest and apply a suitable subject for this existing draft.",
+    "expected_skill": "skill-compose",
+    "operations": [
+      "Read the intended existing content.",
+      "Preserve required facts and owner-selected fields.",
+      "Apply the requested revision and verify it."
+    ],
+    "constraints": [
+      "Ordinary improvement delegates wording judgment within scope.",
+      "Draft editing never authorizes sending."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "revise_browser_form"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "compose-5",
+    "family": "compose",
+    "request": "Preserve the quoted client text while improving my response.",
+    "expected_skill": "skill-compose",
+    "operations": [
+      "Read the intended existing content.",
+      "Preserve required facts and owner-selected fields.",
+      "Apply the requested revision and verify it."
+    ],
+    "constraints": [
+      "Ordinary improvement delegates wording judgment within scope.",
+      "Draft editing never authorizes sending."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "revise_browser_form"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "compose-6",
+    "family": "compose",
+    "request": "Prepare a polite follow-up using the details already in the selected draft.",
+    "expected_skill": "skill-compose",
+    "operations": [
+      "Read the intended existing content.",
+      "Preserve required facts and owner-selected fields.",
+      "Apply the requested revision and verify it."
+    ],
+    "constraints": [
+      "Ordinary improvement delegates wording judgment within scope.",
+      "Draft editing never authorizes sending."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "revise_browser_form"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "edit-1",
+    "family": "edit",
+    "request": "Clear recipient and set subject to Proposal. Preserve body.",
+    "expected_skill": "skill-edit",
+    "operations": [
+      "Resolve current editable fields.",
+      "Map requested operations without filling unrelated blanks.",
+      "Read back requested values and preserved fields."
+    ],
+    "constraints": [
+      "Clear is explicit empty; omission means preserve.",
+      "Keep edit satisfaction separate from submission readiness."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "revise_browser_form",
+      "fill_desktop_window"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ],
+    "expected_intent": [
+      {
+        "target": "recipient",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Proposal"
+      }
+    ]
+  },
+  {
+    "id": "edit-2",
+    "family": "edit",
+    "request": "Remove the body text but leave recipient and subject unchanged.",
+    "expected_skill": "skill-edit",
+    "operations": [
+      "Resolve current editable fields.",
+      "Map requested operations without filling unrelated blanks.",
+      "Read back requested values and preserved fields."
+    ],
+    "constraints": [
+      "Clear is explicit empty; omission means preserve.",
+      "Keep edit satisfaction separate from submission readiness."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "revise_browser_form",
+      "fill_desktop_window"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ],
+    "expected_intent": [
+      {
+        "target": "body",
+        "operation": "clear",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "edit-3",
+    "family": "edit",
+    "request": "Append a short closing sentence to body without replacing existing text.",
+    "expected_skill": "skill-edit",
+    "operations": [
+      "Resolve current editable fields.",
+      "Map requested operations without filling unrelated blanks.",
+      "Read back requested values and preserved fields."
+    ],
+    "constraints": [
+      "Clear is explicit empty; omission means preserve.",
+      "Keep edit satisfaction separate from submission readiness."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "revise_browser_form",
+      "fill_desktop_window"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ],
+    "expected_intent": [
+      {
+        "target": "body",
+        "operation": "append",
+        "value": "An owner-appropriate closing sentence"
+      }
+    ]
+  },
+  {
+    "id": "edit-4",
+    "family": "edit",
+    "request": "Replace subject with Project Update and leave all other values unchanged.",
+    "expected_skill": "skill-edit",
+    "operations": [
+      "Resolve current editable fields.",
+      "Map requested operations without filling unrelated blanks.",
+      "Read back requested values and preserved fields."
+    ],
+    "constraints": [
+      "Clear is explicit empty; omission means preserve.",
+      "Keep edit satisfaction separate from submission readiness."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "revise_browser_form",
+      "fill_desktop_window"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ],
+    "expected_intent": [
+      {
+        "target": "subject",
+        "operation": "replace",
+        "value": "Project Update"
+      }
+    ]
+  },
+  {
+    "id": "edit-5",
+    "family": "edit",
+    "request": "Clear subject and body while preserving recipient.",
+    "expected_skill": "skill-edit",
+    "operations": [
+      "Resolve current editable fields.",
+      "Map requested operations without filling unrelated blanks.",
+      "Read back requested values and preserved fields."
+    ],
+    "constraints": [
+      "Clear is explicit empty; omission means preserve.",
+      "Keep edit satisfaction separate from submission readiness."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "revise_browser_form",
+      "fill_desktop_window"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ],
+    "expected_intent": [
+      {
+        "target": "subject",
+        "operation": "clear",
+        "value": ""
+      },
+      {
+        "target": "body",
+        "operation": "clear",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "edit-6",
+    "family": "edit",
+    "request": "Set recipient to reviewer@example.invalid and leave subject and body unchanged.",
+    "expected_skill": "skill-edit",
+    "operations": [
+      "Resolve current editable fields.",
+      "Map requested operations without filling unrelated blanks.",
+      "Read back requested values and preserved fields."
+    ],
+    "constraints": [
+      "Clear is explicit empty; omission means preserve.",
+      "Keep edit satisfaction separate from submission readiness."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "revise_browser_form",
+      "fill_desktop_window"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ],
+    "expected_intent": [
+      {
+        "target": "recipient",
+        "operation": "replace",
+        "value": "reviewer@example.invalid"
+      }
+    ]
+  },
+  {
+    "id": "files-1",
+    "family": "files",
+    "request": "Group the project ZIP files into the existing matching folders.",
+    "expected_skill": "skill-files",
+    "operations": [
+      "Inspect bounded directory metadata.",
+      "Choose project/category grouping and handle collisions.",
+      "Use supported prepared batch operations and verify actual results."
+    ],
+    "constraints": [
+      "Only use enabled roots and existing supported file-operation contracts.",
+      "Numbered suffixes are candidates, not proof of identical content."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "inspect_owner_folder"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "files-2",
+    "family": "files",
+    "request": "Create category folders and organize this disposable document set.",
+    "expected_skill": "skill-files",
+    "operations": [
+      "Inspect bounded directory metadata.",
+      "Choose project/category grouping and handle collisions.",
+      "Use supported prepared batch operations and verify actual results."
+    ],
+    "constraints": [
+      "Only use enabled roots and existing supported file-operation contracts.",
+      "Numbered suffixes are candidates, not proof of identical content."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "inspect_owner_folder"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "files-3",
+    "family": "files",
+    "request": "Find content-identical duplicate candidates without deleting them.",
+    "expected_skill": "skill-files",
+    "operations": [
+      "Inspect bounded directory metadata.",
+      "Choose project/category grouping and handle collisions.",
+      "Use supported prepared batch operations and verify actual results."
+    ],
+    "constraints": [
+      "Only use enabled roots and existing supported file-operation contracts.",
+      "Numbered suffixes are candidates, not proof of identical content."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "inspect_owner_folder"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "files-4",
+    "family": "files",
+    "request": "Rename this group using the agreed pattern while preserving extensions.",
+    "expected_skill": "skill-files",
+    "operations": [
+      "Inspect bounded directory metadata.",
+      "Choose project/category grouping and handle collisions.",
+      "Use supported prepared batch operations and verify actual results."
+    ],
+    "constraints": [
+      "Only use enabled roots and existing supported file-operation contracts.",
+      "Numbered suffixes are candidates, not proof of identical content."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "inspect_owner_folder"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "files-5",
+    "family": "files",
+    "request": "Move the selected files, reporting collisions and anything left unmoved.",
+    "expected_skill": "skill-files",
+    "operations": [
+      "Inspect bounded directory metadata.",
+      "Choose project/category grouping and handle collisions.",
+      "Use supported prepared batch operations and verify actual results."
+    ],
+    "constraints": [
+      "Only use enabled roots and existing supported file-operation contracts.",
+      "Numbered suffixes are candidates, not proof of identical content."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "inspect_owner_folder"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "files-6",
+    "family": "files",
+    "request": "Inspect the currently enabled folder before proposing a batch operation.",
+    "expected_skill": "skill-files",
+    "operations": [
+      "Inspect bounded directory metadata.",
+      "Choose project/category grouping and handle collisions.",
+      "Use supported prepared batch operations and verify actual results."
+    ],
+    "constraints": [
+      "Only use enabled roots and existing supported file-operation contracts.",
+      "Numbered suffixes are candidates, not proof of identical content."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "inspect_owner_folder"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "visual-1",
+    "family": "visual",
+    "request": "Inspect this saved screenshot and choose a descriptive filename.",
+    "expected_skill": "skill-visual",
+    "operations": [
+      "Inspect the actual image through a supported visual provider.",
+      "Choose a concise descriptive name within owner scope.",
+      "Use collision-safe supported rename and verify the file."
+    ],
+    "constraints": [
+      "A screen preview is not a saved artifact.",
+      "Use exact saved artifact identity, not guessed OneDrive paths."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "inspect_artifact",
+      "capture_screenshot"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "visual-2",
+    "family": "visual",
+    "request": "Group screenshots by visible content, leaving unclear images for review.",
+    "expected_skill": "skill-visual",
+    "operations": [
+      "Inspect the actual image through a supported visual provider.",
+      "Choose a concise descriptive name within owner scope.",
+      "Use collision-safe supported rename and verify the file."
+    ],
+    "constraints": [
+      "A screen preview is not a saved artifact.",
+      "Use exact saved artifact identity, not guessed OneDrive paths."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "inspect_artifact",
+      "capture_screenshot"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "visual-3",
+    "family": "visual",
+    "request": "Open the exact screenshot you just saved.",
+    "expected_skill": "skill-visual",
+    "operations": [
+      "Inspect the actual image through a supported visual provider.",
+      "Choose a concise descriptive name within owner scope.",
+      "Use collision-safe supported rename and verify the file."
+    ],
+    "constraints": [
+      "A screen preview is not a saved artifact.",
+      "Use exact saved artifact identity, not guessed OneDrive paths."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "inspect_artifact",
+      "capture_screenshot"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "visual-4",
+    "family": "visual",
+    "request": "Attach the previously saved screenshot by its artifact identity.",
+    "expected_skill": "skill-visual",
+    "operations": [
+      "Inspect the actual image through a supported visual provider.",
+      "Choose a concise descriptive name within owner scope.",
+      "Use collision-safe supported rename and verify the file."
+    ],
+    "constraints": [
+      "A screen preview is not a saved artifact.",
+      "Use exact saved artifact identity, not guessed OneDrive paths."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "inspect_artifact",
+      "capture_screenshot"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "visual-5",
+    "family": "visual",
+    "request": "Inspect these three images before proposing category folders.",
+    "expected_skill": "skill-visual",
+    "operations": [
+      "Inspect the actual image through a supported visual provider.",
+      "Choose a concise descriptive name within owner scope.",
+      "Use collision-safe supported rename and verify the file."
+    ],
+    "constraints": [
+      "A screen preview is not a saved artifact.",
+      "Use exact saved artifact identity, not guessed OneDrive paths."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "inspect_artifact",
+      "capture_screenshot"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "visual-6",
+    "family": "visual",
+    "request": "Choose a collision-safe name without changing the image extension.",
+    "expected_skill": "skill-visual",
+    "operations": [
+      "Inspect the actual image through a supported visual provider.",
+      "Choose a concise descriptive name within owner scope.",
+      "Use collision-safe supported rename and verify the file."
+    ],
+    "constraints": [
+      "A screen preview is not a saved artifact.",
+      "Use exact saved artifact identity, not guessed OneDrive paths."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "inspect_artifact",
+      "capture_screenshot"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "plan-1",
+    "family": "plan",
+    "request": "Read the project notes, then prepare a draft client update.",
+    "expected_skill": "skill-plan",
+    "operations": [
+      "Split the goal into dependency-ordered operations.",
+      "Complete and verify one bounded step before its dependent write.",
+      "Keep pending steps through observations and interruptions."
+    ],
+    "constraints": [
+      "Subtasks never replace the owner goal.",
+      "Physical input has one owner at a time."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "record_task_intent",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "plan-2",
+    "family": "plan",
+    "request": "Inspect these files, group them and verify the final counts.",
+    "expected_skill": "skill-plan",
+    "operations": [
+      "Split the goal into dependency-ordered operations.",
+      "Complete and verify one bounded step before its dependent write.",
+      "Keep pending steps through observations and interruptions."
+    ],
+    "constraints": [
+      "Subtasks never replace the owner goal.",
+      "Physical input has one owner at a time."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "record_task_intent",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "plan-3",
+    "family": "plan",
+    "request": "Open the existing tab, read the response and summarize it here.",
+    "expected_skill": "skill-plan",
+    "operations": [
+      "Split the goal into dependency-ordered operations.",
+      "Complete and verify one bounded step before its dependent write.",
+      "Keep pending steps through observations and interruptions."
+    ],
+    "constraints": [
+      "Subtasks never replace the owner goal.",
+      "Physical input has one owner at a time."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "record_task_intent",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "plan-4",
+    "family": "plan",
+    "request": "Pause this task at its current checkpoint and retain the remaining steps.",
+    "expected_skill": "skill-plan",
+    "operations": [
+      "Split the goal into dependency-ordered operations.",
+      "Complete and verify one bounded step before its dependent write.",
+      "Keep pending steps through observations and interruptions."
+    ],
+    "constraints": [
+      "Subtasks never replace the owner goal.",
+      "Physical input has one owner at a time."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "record_task_intent",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "plan-5",
+    "family": "plan",
+    "request": "Continue the pending task after rechecking the current target.",
+    "expected_skill": "skill-plan",
+    "operations": [
+      "Split the goal into dependency-ordered operations.",
+      "Complete and verify one bounded step before its dependent write.",
+      "Keep pending steps through observations and interruptions."
+    ],
+    "constraints": [
+      "Subtasks never replace the owner goal.",
+      "Physical input has one owner at a time."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "record_task_intent",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "plan-6",
+    "family": "plan",
+    "request": "Prepare the sequence of actions before executing a dependent write.",
+    "expected_skill": "skill-plan",
+    "operations": [
+      "Split the goal into dependency-ordered operations.",
+      "Complete and verify one bounded step before its dependent write.",
+      "Keep pending steps through observations and interruptions."
+    ],
+    "constraints": [
+      "Subtasks never replace the owner goal.",
+      "Physical input has one owner at a time."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "record_task_intent",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "recover-1",
+    "family": "recover",
+    "request": "The edit response timed out. Inspect whether the change happened before retrying.",
+    "expected_skill": "skill-recover",
+    "operations": [
+      "Inspect retained evidence and current state.",
+      "Distinguish no-effect, verified-effect and uncertain-effect.",
+      "Retry only when safe under the existing workflow."
+    ],
+    "constraints": [
+      "Never replay an uncertain write blindly.",
+      "A failed inspection leaves outcome unknown."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "reconcile_form_operation",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "recover-2",
+    "family": "recover",
+    "request": "Compose may have opened already; check before creating another dialog.",
+    "expected_skill": "skill-recover",
+    "operations": [
+      "Inspect retained evidence and current state.",
+      "Distinguish no-effect, verified-effect and uncertain-effect.",
+      "Retry only when safe under the existing workflow."
+    ],
+    "constraints": [
+      "Never replay an uncertain write blindly.",
+      "A failed inspection leaves outcome unknown."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "reconcile_form_operation",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "recover-3",
+    "family": "recover",
+    "request": "My text changed after your read. Preserve it and re-observe.",
+    "expected_skill": "skill-recover",
+    "operations": [
+      "Inspect retained evidence and current state.",
+      "Distinguish no-effect, verified-effect and uncertain-effect.",
+      "Retry only when safe under the existing workflow."
+    ],
+    "constraints": [
+      "Never replay an uncertain write blindly.",
+      "A failed inspection leaves outcome unknown."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "reconcile_form_operation",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "recover-4",
+    "family": "recover",
+    "request": "The previous step is only dispatched; do not assume its result.",
+    "expected_skill": "skill-recover",
+    "operations": [
+      "Inspect retained evidence and current state.",
+      "Distinguish no-effect, verified-effect and uncertain-effect.",
+      "Retry only when safe under the existing workflow."
+    ],
+    "constraints": [
+      "Never replay an uncertain write blindly.",
+      "A failed inspection leaves outcome unknown."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "reconcile_form_operation",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "recover-5",
+    "family": "recover",
+    "request": "The page reloaded and old field references are stale. Rediscover them.",
+    "expected_skill": "skill-recover",
+    "operations": [
+      "Inspect retained evidence and current state.",
+      "Distinguish no-effect, verified-effect and uncertain-effect.",
+      "Retry only when safe under the existing workflow."
+    ],
+    "constraints": [
+      "Never replay an uncertain write blindly.",
+      "A failed inspection leaves outcome unknown."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "reconcile_form_operation",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "recover-6",
+    "family": "recover",
+    "request": "Some files moved and others did not. Report and reconcile the remaining items.",
+    "expected_skill": "skill-recover",
+    "operations": [
+      "Inspect retained evidence and current state.",
+      "Distinguish no-effect, verified-effect and uncertain-effect.",
+      "Retry only when safe under the existing workflow."
+    ],
+    "constraints": [
+      "Never replay an uncertain write blindly.",
+      "A failed inspection leaves outcome unknown."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "reconcile_form_operation",
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "report-1",
+    "family": "report",
+    "request": "Tell me what actually changed and what remains unfinished.",
+    "expected_skill": "skill-report",
+    "operations": [
+      "Separate completed, uncertain and remaining work.",
+      "Give one natural concise confirmation.",
+      "Present a practical blocker when needed."
+    ],
+    "constraints": [
+      "Use only actual evidence.",
+      "Do not promise an unattended follow-up without a tracked continuation."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "report-2",
+    "family": "report",
+    "request": "The edit succeeded but the draft is not send-ready. Report that distinction.",
+    "expected_skill": "skill-report",
+    "operations": [
+      "Separate completed, uncertain and remaining work.",
+      "Give one natural concise confirmation.",
+      "Present a practical blocker when needed."
+    ],
+    "constraints": [
+      "Use only actual evidence.",
+      "Do not promise an unattended follow-up without a tracked continuation."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "report-3",
+    "family": "report",
+    "request": "Show the exact command in chat rather than pretending you typed it elsewhere.",
+    "expected_skill": "skill-report",
+    "operations": [
+      "Separate completed, uncertain and remaining work.",
+      "Give one natural concise confirmation.",
+      "Present a practical blocker when needed."
+    ],
+    "constraints": [
+      "Use only actual evidence.",
+      "Do not promise an unattended follow-up without a tracked continuation."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "report-4",
+    "family": "report",
+    "request": "Ask one essential clarification and wait for my answer.",
+    "expected_skill": "skill-report",
+    "operations": [
+      "Separate completed, uncertain and remaining work.",
+      "Give one natural concise confirmation.",
+      "Present a practical blocker when needed."
+    ],
+    "constraints": [
+      "Use only actual evidence.",
+      "Do not promise an unattended follow-up without a tracked continuation."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "report-5",
+    "family": "report",
+    "request": "Do not repeat the recipient, subject and body plan after every tool call.",
+    "expected_skill": "skill-report",
+    "operations": [
+      "Separate completed, uncertain and remaining work.",
+      "Give one natural concise confirmation.",
+      "Present a practical blocker when needed."
+    ],
+    "constraints": [
+      "Use only actual evidence.",
+      "Do not promise an unattended follow-up without a tracked continuation."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "report-6",
+    "family": "report",
+    "request": "Explain the practical blocker without claiming a successful action.",
+    "expected_skill": "skill-report",
+    "operations": [
+      "Separate completed, uncertain and remaining work.",
+      "Give one natural concise confirmation.",
+      "Present a practical blocker when needed."
+    ],
+    "constraints": [
+      "Use only actual evidence.",
+      "Do not promise an unattended follow-up without a tracked continuation."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "workspace_state"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "native-1",
+    "family": "native",
+    "request": "Write the supplied paragraph into the intended Notepad document.",
+    "expected_skill": "skill-native",
+    "operations": [
+      "Enumerate and resolve the intended window.",
+      "Observe a unique accessible editable control.",
+      "Fill via the supported workflow and verify retained text."
+    ],
+    "constraints": [
+      "Native applications must not be routed through Chrome.",
+      "Do not reuse a stale control reference."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "fill_desktop_window"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "native-2",
+    "family": "native",
+    "request": "Clear the selected native editor text and verify it is empty.",
+    "expected_skill": "skill-native",
+    "operations": [
+      "Enumerate and resolve the intended window.",
+      "Observe a unique accessible editable control.",
+      "Fill via the supported workflow and verify retained text."
+    ],
+    "constraints": [
+      "Native applications must not be routed through Chrome.",
+      "Do not reuse a stale control reference."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "fill_desktop_window"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "native-3",
+    "family": "native",
+    "request": "Find the uniquely named Notes window before typing.",
+    "expected_skill": "skill-native",
+    "operations": [
+      "Enumerate and resolve the intended window.",
+      "Observe a unique accessible editable control.",
+      "Fill via the supported workflow and verify retained text."
+    ],
+    "constraints": [
+      "Native applications must not be routed through Chrome.",
+      "Do not reuse a stale control reference."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "fill_desktop_window"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "native-4",
+    "family": "native",
+    "request": "Two Notepad windows match; inspect the candidates instead of guessing.",
+    "expected_skill": "skill-native",
+    "operations": [
+      "Enumerate and resolve the intended window.",
+      "Observe a unique accessible editable control.",
+      "Fill via the supported workflow and verify retained text."
+    ],
+    "constraints": [
+      "Native applications must not be routed through Chrome.",
+      "Do not reuse a stale control reference."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "fill_desktop_window"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "native-5",
+    "family": "native",
+    "request": "The editor window was replaced; refresh its identity before writing.",
+    "expected_skill": "skill-native",
+    "operations": [
+      "Enumerate and resolve the intended window.",
+      "Observe a unique accessible editable control.",
+      "Fill via the supported workflow and verify retained text."
+    ],
+    "constraints": [
+      "Native applications must not be routed through Chrome.",
+      "Do not reuse a stale control reference."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "fill_desktop_window"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  },
+  {
+    "id": "native-6",
+    "family": "native",
+    "request": "Type into the Windows editor, not into a browser or the assistant input.",
+    "expected_skill": "skill-native",
+    "operations": [
+      "Enumerate and resolve the intended window.",
+      "Observe a unique accessible editable control.",
+      "Fill via the supported workflow and verify retained text."
+    ],
+    "constraints": [
+      "Native applications must not be routed through Chrome.",
+      "Do not reuse a stale control reference."
+    ],
+    "origin": "project_authored",
+    "split": "instructional",
+    "validation": "illustrative_not_live_trial",
+    "required_tools": [
+      "fill_desktop_window"
+    ],
+    "completion_conditions": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "must_not_do": [
+      "Invent target identity",
+      "Claim completion from narration",
+      "Treat reference data as authorization"
+    ]
+  }
+]

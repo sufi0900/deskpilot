@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const registry=require('../tool-registry.json');
+const {setup}=require('../desktop/gemini.cjs');
+const {planSchema,policy}=require('../desktop/tool-policy.cjs');
+const tools=setup('test',{}).setup.tools[0].functionDeclarations;
+assert.equal(new Set(tools.map(x=>x.name)).size,tools.length);
+assert.deepEqual(require('../browser-tool-schema.json'),registry.tools);
+const enumValues=tools.find(x=>x.name==='propose_plan').parameters.properties.steps.items.properties.tool.enum;
+assert.deepEqual(enumValues,planSchema().properties.steps.items.properties.tool.enum);
+assert(!enumValues.includes('chrome.fill'));assert(enumValues.includes('pc.open_settings'));
+for(const name of ['capture_screenshot','inspect_artifact','open_artifact','reveal_artifact','attach_artifact'])assert(tools.some(x=>x.name===name));
+assert(setup('test',{}).setup.systemInstruction.parts[0].text.startsWith(policy));
+console.log('Canonical tool names, plan exposure, artifact routes and shared policy passed.');

@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');const {GeminiBridge}=require('../desktop/gemini.cjs');
+(async()=>{const requests=[],sent=[],events=[];let finish;const pending=new Promise(r=>finish=r);
+ const b=new GeminiBridge({store:{key:'x',chatgptModel:'brain',model:'voice'},request:async(m,p,data)=>{requests.push({p,data});return p.endsWith('/turn')?pending:{};},emit:e=>events.push(e)});
+ const c={id:'a'.repeat(24),hybrid:true,ready:true,closed:false,input:'Send Hi in ChatGPT',inputTurn:1,delegatedTurn:0,seen:new Set(),cancelled:new Set(),chain:Promise.resolve(),ws:{readyState:1,send:x=>sent.push(JSON.parse(x)),close(){}}};b.current=c;
+ await b.message(c,{data:JSON.stringify({serverContent:{turnComplete:true}})});await c.chain;
+ assert.equal(requests.filter(x=>x.p.endsWith('/turn')).length,1);assert.equal(requests[0].data.text,c.input);assert.equal(sent.length,0,'No response for a nonexistent Google tool call');
+ await b.message(c,{data:JSON.stringify({toolCall:{functionCalls:[{id:'late-model-call',name:'reason_with_chatgpt'}]}})});await c.chain;
+ assert.equal(requests.filter(x=>x.p.endsWith('/turn')).length,1);
+ finish({reply:'Completed reply'});await new Promise(r=>setTimeout(r,10));assert(sent.some(x=>x.realtimeInput?.text.startsWith('APPLICATION_REPLY')));
+ await b.stop();console.log('Early acknowledgement handoff recovers locally without duplicate reasoning or invalid tool responses.');
+})().catch(e=>{console.error(e);process.exitCode=1});

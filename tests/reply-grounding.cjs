@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');const {preferNaturalReply}=require('../desktop/reply-grounding.cjs');const {receipt}=require('../desktop/action-receipts.cjs');
+(async()=>{const options={key:'fixture',input:'Open the requested website',candidate:'Your requested website is open in a new tab.',expected:'I opened a new tab.',evidence:{verified:true},language:'English'};
+ const verdict=supported=>async(url,o)=>{const b=JSON.parse(o.body);assert(b.systemInstruction.parts[0].text.includes('NOT proof'));assert(!b.tools);return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify({supported})}]}}]})};};
+ assert.equal((await preferNaturalReply({...options,fetchImpl:verdict(true)})).text,options.candidate);
+ assert.equal((await preferNaturalReply({...options,fetchImpl:verdict(false)})).text,options.expected);
+ assert.equal((await preferNaturalReply({...options,fetchImpl:async()=>{throw Error('offline')}})).source,'evidence_fallback');
+ assert(receipt('inspect_browser_tab',{errorCode:'PERMISSION_REQUIRED',error:'blocked'}).message.includes('interaction'));
+ assert(receipt('read_browser_page',{errorCode:'HOST_PERMISSION_REQUIRED',error:'blocked'}).message.includes('Chrome'));
+ assert.equal(receipt('confirm_site_interaction',{status:'observed',permission_only:true,message:'Permission enabled.'}).verified,false);
+ const rewrite='The requested website is ready.';let calls=0;const rendered=await preferNaturalReply({...options,candidate:options.expected,fetchImpl:async(url,o)=>{calls++;const schema=JSON.parse(o.body).generationConfig.responseJsonSchema;return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(schema.properties.text?{text:rewrite}:{supported:true})}]}}]})};}});assert.equal(rendered.text,rewrite);assert.equal(rendered.source,'grounded_rewrite');assert.equal(calls,2);
+ console.log('Natural wording verdict, fail-closed fallback and specific read/permission failure receipts passed.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

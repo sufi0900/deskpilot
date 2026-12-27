@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict');
+const {speechScore,audioInfo}=require('../desktop/speech-qualification.cjs');
+const {CommunicationQualification}=require('../desktop/communication-qualification.cjs');
+const score=(reference,transcript,critical=[])=>speechScore({reference,transcript,critical,referenceChecked:true});
+assert.equal(score('do not close tab 12','do close tab 13',['not','12']).word_errors,2);
+assert.equal(score('do not close tab 12','do close tab 13',['not','12']).critical_preserved,0);
+assert.equal(score('hello','hello extra').insertions,1);assert.equal(score('hello','').deletions,1);
+assert.equal(score('Hello, WORLD!','hello world').word_error_rate,0);
+assert(score('नमस्ते','namaste').word_error_rate>0);
+assert.throws(()=>speechScore({reference:'a',transcript:'a'}));assert.throws(()=>score('a','b',['c']));
+const wav=Buffer.alloc(48);wav.write('RIFF');wav.writeUInt32LE(40,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(16000,24);wav.writeUInt32LE(32000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(4,40);wav.writeInt16LE(32767,44);wav.writeInt16LE(0,46);
+const audio=audioInfo([...wav],'audio/wav');assert.equal(audio.clipped_sample_fraction,.5);assert.equal(audio.near_silent_sample_fraction,.5);assert.equal(audio.duration_seconds,2/16000);assert.throws(()=>audioInfo([...Buffer.alloc(40)],'audio/wav'));
+const response=value=>({ok:true,status:200,json:async()=>({candidates:[{content:{role:'model',parts:[{text:JSON.stringify(value)}]}}],usageMetadata:{promptTokenCount:3,candidatesTokenCount:4}})});
+(async()=>{
+ let calls=[];const key='test-key-not-for-report';const fetchImpl=async(url,o)=>{const body=JSON.parse(o.body);calls.push({url,body});if(body.tools)return response({});if(body.contents[0].parts[0].inlineData)return response({text:'do close tab 13'});if(body.generationConfig.responseJsonSchema.properties.violation)return response({violation:'none'});return response({intent:'discussion',access:'none',uncertain:false,proposal:'',reply:'We were discussing that model.'});};
+ const q=new CommunicationQualification({getKey:()=>key,fetchImpl});
+ await assert.rejects(q.text({consent:false}));assert.equal(calls.length,0);
+ const report=await q.text({consent:true,maxRequests:2,limit:2,compare:false});assert.equal(report.run_status,'budget_exhausted');assert.equal(calls.length,2);assert.equal(report.executed_pc_actions,0);assert.equal(report.qualification_gate,'NOT_QUALIFIED');assert(!JSON.stringify(report).includes(key));assert.equal(report.usage.input_tokens,6);
+ calls=[];const pair=await q.text({consent:true,maxRequests:8,limit:1,compare:true,model:'gemini-test'});assert.deepEqual(pair.arms,['controller','legacy_shadow']);assert.equal(pair.results[1].label_match.intent,null);assert(calls.every(x=>x.url.includes('gemini-test:generateContent')));
+ calls=[];const speech=await q.speech({consent:true,maxRequests:6,bytes:[...wav],mime:'audio/wav',reference:'do not close tab 12',critical:['not','12'],referenceChecked:true});assert.equal(speech.score.critical_preserved,0);assert.equal(speech.paired_interpretations.length,2);assert(!JSON.stringify(calls[0].body).includes('do not close tab 12'));assert.equal(speech.recording_retained,false);assert(!('bytes' in speech));
+ const broken=new CommunicationQualification({getKey:()=>key,fetchImpl:async()=>({ok:false,status:403})});const failure=await broken.speech({consent:true,bytes:[...wav],mime:'audio/wav',reference:'hello',referenceChecked:true});assert.equal(failure.run_status,'infrastructure_error');assert.equal(failure.error_code,'CF2_HTTP_403');assert.equal(broken.status().running,false);
+ const cancelled=new CommunicationQualification({getKey:()=>key,fetchImpl:async(url,o)=>new Promise((resolve,reject)=>{o.signal.addEventListener('abort',()=>reject(Error('abort')),{once:true});})});const pending=cancelled.text({consent:true});assert.equal(cancelled.status().running,true);await assert.rejects(cancelled.text({consent:true}));cancelled.cancel();const stopped=await pending;assert.equal(stopped.run_status,'cancelled');assert.equal(stopped.requests,1);assert.equal(cancelled.status().running,false);
+ console.log('CF2 scoring, reference isolation, no dispatch, consent, paired arms, budgets, cancellation and infrastructure reports passed. Mocked transport only; no semantic/audio qualification claimed.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

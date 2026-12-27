@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {createAnnotation,invalidateAnnotations,filterActiveAnnotations}=require('../desktop/conversation-core/screen-guidance.cjs');
+(async()=>{
+ const ann1=createAnnotation({mode:'explain',shape:'rectangle',region:{x:120,y:250,width:300,height:80},label:'Submit button',text:'Click here to submit',targetElement:'button#submit',layoutRevision:1});
+ assert.equal(ann1.mode,'explain');assert.equal(ann1.valid,true);assert.equal(ann1.writeAuthorized,false);
+ assert.throws(()=>createAnnotation({mode:'hack'}),/INVALID_GUIDANCE_MODE/);
+ assert.throws(()=>createAnnotation({shape:'star'}),/INVALID_SHAPE/);
+ const ann2=createAnnotation({mode:'guide',shape:'arrow',region:{x:50,y:100,width:40,height:40},layoutRevision:1});
+ const invalidated=invalidateAnnotations([ann1,ann2],2);
+ assert.equal(invalidated[0].valid,false);assert.equal(invalidated[0].invalidated_reason,'layout_revision_mismatch');
+ assert.equal(filterActiveAnnotations([ann1,ann2],2).length,0);
+ const src=fs.readFileSync('desktop/main.cjs','utf8');
+ const block=src.slice(src.indexOf('const routes='),src.indexOf('app.whenReady()'));
+ const calls=[];
+ const ctx=vm.createContext({endpoint:'http://127.0.0.1:8776',token:'fixture-token',chatStore:null,AbortSignal,Buffer,trace:()=>{},fetch:async(url,init)=>{calls.push({url,init});return {status:200,headers:{get:()=>null}};},decodeResponse:async()=>({success:true})});
+ vm.runInContext(block+'\nglobalThis.testRequest=request;',ctx);
+ await ctx.testRequest('GET','/folders');assert.equal(calls[0].url,'http://127.0.0.1:8776/folders');
+ await ctx.testRequest('POST','/files/duplicates',{folder:'Workspace'});assert.equal(calls[1].url,'http://127.0.0.1:8776/files/duplicates');
+ await ctx.testRequest('POST','/guidance/annotate',{mode:'explain',label:'Test'});assert.equal(calls[2].url,'http://127.0.0.1:8776/guidance/annotate');
+ console.log('U5 files & Windows: visual guidance contracts, layout invalidation, and desktop route gates passed.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

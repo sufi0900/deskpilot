@@ -1,0 +1,741 @@
+[
+  {
+    "id": "skill-intent",
+    "version": 1,
+    "name": "Understand and clarify",
+    "source": "authored",
+    "scope": "general",
+    "tags": [
+      "intent",
+      "goal",
+      "request",
+      "clarify",
+      "question"
+    ],
+    "required_tools": [
+      "record_task_intent",
+      "workspace_state"
+    ],
+    "preconditions": [
+      "Current owner intent and supported permitted adapter.",
+      "Fresh target evidence before writes."
+    ],
+    "steps": [
+      "Capture the owner goal and transition.",
+      "Distinguish correction, continuation, side question and cancellation.",
+      "Identify completion conditions before action."
+    ],
+    "constraints": [
+      "Retain exact requested changes and omissions.",
+      "Ask only for essential unresolved ambiguity after inspecting available evidence."
+    ],
+    "success_checks": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "recovery": "Stop on unresolved ambiguity or uncertain writes; inspect before retry.",
+    "validation_state": "authored_not_live_validated",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "evidence": [
+      "Group 1 authored procedure; deterministic contract tests only"
+    ],
+    "parameters": [
+      "owner_request",
+      "current_target",
+      "requested_operations"
+    ],
+    "triggers": [
+      "intent",
+      "goal",
+      "request",
+      "clarify",
+      "question"
+    ],
+    "source_refs": [
+      "ufo-knowledge"
+    ],
+    "permitted_operations": [
+      "within_exact_owner_scope"
+    ],
+    "input_contract": {
+      "owner_request": "required",
+      "current_target": "fresh evidence required",
+      "requested_operations": "explicit operations; omitted values preserved"
+    },
+    "output_contract": {
+      "requested_satisfied": "verified postconditions only",
+      "ready_for_next_stage": "independent from edit success",
+      "evidence": "current observation required"
+    }
+  },
+  {
+    "id": "skill-target",
+    "version": 2,
+    "name": "Discover and select",
+    "source": "authored",
+    "scope": "general",
+    "tags": [
+      "target",
+      "account",
+      "tab",
+      "window",
+      "dialog",
+      "find",
+      "select"
+    ],
+    "required_tools": [
+      "navigate_browser"
+    ],
+    "preconditions": [
+      "Current owner intent and supported permitted adapter.",
+      "Fresh target evidence before writes."
+    ],
+    "steps": [
+      "Retrieve the navigation procedure and enumerate actual connected browsers.",
+      "Resolve browser/profile/window/tab and retain stable clarification options.",
+      "Activate one current exact identity; verify tab activity and window focus."
+    ],
+    "constraints": [
+      "Do not guess an account or dialog from practice labels.",
+      "No action until one current target is resolved."
+    ],
+    "success_checks": [
+      "Exact requested tab is active in its bound browser connection.",
+      "Foreground window is independently confirmed; otherwise report partial."
+    ],
+    "recovery": "Refresh source inventory on stale evidence; retry the same selection at most once. Never replay uncertain creation.",
+    "validation_state": "authored_not_live_validated",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "evidence": [
+      "Group 1 authored procedure; deterministic contract tests only"
+    ],
+    "parameters": [
+      "owner_request",
+      "current_target",
+      "requested_operations"
+    ],
+    "triggers": [
+      "target",
+      "account",
+      "tab",
+      "window",
+      "dialog",
+      "find",
+      "select"
+    ],
+    "source_refs": [
+      "playwright-locators"
+    ],
+    "permitted_operations": [
+      "within_exact_owner_scope"
+    ],
+    "input_contract": {
+      "owner_request": "required",
+      "current_target": "fresh evidence required",
+      "requested_operations": "explicit operations; omitted values preserved"
+    },
+    "output_contract": {
+      "requested_satisfied": "verified postconditions only",
+      "ready_for_next_stage": "independent from edit success",
+      "evidence": "current observation required"
+    }
+  },
+  {
+    "id": "skill-compose",
+    "version": 1,
+    "name": "Compose and improve",
+    "source": "authored",
+    "scope": "general",
+    "tags": [
+      "compose",
+      "draft",
+      "improve",
+      "write",
+      "wording",
+      "structure"
+    ],
+    "required_tools": [
+      "revise_browser_form"
+    ],
+    "preconditions": [
+      "Current owner intent and supported permitted adapter.",
+      "Fresh target evidence before writes."
+    ],
+    "steps": [
+      "Read the intended existing content.",
+      "Preserve required facts and owner-selected fields.",
+      "Apply the requested revision and verify it."
+    ],
+    "constraints": [
+      "Ordinary improvement delegates wording judgment within scope.",
+      "Draft editing never authorizes sending."
+    ],
+    "success_checks": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "recovery": "Stop on unresolved ambiguity or uncertain writes; inspect before retry.",
+    "validation_state": "authored_not_live_validated",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "evidence": [
+      "Group 1 authored procedure; deterministic contract tests only"
+    ],
+    "parameters": [
+      "owner_request",
+      "current_target",
+      "requested_operations"
+    ],
+    "triggers": [
+      "compose",
+      "draft",
+      "improve",
+      "write",
+      "wording",
+      "structure"
+    ],
+    "source_refs": [
+      "playwright-locators"
+    ],
+    "permitted_operations": [
+      "within_exact_owner_scope"
+    ],
+    "input_contract": {
+      "owner_request": "required",
+      "current_target": "fresh evidence required",
+      "requested_operations": "explicit operations; omitted values preserved"
+    },
+    "output_contract": {
+      "requested_satisfied": "verified postconditions only",
+      "ready_for_next_stage": "independent from edit success",
+      "evidence": "current observation required"
+    }
+  },
+  {
+    "id": "skill-edit",
+    "version": 1,
+    "name": "Edit clear append preserve",
+    "source": "authored",
+    "scope": "general",
+    "tags": [
+      "clear",
+      "erase",
+      "remove",
+      "subject",
+      "recipient",
+      "body",
+      "replace",
+      "append",
+      "preserve"
+    ],
+    "required_tools": [
+      "revise_browser_form",
+      "fill_desktop_window"
+    ],
+    "preconditions": [
+      "Current owner intent and supported permitted adapter.",
+      "Fresh target evidence before writes."
+    ],
+    "steps": [
+      "Resolve current editable fields.",
+      "Map requested operations without filling unrelated blanks.",
+      "Read back requested values and preserved fields."
+    ],
+    "constraints": [
+      "Clear is explicit empty; omission means preserve.",
+      "Keep edit satisfaction separate from submission readiness."
+    ],
+    "success_checks": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "recovery": "Stop on unresolved ambiguity or uncertain writes; inspect before retry.",
+    "validation_state": "authored_not_live_validated",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "evidence": [
+      "Group 1 authored procedure; deterministic contract tests only"
+    ],
+    "parameters": [
+      "owner_request",
+      "current_target",
+      "requested_operations"
+    ],
+    "triggers": [
+      "clear",
+      "erase",
+      "remove",
+      "subject",
+      "recipient",
+      "body",
+      "replace",
+      "append",
+      "preserve"
+    ],
+    "source_refs": [
+      "playwright-locators"
+    ],
+    "permitted_operations": [
+      "read",
+      "select",
+      "replace",
+      "append",
+      "clear"
+    ],
+    "input_contract": {
+      "owner_request": "required",
+      "current_target": "fresh evidence required",
+      "requested_operations": "explicit operations; omitted values preserved"
+    },
+    "output_contract": {
+      "requested_satisfied": "verified postconditions only",
+      "ready_for_next_stage": "independent from edit success",
+      "evidence": "current observation required"
+    }
+  },
+  {
+    "id": "skill-files",
+    "version": 1,
+    "name": "Organize owner files",
+    "source": "authored",
+    "scope": "general",
+    "tags": [
+      "file",
+      "folder",
+      "archive",
+      "zip",
+      "duplicate",
+      "organize",
+      "rename"
+    ],
+    "required_tools": [
+      "inspect_owner_folder"
+    ],
+    "preconditions": [
+      "Current owner intent and supported permitted adapter.",
+      "Fresh target evidence before writes."
+    ],
+    "steps": [
+      "Inspect bounded directory metadata.",
+      "Choose project/category grouping and handle collisions.",
+      "Use supported prepared batch operations and verify actual results."
+    ],
+    "constraints": [
+      "Only use enabled roots and existing supported file-operation contracts.",
+      "Numbered suffixes are candidates, not proof of identical content."
+    ],
+    "success_checks": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "recovery": "Stop on unresolved ambiguity or uncertain writes; inspect before retry.",
+    "validation_state": "authored_not_live_validated",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "evidence": [
+      "Group 1 authored procedure; deterministic contract tests only"
+    ],
+    "parameters": [
+      "owner_request",
+      "current_target",
+      "requested_operations"
+    ],
+    "triggers": [
+      "file",
+      "folder",
+      "archive",
+      "zip",
+      "duplicate",
+      "organize",
+      "rename"
+    ],
+    "source_refs": [
+      "ufo-knowledge"
+    ],
+    "permitted_operations": [
+      "within_exact_owner_scope"
+    ],
+    "input_contract": {
+      "owner_request": "required",
+      "current_target": "fresh evidence required",
+      "requested_operations": "explicit operations; omitted values preserved"
+    },
+    "output_contract": {
+      "requested_satisfied": "verified postconditions only",
+      "ready_for_next_stage": "independent from edit success",
+      "evidence": "current observation required"
+    }
+  },
+  {
+    "id": "skill-visual",
+    "version": 1,
+    "name": "Inspect and name visuals",
+    "source": "authored",
+    "scope": "general",
+    "tags": [
+      "image",
+      "screenshot",
+      "visual",
+      "name",
+      "category",
+      "artifact"
+    ],
+    "required_tools": [
+      "inspect_artifact",
+      "capture_screenshot"
+    ],
+    "preconditions": [
+      "Current owner intent and supported permitted adapter.",
+      "Fresh target evidence before writes."
+    ],
+    "steps": [
+      "Inspect the actual image through a supported visual provider.",
+      "Choose a concise descriptive name within owner scope.",
+      "Use collision-safe supported rename and verify the file."
+    ],
+    "constraints": [
+      "A screen preview is not a saved artifact.",
+      "Use exact saved artifact identity, not guessed OneDrive paths."
+    ],
+    "success_checks": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "recovery": "Stop on unresolved ambiguity or uncertain writes; inspect before retry.",
+    "validation_state": "authored_not_live_validated",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "evidence": [
+      "Group 1 authored procedure; deterministic contract tests only"
+    ],
+    "parameters": [
+      "owner_request",
+      "current_target",
+      "requested_operations"
+    ],
+    "triggers": [
+      "image",
+      "screenshot",
+      "visual",
+      "name",
+      "category",
+      "artifact"
+    ],
+    "source_refs": [
+      "ufo-knowledge"
+    ],
+    "permitted_operations": [
+      "within_exact_owner_scope"
+    ],
+    "input_contract": {
+      "owner_request": "required",
+      "current_target": "fresh evidence required",
+      "requested_operations": "explicit operations; omitted values preserved"
+    },
+    "output_contract": {
+      "requested_satisfied": "verified postconditions only",
+      "ready_for_next_stage": "independent from edit success",
+      "evidence": "current observation required"
+    }
+  },
+  {
+    "id": "skill-plan",
+    "version": 1,
+    "name": "Plan multiple steps",
+    "source": "authored",
+    "scope": "general",
+    "tags": [
+      "plan",
+      "steps",
+      "sequence",
+      "cross-app",
+      "project",
+      "task"
+    ],
+    "required_tools": [
+      "record_task_intent",
+      "workspace_state"
+    ],
+    "preconditions": [
+      "Current owner intent and supported permitted adapter.",
+      "Fresh target evidence before writes."
+    ],
+    "steps": [
+      "Split the goal into dependency-ordered operations.",
+      "Complete and verify one bounded step before its dependent write.",
+      "Keep pending steps through observations and interruptions."
+    ],
+    "constraints": [
+      "Subtasks never replace the owner goal.",
+      "Physical input has one owner at a time."
+    ],
+    "success_checks": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "recovery": "Stop on unresolved ambiguity or uncertain writes; inspect before retry.",
+    "validation_state": "authored_not_live_validated",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "evidence": [
+      "Group 1 authored procedure; deterministic contract tests only"
+    ],
+    "parameters": [
+      "owner_request",
+      "current_target",
+      "requested_operations"
+    ],
+    "triggers": [
+      "plan",
+      "steps",
+      "sequence",
+      "cross-app",
+      "project",
+      "task"
+    ],
+    "source_refs": [
+      "ufo-knowledge"
+    ],
+    "permitted_operations": [
+      "within_exact_owner_scope"
+    ],
+    "input_contract": {
+      "owner_request": "required",
+      "current_target": "fresh evidence required",
+      "requested_operations": "explicit operations; omitted values preserved"
+    },
+    "output_contract": {
+      "requested_satisfied": "verified postconditions only",
+      "ready_for_next_stage": "independent from edit success",
+      "evidence": "current observation required"
+    }
+  },
+  {
+    "id": "skill-recover",
+    "version": 1,
+    "name": "Reconcile and recover",
+    "source": "authored",
+    "scope": "general",
+    "tags": [
+      "retry",
+      "stale",
+      "conflict",
+      "partial",
+      "recover",
+      "reconcile",
+      "error"
+    ],
+    "required_tools": [
+      "reconcile_form_operation",
+      "workspace_state"
+    ],
+    "preconditions": [
+      "Current owner intent and supported permitted adapter.",
+      "Fresh target evidence before writes."
+    ],
+    "steps": [
+      "Inspect retained evidence and current state.",
+      "Distinguish no-effect, verified-effect and uncertain-effect.",
+      "Retry only when safe under the existing workflow."
+    ],
+    "constraints": [
+      "Never replay an uncertain write blindly.",
+      "A failed inspection leaves outcome unknown."
+    ],
+    "success_checks": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "recovery": "Stop on unresolved ambiguity or uncertain writes; inspect before retry.",
+    "validation_state": "authored_not_live_validated",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "evidence": [
+      "Group 1 authored procedure; deterministic contract tests only"
+    ],
+    "parameters": [
+      "owner_request",
+      "current_target",
+      "requested_operations"
+    ],
+    "triggers": [
+      "retry",
+      "stale",
+      "conflict",
+      "partial",
+      "recover",
+      "reconcile",
+      "error"
+    ],
+    "source_refs": [
+      "playwright-locators"
+    ],
+    "permitted_operations": [
+      "within_exact_owner_scope"
+    ],
+    "input_contract": {
+      "owner_request": "required",
+      "current_target": "fresh evidence required",
+      "requested_operations": "explicit operations; omitted values preserved"
+    },
+    "output_contract": {
+      "requested_satisfied": "verified postconditions only",
+      "ready_for_next_stage": "independent from edit success",
+      "evidence": "current observation required"
+    }
+  },
+  {
+    "id": "skill-report",
+    "version": 1,
+    "name": "Report verified outcomes",
+    "source": "authored",
+    "scope": "general",
+    "tags": [
+      "reply",
+      "report",
+      "done",
+      "complete",
+      "progress",
+      "follow-up"
+    ],
+    "required_tools": [
+      "workspace_state"
+    ],
+    "preconditions": [
+      "Current owner intent and supported permitted adapter.",
+      "Fresh target evidence before writes."
+    ],
+    "steps": [
+      "Separate completed, uncertain and remaining work.",
+      "Give one natural concise confirmation.",
+      "Present a practical blocker when needed."
+    ],
+    "constraints": [
+      "Use only actual evidence.",
+      "Do not promise an unattended follow-up without a tracked continuation."
+    ],
+    "success_checks": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "recovery": "Stop on unresolved ambiguity or uncertain writes; inspect before retry.",
+    "validation_state": "authored_not_live_validated",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "evidence": [
+      "Group 1 authored procedure; deterministic contract tests only"
+    ],
+    "parameters": [
+      "owner_request",
+      "current_target",
+      "requested_operations"
+    ],
+    "triggers": [
+      "reply",
+      "report",
+      "done",
+      "complete",
+      "progress",
+      "follow-up"
+    ],
+    "source_refs": [
+      "ufo-knowledge"
+    ],
+    "permitted_operations": [
+      "within_exact_owner_scope"
+    ],
+    "input_contract": {
+      "owner_request": "required",
+      "current_target": "fresh evidence required",
+      "requested_operations": "explicit operations; omitted values preserved"
+    },
+    "output_contract": {
+      "requested_satisfied": "verified postconditions only",
+      "ready_for_next_stage": "independent from edit success",
+      "evidence": "current observation required"
+    }
+  },
+  {
+    "id": "skill-native",
+    "version": 1,
+    "name": "Write to native apps",
+    "source": "authored",
+    "scope": "general",
+    "tags": [
+      "notepad",
+      "editor",
+      "desktop",
+      "typing",
+      "native",
+      "text"
+    ],
+    "required_tools": [
+      "fill_desktop_window"
+    ],
+    "preconditions": [
+      "Current owner intent and supported permitted adapter.",
+      "Fresh target evidence before writes."
+    ],
+    "steps": [
+      "Enumerate and resolve the intended window.",
+      "Observe a unique accessible editable control.",
+      "Fill via the supported workflow and verify retained text."
+    ],
+    "constraints": [
+      "Native applications must not be routed through Chrome.",
+      "Do not reuse a stale control reference."
+    ],
+    "success_checks": [
+      "Requested postconditions are independently verified.",
+      "Preserved content and target identity remain unchanged."
+    ],
+    "recovery": "Stop on unresolved ambiguity or uncertain writes; inspect before retry.",
+    "validation_state": "authored_not_live_validated",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "evidence": [
+      "Group 1 authored procedure; deterministic contract tests only"
+    ],
+    "parameters": [
+      "owner_request",
+      "current_target",
+      "requested_operations"
+    ],
+    "triggers": [
+      "notepad",
+      "editor",
+      "desktop",
+      "typing",
+      "native",
+      "text"
+    ],
+    "source_refs": [
+      "windows-uia"
+    ],
+    "permitted_operations": [
+      "within_exact_owner_scope"
+    ],
+    "input_contract": {
+      "owner_request": "required",
+      "current_target": "fresh evidence required",
+      "requested_operations": "explicit operations; omitted values preserved"
+    },
+    "output_contract": {
+      "requested_satisfied": "verified postconditions only",
+      "ready_for_next_stage": "independent from edit success",
+      "evidence": "current observation required"
+    }
+  }
+]

@@ -1,0 +1,2050 @@
+[
+  {
+    "id": "playwright-locators",
+    "kind": "reference",
+    "title": "Playwright locators",
+    "text": "Use role or label locators and narrow the intended page, frame and dialog. Locators re-resolve the current DOM rather than relying on an old element. Generic locator guidance does not identify an intended account or authorize an action.",
+    "tags": [
+      "browser",
+      "target",
+      "role",
+      "label",
+      "frame",
+      "dialog",
+      "fresh"
+    ],
+    "source_url": "https://playwright.dev/docs/locators",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "Public page reviewed on collection date; not revision-pinned",
+    "content_hash": "2eaa2af6bd7580846135477d62b848362fd68dc0268328f8bbaf8ec5d60f29b5",
+    "provenance": "Developer-authored short summary of reviewed official documentation; not an upstream document copy",
+    "usage": "Summary only. No third-party executable code or dataset redistributed.",
+    "trust": "reference_only",
+    "validation_state": "reviewed_reference",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "windows-uia",
+    "kind": "reference",
+    "title": "Windows UI Automation overview",
+    "text": "Windows UI Automation exposes interface elements through programmatic properties and control patterns. Use current window and accessible control evidence; availability differs between applications. Observation does not establish that a requested edit occurred.",
+    "tags": [
+      "windows",
+      "native",
+      "desktop",
+      "control",
+      "accessibility",
+      "observe",
+      "notepad"
+    ],
+    "source_url": "https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/ui-automation-overview",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "Public page reviewed on collection date; not revision-pinned",
+    "content_hash": "192e6e5e4038783db107bb109445a7f1215d88c89df00fa37e5d8e0114ad4aee",
+    "provenance": "Developer-authored short summary of reviewed official documentation; not an upstream document copy",
+    "usage": "Summary only. No third-party executable code or dataset redistributed.",
+    "trust": "reference_only",
+    "validation_state": "reviewed_reference",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "ufo-knowledge",
+    "kind": "reference",
+    "title": "UFO knowledge substrate",
+    "text": "Application knowledge and retrieved experience can inform task planning. Treat external knowledge as reference material and bind procedures to current capabilities and environment. Retrieved examples do not bypass current verification.",
+    "tags": [
+      "knowledge",
+      "retrieve",
+      "app",
+      "documentation",
+      "experience",
+      "planning"
+    ],
+    "source_url": "https://github.com/microsoft/UFO/blob/main/documents/docs/ufo2/core_features/knowledge_substrate/overview.md",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "Public page reviewed on collection date; not revision-pinned",
+    "content_hash": "a5c74c4f8f84a7a50c9e0cda02878c16f2fd16c8832a654cecb75a2bd3fb5613",
+    "provenance": "Developer-authored short summary of reviewed official documentation; not an upstream document copy",
+    "usage": "Summary only. No third-party executable code or dataset redistributed.",
+    "trust": "reference_only",
+    "validation_state": "reviewed_reference",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "mcp-concepts",
+    "kind": "reference",
+    "title": "MCP server concepts",
+    "text": "MCP separates resources supplying context, tools performing operations and prompts supplying reusable templates. A tool schema describes an interface, not proof of user authorization or successful execution.",
+    "tags": [
+      "mcp",
+      "tool",
+      "resource",
+      "prompt",
+      "capability",
+      "api",
+      "schema"
+    ],
+    "source_url": "https://modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "Public page reviewed on collection date; not revision-pinned",
+    "content_hash": "4215ae21c855556bb51780880fe3b176385a15ee56529b255d88a957ccbfbdb7",
+    "provenance": "Developer-authored short summary of reviewed official documentation; not an upstream document copy",
+    "usage": "Summary only. No third-party executable code or dataset redistributed.",
+    "trust": "reference_only",
+    "validation_state": "reviewed_reference",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "procedure-intent",
+    "kind": "procedure",
+    "title": "Understand and clarify",
+    "text": "Capture the owner goal and transition. Distinguish correction, continuation, side question and cancellation. Identify completion conditions before action. Retain exact requested changes and omissions. Ask only for essential unresolved ambiguity after inspecting available evidence. A side question does not replace the pending goal.",
+    "tags": [
+      "intent",
+      "goal",
+      "request",
+      "clarify",
+      "question"
+    ],
+    "source_url": "project://knowledge/skills.json#skill-intent",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored procedure; not third-party benchmark data",
+    "trust": "authored_guidance",
+    "validation_state": "authored_not_live_validated",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "source_refs": [
+      "ufo-knowledge"
+    ]
+  },
+  {
+    "id": "example-intent-1",
+    "kind": "example",
+    "title": "Understand and clarify example 1",
+    "text": "Improve the current text and keep all factual details. Procedure: Capture the owner goal and transition. Distinguish correction, continuation, side question and cancellation. Identify completion conditions before action. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "intent",
+      "goal",
+      "request",
+      "clarify",
+      "question"
+    ],
+    "source_url": "project://knowledge/examples.json#intent-1",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-intent-2",
+    "kind": "example",
+    "title": "Understand and clarify example 2",
+    "text": "Organize these items; choose sensible categories yourself. Procedure: Capture the owner goal and transition. Distinguish correction, continuation, side question and cancellation. Identify completion conditions before action. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "intent",
+      "goal",
+      "request",
+      "clarify",
+      "question"
+    ],
+    "source_url": "project://knowledge/examples.json#intent-2",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-intent-3",
+    "kind": "example",
+    "title": "Understand and clarify example 3",
+    "text": "Change only the title; leave the rest exactly as it is. Procedure: Capture the owner goal and transition. Distinguish correction, continuation, side question and cancellation. Identify completion conditions before action. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "intent",
+      "goal",
+      "request",
+      "clarify",
+      "question"
+    ],
+    "source_url": "project://knowledge/examples.json#intent-3",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-intent-4",
+    "kind": "example",
+    "title": "Understand and clarify example 4",
+    "text": "Before continuing, tell me what this term means. Then retain my pending task. Procedure: Capture the owner goal and transition. Distinguish correction, continuation, side question and cancellation. Identify completion conditions before action. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "intent",
+      "goal",
+      "request",
+      "clarify",
+      "question"
+    ],
+    "source_url": "project://knowledge/examples.json#intent-4",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-intent-5",
+    "kind": "example",
+    "title": "Understand and clarify example 5",
+    "text": "Cancel the pending revision; do not make further changes. Procedure: Capture the owner goal and transition. Distinguish correction, continuation, side question and cancellation. Identify completion conditions before action. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "intent",
+      "goal",
+      "request",
+      "clarify",
+      "question"
+    ],
+    "source_url": "project://knowledge/examples.json#intent-5",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-intent-6",
+    "kind": "example",
+    "title": "Understand and clarify example 6",
+    "text": "I meant the second project, not the first. Reinspect before editing. Procedure: Capture the owner goal and transition. Distinguish correction, continuation, side question and cancellation. Identify completion conditions before action. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "intent",
+      "goal",
+      "request",
+      "clarify",
+      "question"
+    ],
+    "source_url": "project://knowledge/examples.json#intent-6",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "procedure-target",
+    "kind": "procedure",
+    "title": "Discover and select",
+    "text": "List current candidates. Match owner constraints and inspect ambiguity. Use current identity and re-observe on change. Do not guess an account or dialog from practice labels. No action until one current target is resolved. When two plausible targets remain, ask one focused question.",
+    "tags": [
+      "target",
+      "account",
+      "tab",
+      "window",
+      "dialog",
+      "find",
+      "select"
+    ],
+    "source_url": "project://knowledge/skills.json#skill-target",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored procedure; not third-party benchmark data",
+    "trust": "authored_guidance",
+    "validation_state": "authored_not_live_validated",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "source_refs": [
+      "playwright-locators"
+    ]
+  },
+  {
+    "id": "example-target-1",
+    "kind": "example",
+    "title": "Discover and select example 1",
+    "text": "Find my work-mail tab among the open browser tabs. Procedure: List current candidates. Match owner constraints and inspect ambiguity. Use current identity and re-observe on change. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "target",
+      "account",
+      "tab",
+      "window",
+      "dialog",
+      "find",
+      "select"
+    ],
+    "source_url": "project://knowledge/examples.json#target-1",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-target-2",
+    "kind": "example",
+    "title": "Discover and select example 2",
+    "text": "Open the existing project tab instead of creating a duplicate. Procedure: List current candidates. Match owner constraints and inspect ambiguity. Use current identity and re-observe on change. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "target",
+      "account",
+      "tab",
+      "window",
+      "dialog",
+      "find",
+      "select"
+    ],
+    "source_url": "project://knowledge/examples.json#target-2",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-target-3",
+    "kind": "example",
+    "title": "Discover and select example 3",
+    "text": "Use the compose dialog whose subject is Budget Review. Procedure: List current candidates. Match owner constraints and inspect ambiguity. Use current identity and re-observe on change. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "target",
+      "account",
+      "tab",
+      "window",
+      "dialog",
+      "find",
+      "select"
+    ],
+    "source_url": "project://knowledge/examples.json#target-3",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-target-4",
+    "kind": "example",
+    "title": "Discover and select example 4",
+    "text": "Select the Notepad window named Meeting Notes. Procedure: List current candidates. Match owner constraints and inspect ambiguity. Use current identity and re-observe on change. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "target",
+      "account",
+      "tab",
+      "window",
+      "dialog",
+      "find",
+      "select"
+    ],
+    "source_url": "project://knowledge/examples.json#target-4",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-target-5",
+    "kind": "example",
+    "title": "Discover and select example 5",
+    "text": "Two tabs have the same title; inspect their account identities first. Procedure: List current candidates. Match owner constraints and inspect ambiguity. Use current identity and re-observe on change. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "target",
+      "account",
+      "tab",
+      "window",
+      "dialog",
+      "find",
+      "select"
+    ],
+    "source_url": "project://knowledge/examples.json#target-5",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-target-6",
+    "kind": "example",
+    "title": "Discover and select example 6",
+    "text": "The page navigated while you were reading; rediscover the intended editor. Procedure: List current candidates. Match owner constraints and inspect ambiguity. Use current identity and re-observe on change. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "target",
+      "account",
+      "tab",
+      "window",
+      "dialog",
+      "find",
+      "select"
+    ],
+    "source_url": "project://knowledge/examples.json#target-6",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "procedure-compose",
+    "kind": "procedure",
+    "title": "Compose and improve",
+    "text": "Read the intended existing content. Preserve required facts and owner-selected fields. Apply the requested revision and verify it. Ordinary improvement delegates wording judgment within scope. Draft editing never authorizes sending. Choose appropriate wording without asking the owner to propose every sentence.",
+    "tags": [
+      "compose",
+      "draft",
+      "improve",
+      "write",
+      "wording",
+      "structure"
+    ],
+    "source_url": "project://knowledge/skills.json#skill-compose",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored procedure; not third-party benchmark data",
+    "trust": "authored_guidance",
+    "validation_state": "authored_not_live_validated",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "source_refs": [
+      "playwright-locators"
+    ]
+  },
+  {
+    "id": "example-compose-1",
+    "kind": "example",
+    "title": "Compose and improve example 1",
+    "text": "Write a concise project proposal about an offline messaging app. Keep it as a draft. Procedure: Read the intended existing content. Preserve required facts and owner-selected fields. Apply the requested revision and verify it. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "compose",
+      "draft",
+      "improve",
+      "write",
+      "wording",
+      "structure"
+    ],
+    "source_url": "project://knowledge/examples.json#compose-1",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-compose-2",
+    "kind": "example",
+    "title": "Compose and improve example 2",
+    "text": "Improve the wording of this client update without changing dates or prices. Procedure: Read the intended existing content. Preserve required facts and owner-selected fields. Apply the requested revision and verify it. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "compose",
+      "draft",
+      "improve",
+      "write",
+      "wording",
+      "structure"
+    ],
+    "source_url": "project://knowledge/examples.json#compose-2",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-compose-3",
+    "kind": "example",
+    "title": "Compose and improve example 3",
+    "text": "Make this long draft easier to scan with short paragraphs. Procedure: Read the intended existing content. Preserve required facts and owner-selected fields. Apply the requested revision and verify it. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "compose",
+      "draft",
+      "improve",
+      "write",
+      "wording",
+      "structure"
+    ],
+    "source_url": "project://knowledge/examples.json#compose-3",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-compose-4",
+    "kind": "example",
+    "title": "Compose and improve example 4",
+    "text": "Suggest and apply a suitable subject for this existing draft. Procedure: Read the intended existing content. Preserve required facts and owner-selected fields. Apply the requested revision and verify it. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "compose",
+      "draft",
+      "improve",
+      "write",
+      "wording",
+      "structure"
+    ],
+    "source_url": "project://knowledge/examples.json#compose-4",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-compose-5",
+    "kind": "example",
+    "title": "Compose and improve example 5",
+    "text": "Preserve the quoted client text while improving my response. Procedure: Read the intended existing content. Preserve required facts and owner-selected fields. Apply the requested revision and verify it. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "compose",
+      "draft",
+      "improve",
+      "write",
+      "wording",
+      "structure"
+    ],
+    "source_url": "project://knowledge/examples.json#compose-5",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-compose-6",
+    "kind": "example",
+    "title": "Compose and improve example 6",
+    "text": "Prepare a polite follow-up using the details already in the selected draft. Procedure: Read the intended existing content. Preserve required facts and owner-selected fields. Apply the requested revision and verify it. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "compose",
+      "draft",
+      "improve",
+      "write",
+      "wording",
+      "structure"
+    ],
+    "source_url": "project://knowledge/examples.json#compose-6",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "procedure-edit",
+    "kind": "procedure",
+    "title": "Edit clear append preserve",
+    "text": "Resolve current editable fields. Map requested operations without filling unrelated blanks. Read back requested values and preserved fields. Clear is explicit empty; omission means preserve. Keep edit satisfaction separate from submission readiness. Clear Recipient and replace Subject while preserving Body.",
+    "tags": [
+      "clear",
+      "erase",
+      "remove",
+      "subject",
+      "recipient",
+      "body",
+      "replace",
+      "append",
+      "preserve"
+    ],
+    "source_url": "project://knowledge/skills.json#skill-edit",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored procedure; not third-party benchmark data",
+    "trust": "authored_guidance",
+    "validation_state": "authored_not_live_validated",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "source_refs": [
+      "playwright-locators"
+    ]
+  },
+  {
+    "id": "example-edit-1",
+    "kind": "example",
+    "title": "Edit clear append preserve example 1",
+    "text": "Clear recipient and set subject to Proposal. Preserve body. Procedure: Resolve current editable fields. Map requested operations without filling unrelated blanks. Read back requested values and preserved fields. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "clear",
+      "erase",
+      "remove",
+      "subject",
+      "recipient",
+      "body",
+      "replace",
+      "append",
+      "preserve"
+    ],
+    "source_url": "project://knowledge/examples.json#edit-1",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-edit-2",
+    "kind": "example",
+    "title": "Edit clear append preserve example 2",
+    "text": "Remove the body text but leave recipient and subject unchanged. Procedure: Resolve current editable fields. Map requested operations without filling unrelated blanks. Read back requested values and preserved fields. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "clear",
+      "erase",
+      "remove",
+      "subject",
+      "recipient",
+      "body",
+      "replace",
+      "append",
+      "preserve"
+    ],
+    "source_url": "project://knowledge/examples.json#edit-2",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-edit-3",
+    "kind": "example",
+    "title": "Edit clear append preserve example 3",
+    "text": "Append a short closing sentence to body without replacing existing text. Procedure: Resolve current editable fields. Map requested operations without filling unrelated blanks. Read back requested values and preserved fields. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "clear",
+      "erase",
+      "remove",
+      "subject",
+      "recipient",
+      "body",
+      "replace",
+      "append",
+      "preserve"
+    ],
+    "source_url": "project://knowledge/examples.json#edit-3",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-edit-4",
+    "kind": "example",
+    "title": "Edit clear append preserve example 4",
+    "text": "Replace subject with Project Update and leave all other values unchanged. Procedure: Resolve current editable fields. Map requested operations without filling unrelated blanks. Read back requested values and preserved fields. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "clear",
+      "erase",
+      "remove",
+      "subject",
+      "recipient",
+      "body",
+      "replace",
+      "append",
+      "preserve"
+    ],
+    "source_url": "project://knowledge/examples.json#edit-4",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-edit-5",
+    "kind": "example",
+    "title": "Edit clear append preserve example 5",
+    "text": "Clear subject and body while preserving recipient. Procedure: Resolve current editable fields. Map requested operations without filling unrelated blanks. Read back requested values and preserved fields. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "clear",
+      "erase",
+      "remove",
+      "subject",
+      "recipient",
+      "body",
+      "replace",
+      "append",
+      "preserve"
+    ],
+    "source_url": "project://knowledge/examples.json#edit-5",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-edit-6",
+    "kind": "example",
+    "title": "Edit clear append preserve example 6",
+    "text": "Set recipient to reviewer@example.invalid and leave subject and body unchanged. Procedure: Resolve current editable fields. Map requested operations without filling unrelated blanks. Read back requested values and preserved fields. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "clear",
+      "erase",
+      "remove",
+      "subject",
+      "recipient",
+      "body",
+      "replace",
+      "append",
+      "preserve"
+    ],
+    "source_url": "project://knowledge/examples.json#edit-6",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "procedure-files",
+    "kind": "procedure",
+    "title": "Organize owner files",
+    "text": "Inspect bounded directory metadata. Choose project/category grouping and handle collisions. Use supported prepared batch operations and verify actual results. Only use enabled roots and existing supported file-operation contracts. Numbered suffixes are candidates, not proof of identical content. Do not claim a batch completed from a proposed plan.",
+    "tags": [
+      "file",
+      "folder",
+      "archive",
+      "zip",
+      "duplicate",
+      "organize",
+      "rename"
+    ],
+    "source_url": "project://knowledge/skills.json#skill-files",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored procedure; not third-party benchmark data",
+    "trust": "authored_guidance",
+    "validation_state": "authored_not_live_validated",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "source_refs": [
+      "ufo-knowledge"
+    ]
+  },
+  {
+    "id": "example-files-1",
+    "kind": "example",
+    "title": "Organize owner files example 1",
+    "text": "Group the project ZIP files into the existing matching folders. Procedure: Inspect bounded directory metadata. Choose project/category grouping and handle collisions. Use supported prepared batch operations and verify actual results. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "file",
+      "folder",
+      "archive",
+      "zip",
+      "duplicate",
+      "organize",
+      "rename"
+    ],
+    "source_url": "project://knowledge/examples.json#files-1",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-files-2",
+    "kind": "example",
+    "title": "Organize owner files example 2",
+    "text": "Create category folders and organize this disposable document set. Procedure: Inspect bounded directory metadata. Choose project/category grouping and handle collisions. Use supported prepared batch operations and verify actual results. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "file",
+      "folder",
+      "archive",
+      "zip",
+      "duplicate",
+      "organize",
+      "rename"
+    ],
+    "source_url": "project://knowledge/examples.json#files-2",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-files-3",
+    "kind": "example",
+    "title": "Organize owner files example 3",
+    "text": "Find content-identical duplicate candidates without deleting them. Procedure: Inspect bounded directory metadata. Choose project/category grouping and handle collisions. Use supported prepared batch operations and verify actual results. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "file",
+      "folder",
+      "archive",
+      "zip",
+      "duplicate",
+      "organize",
+      "rename"
+    ],
+    "source_url": "project://knowledge/examples.json#files-3",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-files-4",
+    "kind": "example",
+    "title": "Organize owner files example 4",
+    "text": "Rename this group using the agreed pattern while preserving extensions. Procedure: Inspect bounded directory metadata. Choose project/category grouping and handle collisions. Use supported prepared batch operations and verify actual results. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "file",
+      "folder",
+      "archive",
+      "zip",
+      "duplicate",
+      "organize",
+      "rename"
+    ],
+    "source_url": "project://knowledge/examples.json#files-4",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-files-5",
+    "kind": "example",
+    "title": "Organize owner files example 5",
+    "text": "Move the selected files, reporting collisions and anything left unmoved. Procedure: Inspect bounded directory metadata. Choose project/category grouping and handle collisions. Use supported prepared batch operations and verify actual results. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "file",
+      "folder",
+      "archive",
+      "zip",
+      "duplicate",
+      "organize",
+      "rename"
+    ],
+    "source_url": "project://knowledge/examples.json#files-5",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-files-6",
+    "kind": "example",
+    "title": "Organize owner files example 6",
+    "text": "Inspect the currently enabled folder before proposing a batch operation. Procedure: Inspect bounded directory metadata. Choose project/category grouping and handle collisions. Use supported prepared batch operations and verify actual results. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "file",
+      "folder",
+      "archive",
+      "zip",
+      "duplicate",
+      "organize",
+      "rename"
+    ],
+    "source_url": "project://knowledge/examples.json#files-6",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "procedure-visual",
+    "kind": "procedure",
+    "title": "Inspect and name visuals",
+    "text": "Inspect the actual image through a supported visual provider. Choose a concise descriptive name within owner scope. Use collision-safe supported rename and verify the file. A screen preview is not a saved artifact. Use exact saved artifact identity, not guessed OneDrive paths. Unclear image content is a reason to inspect more, not invent a name.",
+    "tags": [
+      "image",
+      "screenshot",
+      "visual",
+      "name",
+      "category",
+      "artifact"
+    ],
+    "source_url": "project://knowledge/skills.json#skill-visual",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored procedure; not third-party benchmark data",
+    "trust": "authored_guidance",
+    "validation_state": "authored_not_live_validated",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "source_refs": [
+      "ufo-knowledge"
+    ]
+  },
+  {
+    "id": "example-visual-1",
+    "kind": "example",
+    "title": "Inspect and name visuals example 1",
+    "text": "Inspect this saved screenshot and choose a descriptive filename. Procedure: Inspect the actual image through a supported visual provider. Choose a concise descriptive name within owner scope. Use collision-safe supported rename and verify the file. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "image",
+      "screenshot",
+      "visual",
+      "name",
+      "category",
+      "artifact"
+    ],
+    "source_url": "project://knowledge/examples.json#visual-1",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-visual-2",
+    "kind": "example",
+    "title": "Inspect and name visuals example 2",
+    "text": "Group screenshots by visible content, leaving unclear images for review. Procedure: Inspect the actual image through a supported visual provider. Choose a concise descriptive name within owner scope. Use collision-safe supported rename and verify the file. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "image",
+      "screenshot",
+      "visual",
+      "name",
+      "category",
+      "artifact"
+    ],
+    "source_url": "project://knowledge/examples.json#visual-2",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-visual-3",
+    "kind": "example",
+    "title": "Inspect and name visuals example 3",
+    "text": "Open the exact screenshot you just saved. Procedure: Inspect the actual image through a supported visual provider. Choose a concise descriptive name within owner scope. Use collision-safe supported rename and verify the file. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "image",
+      "screenshot",
+      "visual",
+      "name",
+      "category",
+      "artifact"
+    ],
+    "source_url": "project://knowledge/examples.json#visual-3",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-visual-4",
+    "kind": "example",
+    "title": "Inspect and name visuals example 4",
+    "text": "Attach the previously saved screenshot by its artifact identity. Procedure: Inspect the actual image through a supported visual provider. Choose a concise descriptive name within owner scope. Use collision-safe supported rename and verify the file. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "image",
+      "screenshot",
+      "visual",
+      "name",
+      "category",
+      "artifact"
+    ],
+    "source_url": "project://knowledge/examples.json#visual-4",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-visual-5",
+    "kind": "example",
+    "title": "Inspect and name visuals example 5",
+    "text": "Inspect these three images before proposing category folders. Procedure: Inspect the actual image through a supported visual provider. Choose a concise descriptive name within owner scope. Use collision-safe supported rename and verify the file. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "image",
+      "screenshot",
+      "visual",
+      "name",
+      "category",
+      "artifact"
+    ],
+    "source_url": "project://knowledge/examples.json#visual-5",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-visual-6",
+    "kind": "example",
+    "title": "Inspect and name visuals example 6",
+    "text": "Choose a collision-safe name without changing the image extension. Procedure: Inspect the actual image through a supported visual provider. Choose a concise descriptive name within owner scope. Use collision-safe supported rename and verify the file. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "image",
+      "screenshot",
+      "visual",
+      "name",
+      "category",
+      "artifact"
+    ],
+    "source_url": "project://knowledge/examples.json#visual-6",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "procedure-plan",
+    "kind": "procedure",
+    "title": "Plan multiple steps",
+    "text": "Split the goal into dependency-ordered operations. Complete and verify one bounded step before its dependent write. Keep pending steps through observations and interruptions. Subtasks never replace the owner goal. Physical input has one owner at a time. Sequential tools can still complete a cross-application task.",
+    "tags": [
+      "plan",
+      "steps",
+      "sequence",
+      "cross-app",
+      "project",
+      "task"
+    ],
+    "source_url": "project://knowledge/skills.json#skill-plan",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored procedure; not third-party benchmark data",
+    "trust": "authored_guidance",
+    "validation_state": "authored_not_live_validated",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "source_refs": [
+      "ufo-knowledge"
+    ]
+  },
+  {
+    "id": "example-plan-1",
+    "kind": "example",
+    "title": "Plan multiple steps example 1",
+    "text": "Read the project notes, then prepare a draft client update. Procedure: Split the goal into dependency-ordered operations. Complete and verify one bounded step before its dependent write. Keep pending steps through observations and interruptions. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "plan",
+      "steps",
+      "sequence",
+      "cross-app",
+      "project",
+      "task"
+    ],
+    "source_url": "project://knowledge/examples.json#plan-1",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-plan-2",
+    "kind": "example",
+    "title": "Plan multiple steps example 2",
+    "text": "Inspect these files, group them and verify the final counts. Procedure: Split the goal into dependency-ordered operations. Complete and verify one bounded step before its dependent write. Keep pending steps through observations and interruptions. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "plan",
+      "steps",
+      "sequence",
+      "cross-app",
+      "project",
+      "task"
+    ],
+    "source_url": "project://knowledge/examples.json#plan-2",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-plan-3",
+    "kind": "example",
+    "title": "Plan multiple steps example 3",
+    "text": "Open the existing tab, read the response and summarize it here. Procedure: Split the goal into dependency-ordered operations. Complete and verify one bounded step before its dependent write. Keep pending steps through observations and interruptions. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "plan",
+      "steps",
+      "sequence",
+      "cross-app",
+      "project",
+      "task"
+    ],
+    "source_url": "project://knowledge/examples.json#plan-3",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-plan-4",
+    "kind": "example",
+    "title": "Plan multiple steps example 4",
+    "text": "Pause this task at its current checkpoint and retain the remaining steps. Procedure: Split the goal into dependency-ordered operations. Complete and verify one bounded step before its dependent write. Keep pending steps through observations and interruptions. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "plan",
+      "steps",
+      "sequence",
+      "cross-app",
+      "project",
+      "task"
+    ],
+    "source_url": "project://knowledge/examples.json#plan-4",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-plan-5",
+    "kind": "example",
+    "title": "Plan multiple steps example 5",
+    "text": "Continue the pending task after rechecking the current target. Procedure: Split the goal into dependency-ordered operations. Complete and verify one bounded step before its dependent write. Keep pending steps through observations and interruptions. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "plan",
+      "steps",
+      "sequence",
+      "cross-app",
+      "project",
+      "task"
+    ],
+    "source_url": "project://knowledge/examples.json#plan-5",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-plan-6",
+    "kind": "example",
+    "title": "Plan multiple steps example 6",
+    "text": "Prepare the sequence of actions before executing a dependent write. Procedure: Split the goal into dependency-ordered operations. Complete and verify one bounded step before its dependent write. Keep pending steps through observations and interruptions. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "plan",
+      "steps",
+      "sequence",
+      "cross-app",
+      "project",
+      "task"
+    ],
+    "source_url": "project://knowledge/examples.json#plan-6",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "procedure-recover",
+    "kind": "procedure",
+    "title": "Reconcile and recover",
+    "text": "Inspect retained evidence and current state. Distinguish no-effect, verified-effect and uncertain-effect. Retry only when safe under the existing workflow. Never replay an uncertain write blindly. A failed inspection leaves outcome unknown. A lost Compose acknowledgement is not proof that no dialog was created.",
+    "tags": [
+      "retry",
+      "stale",
+      "conflict",
+      "partial",
+      "recover",
+      "reconcile",
+      "error"
+    ],
+    "source_url": "project://knowledge/skills.json#skill-recover",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored procedure; not third-party benchmark data",
+    "trust": "authored_guidance",
+    "validation_state": "authored_not_live_validated",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "source_refs": [
+      "playwright-locators"
+    ]
+  },
+  {
+    "id": "example-recover-1",
+    "kind": "example",
+    "title": "Reconcile and recover example 1",
+    "text": "The edit response timed out. Inspect whether the change happened before retrying. Procedure: Inspect retained evidence and current state. Distinguish no-effect, verified-effect and uncertain-effect. Retry only when safe under the existing workflow. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "retry",
+      "stale",
+      "conflict",
+      "partial",
+      "recover",
+      "reconcile",
+      "error"
+    ],
+    "source_url": "project://knowledge/examples.json#recover-1",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-recover-2",
+    "kind": "example",
+    "title": "Reconcile and recover example 2",
+    "text": "Compose may have opened already; check before creating another dialog. Procedure: Inspect retained evidence and current state. Distinguish no-effect, verified-effect and uncertain-effect. Retry only when safe under the existing workflow. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "retry",
+      "stale",
+      "conflict",
+      "partial",
+      "recover",
+      "reconcile",
+      "error"
+    ],
+    "source_url": "project://knowledge/examples.json#recover-2",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-recover-3",
+    "kind": "example",
+    "title": "Reconcile and recover example 3",
+    "text": "My text changed after your read. Preserve it and re-observe. Procedure: Inspect retained evidence and current state. Distinguish no-effect, verified-effect and uncertain-effect. Retry only when safe under the existing workflow. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "retry",
+      "stale",
+      "conflict",
+      "partial",
+      "recover",
+      "reconcile",
+      "error"
+    ],
+    "source_url": "project://knowledge/examples.json#recover-3",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-recover-4",
+    "kind": "example",
+    "title": "Reconcile and recover example 4",
+    "text": "The previous step is only dispatched; do not assume its result. Procedure: Inspect retained evidence and current state. Distinguish no-effect, verified-effect and uncertain-effect. Retry only when safe under the existing workflow. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "retry",
+      "stale",
+      "conflict",
+      "partial",
+      "recover",
+      "reconcile",
+      "error"
+    ],
+    "source_url": "project://knowledge/examples.json#recover-4",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-recover-5",
+    "kind": "example",
+    "title": "Reconcile and recover example 5",
+    "text": "The page reloaded and old field references are stale. Rediscover them. Procedure: Inspect retained evidence and current state. Distinguish no-effect, verified-effect and uncertain-effect. Retry only when safe under the existing workflow. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "retry",
+      "stale",
+      "conflict",
+      "partial",
+      "recover",
+      "reconcile",
+      "error"
+    ],
+    "source_url": "project://knowledge/examples.json#recover-5",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-recover-6",
+    "kind": "example",
+    "title": "Reconcile and recover example 6",
+    "text": "Some files moved and others did not. Report and reconcile the remaining items. Procedure: Inspect retained evidence and current state. Distinguish no-effect, verified-effect and uncertain-effect. Retry only when safe under the existing workflow. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "retry",
+      "stale",
+      "conflict",
+      "partial",
+      "recover",
+      "reconcile",
+      "error"
+    ],
+    "source_url": "project://knowledge/examples.json#recover-6",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "procedure-report",
+    "kind": "procedure",
+    "title": "Report verified outcomes",
+    "text": "Separate completed, uncertain and remaining work. Give one natural concise confirmation. Present a practical blocker when needed. Use only actual evidence. Do not promise an unattended follow-up without a tracked continuation. Do not recite field values repeatedly or report an edit as a send.",
+    "tags": [
+      "reply",
+      "report",
+      "done",
+      "complete",
+      "progress",
+      "follow-up"
+    ],
+    "source_url": "project://knowledge/skills.json#skill-report",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored procedure; not third-party benchmark data",
+    "trust": "authored_guidance",
+    "validation_state": "authored_not_live_validated",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "source_refs": [
+      "ufo-knowledge"
+    ]
+  },
+  {
+    "id": "example-report-1",
+    "kind": "example",
+    "title": "Report verified outcomes example 1",
+    "text": "Tell me what actually changed and what remains unfinished. Procedure: Separate completed, uncertain and remaining work. Give one natural concise confirmation. Present a practical blocker when needed. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "reply",
+      "report",
+      "done",
+      "complete",
+      "progress",
+      "follow-up"
+    ],
+    "source_url": "project://knowledge/examples.json#report-1",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-report-2",
+    "kind": "example",
+    "title": "Report verified outcomes example 2",
+    "text": "The edit succeeded but the draft is not send-ready. Report that distinction. Procedure: Separate completed, uncertain and remaining work. Give one natural concise confirmation. Present a practical blocker when needed. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "reply",
+      "report",
+      "done",
+      "complete",
+      "progress",
+      "follow-up"
+    ],
+    "source_url": "project://knowledge/examples.json#report-2",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-report-3",
+    "kind": "example",
+    "title": "Report verified outcomes example 3",
+    "text": "Show the exact command in chat rather than pretending you typed it elsewhere. Procedure: Separate completed, uncertain and remaining work. Give one natural concise confirmation. Present a practical blocker when needed. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "reply",
+      "report",
+      "done",
+      "complete",
+      "progress",
+      "follow-up"
+    ],
+    "source_url": "project://knowledge/examples.json#report-3",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-report-4",
+    "kind": "example",
+    "title": "Report verified outcomes example 4",
+    "text": "Ask one essential clarification and wait for my answer. Procedure: Separate completed, uncertain and remaining work. Give one natural concise confirmation. Present a practical blocker when needed. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "reply",
+      "report",
+      "done",
+      "complete",
+      "progress",
+      "follow-up"
+    ],
+    "source_url": "project://knowledge/examples.json#report-4",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-report-5",
+    "kind": "example",
+    "title": "Report verified outcomes example 5",
+    "text": "Do not repeat the recipient, subject and body plan after every tool call. Procedure: Separate completed, uncertain and remaining work. Give one natural concise confirmation. Present a practical blocker when needed. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "reply",
+      "report",
+      "done",
+      "complete",
+      "progress",
+      "follow-up"
+    ],
+    "source_url": "project://knowledge/examples.json#report-5",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-report-6",
+    "kind": "example",
+    "title": "Report verified outcomes example 6",
+    "text": "Explain the practical blocker without claiming a successful action. Procedure: Separate completed, uncertain and remaining work. Give one natural concise confirmation. Present a practical blocker when needed. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "reply",
+      "report",
+      "done",
+      "complete",
+      "progress",
+      "follow-up"
+    ],
+    "source_url": "project://knowledge/examples.json#report-6",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "procedure-native",
+    "kind": "procedure",
+    "title": "Write to native apps",
+    "text": "Enumerate and resolve the intended window. Observe a unique accessible editable control. Fill via the supported workflow and verify retained text. Native applications must not be routed through Chrome. Do not reuse a stale control reference. An unavailable native control is not solved by asking to enable a browser extension.",
+    "tags": [
+      "notepad",
+      "editor",
+      "desktop",
+      "typing",
+      "native",
+      "text"
+    ],
+    "source_url": "project://knowledge/skills.json#skill-native",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored procedure; not third-party benchmark data",
+    "trust": "authored_guidance",
+    "validation_state": "authored_not_live_validated",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    },
+    "source_refs": [
+      "windows-uia"
+    ]
+  },
+  {
+    "id": "example-native-1",
+    "kind": "example",
+    "title": "Write to native apps example 1",
+    "text": "Write the supplied paragraph into the intended Notepad document. Procedure: Enumerate and resolve the intended window. Observe a unique accessible editable control. Fill via the supported workflow and verify retained text. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "notepad",
+      "editor",
+      "desktop",
+      "typing",
+      "native",
+      "text"
+    ],
+    "source_url": "project://knowledge/examples.json#native-1",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-native-2",
+    "kind": "example",
+    "title": "Write to native apps example 2",
+    "text": "Clear the selected native editor text and verify it is empty. Procedure: Enumerate and resolve the intended window. Observe a unique accessible editable control. Fill via the supported workflow and verify retained text. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "notepad",
+      "editor",
+      "desktop",
+      "typing",
+      "native",
+      "text"
+    ],
+    "source_url": "project://knowledge/examples.json#native-2",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-native-3",
+    "kind": "example",
+    "title": "Write to native apps example 3",
+    "text": "Find the uniquely named Notes window before typing. Procedure: Enumerate and resolve the intended window. Observe a unique accessible editable control. Fill via the supported workflow and verify retained text. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "notepad",
+      "editor",
+      "desktop",
+      "typing",
+      "native",
+      "text"
+    ],
+    "source_url": "project://knowledge/examples.json#native-3",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-native-4",
+    "kind": "example",
+    "title": "Write to native apps example 4",
+    "text": "Two Notepad windows match; inspect the candidates instead of guessing. Procedure: Enumerate and resolve the intended window. Observe a unique accessible editable control. Fill via the supported workflow and verify retained text. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "notepad",
+      "editor",
+      "desktop",
+      "typing",
+      "native",
+      "text"
+    ],
+    "source_url": "project://knowledge/examples.json#native-4",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-native-5",
+    "kind": "example",
+    "title": "Write to native apps example 5",
+    "text": "The editor window was replaced; refresh its identity before writing. Procedure: Enumerate and resolve the intended window. Observe a unique accessible editable control. Fill via the supported workflow and verify retained text. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "notepad",
+      "editor",
+      "desktop",
+      "typing",
+      "native",
+      "text"
+    ],
+    "source_url": "project://knowledge/examples.json#native-5",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-native-6",
+    "kind": "example",
+    "title": "Write to native apps example 6",
+    "text": "Type into the Windows editor, not into a browser or the assistant input. Procedure: Enumerate and resolve the intended window. Observe a unique accessible editable control. Fill via the supported workflow and verify retained text. Checks: Requested postconditions are independently verified. Preserved content and target identity remain unchanged.",
+    "tags": [
+      "notepad",
+      "editor",
+      "desktop",
+      "typing",
+      "native",
+      "text"
+    ],
+    "source_url": "project://knowledge/examples.json#native-6",
+    "collected_at": "2026-10-15T13:47:56+00:00",
+    "source_version": "1",
+    "provenance": "Project-authored illustrative example",
+    "trust": "authored_guidance",
+    "validation_state": "illustrative",
+    "scope": "general",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "procedure-navigation",
+    "kind": "procedure",
+    "title": "Browser navigation: choose browser profile window tab and verify",
+    "text": "Use navigate_browser for browser/profile/tab selection. Search actual connected inventories; do not infer missing tabs from the first snapshot. Existing selects do not create new tabs. Clarify different accounts once with stable options. A/B answers bind to the last question and expire if the connection changes. Only identical full destinations in one profile are interchangeable duplicates. Verify both exact active tab and foreground window. Refresh inventory, not the webpage, on stale choices. Retry only the same idempotent selection, never blind creation. Current state comes from tools, not memory. Work/Personal profile labels are owner-supplied, not inferred Gmail accounts. Unsupported browsers require their own connector.",
+    "tags": [
+      "browser",
+      "navigation",
+      "tab",
+      "tabs",
+      "profile",
+      "window",
+      "gmail",
+      "duplicate",
+      "select",
+      "open",
+      "recovery"
+    ],
+    "source_url": "https://developer.chrome.com/docs/extensions/reference/api/tabs",
+    "source_version": "navigation-1",
+    "collected_at": "2026-10-16T13:26:31.125422+00:00",
+    "trust": "authored_procedure",
+    "validation_state": "developer_fixture_only",
+    "scope": "browser_navigation",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-navigation-1",
+    "kind": "example",
+    "title": "Gmail appears in Work and Personal",
+    "text": "Ask which account/profile, retain query; answer B selects the second stable option and verifies it.",
+    "tags": [
+      "browser",
+      "navigation",
+      "tab",
+      "profile"
+    ],
+    "source_url": "https://developer.chrome.com/docs/extensions/reference/api/tabs",
+    "source_version": "navigation-1",
+    "collected_at": "2026-10-16T13:26:31.125422+00:00",
+    "trust": "authored_procedure",
+    "validation_state": "developer_fixture_only",
+    "scope": "browser_navigation",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-navigation-2",
+    "kind": "example",
+    "title": "Two B tabs in one profile with identical full URL",
+    "text": "Select an existing equivalent tab once and report that duplicates existed; never close either.",
+    "tags": [
+      "browser",
+      "navigation",
+      "tab",
+      "profile"
+    ],
+    "source_url": "https://developer.chrome.com/docs/extensions/reference/api/tabs",
+    "source_version": "navigation-1",
+    "collected_at": "2026-10-16T13:26:31.125422+00:00",
+    "trust": "authored_procedure",
+    "validation_state": "developer_fixture_only",
+    "scope": "browser_navigation",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-navigation-3",
+    "kind": "example",
+    "title": "1200 open tabs, desired page at position 1100",
+    "text": "Source-side search finds the target beyond the exported 500-tab snapshot; actual index is retained.",
+    "tags": [
+      "browser",
+      "navigation",
+      "tab",
+      "profile"
+    ],
+    "source_url": "https://developer.chrome.com/docs/extensions/reference/api/tabs",
+    "source_version": "navigation-1",
+    "collected_at": "2026-10-16T13:26:31.125422+00:00",
+    "trust": "authored_procedure",
+    "validation_state": "developer_fixture_only",
+    "scope": "browser_navigation",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-navigation-4",
+    "kind": "example",
+    "title": "A chosen tab moved or navigated",
+    "text": "Refresh source evidence; do not use old position or substitute an unrelated tab.",
+    "tags": [
+      "browser",
+      "navigation",
+      "tab",
+      "profile"
+    ],
+    "source_url": "https://developer.chrome.com/docs/extensions/reference/api/tabs",
+    "source_version": "navigation-1",
+    "collected_at": "2026-10-16T13:26:31.125422+00:00",
+    "trust": "authored_procedure",
+    "validation_state": "developer_fixture_only",
+    "scope": "browser_navigation",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-navigation-5",
+    "kind": "example",
+    "title": "Tab active but window not focused",
+    "text": "Return partial selection, not a claim that the browser came forward.",
+    "tags": [
+      "browser",
+      "navigation",
+      "tab",
+      "profile"
+    ],
+    "source_url": "https://developer.chrome.com/docs/extensions/reference/api/tabs",
+    "source_version": "navigation-1",
+    "collected_at": "2026-10-16T13:26:31.125422+00:00",
+    "trust": "authored_procedure",
+    "validation_state": "developer_fixture_only",
+    "scope": "browser_navigation",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-navigation-6",
+    "kind": "example",
+    "title": "Owner explicitly asks for a new Gmail tab",
+    "text": "Choose the browser/profile, create once at the explicit URL; an uncertain result is never automatically recreated.",
+    "tags": [
+      "browser",
+      "navigation",
+      "tab",
+      "profile"
+    ],
+    "source_url": "https://developer.chrome.com/docs/extensions/reference/api/tabs",
+    "source_version": "navigation-1",
+    "collected_at": "2026-10-16T13:26:31.125422+00:00",
+    "trust": "authored_procedure",
+    "validation_state": "developer_fixture_only",
+    "scope": "browser_navigation",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-navigation-7",
+    "kind": "example",
+    "title": "Two profiles use the same numeric tab ID",
+    "text": "Route by connection, profile, window and tab identity; never use the numeric ID across connections.",
+    "tags": [
+      "browser",
+      "navigation",
+      "tab",
+      "profile"
+    ],
+    "source_url": "https://developer.chrome.com/docs/extensions/reference/api/tabs",
+    "source_version": "navigation-1",
+    "collected_at": "2026-10-16T13:26:31.125422+00:00",
+    "trust": "authored_procedure",
+    "validation_state": "developer_fixture_only",
+    "scope": "browser_navigation",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  },
+  {
+    "id": "example-navigation-8",
+    "kind": "example",
+    "title": "The microphone transcription is unclear",
+    "text": "Ask a short clarification; do not infer the requested account from old conversation.",
+    "tags": [
+      "browser",
+      "navigation",
+      "tab",
+      "profile"
+    ],
+    "source_url": "https://developer.chrome.com/docs/extensions/reference/api/tabs",
+    "source_version": "navigation-1",
+    "collected_at": "2026-10-16T13:26:31.125422+00:00",
+    "trust": "authored_procedure",
+    "validation_state": "developer_fixture_only",
+    "scope": "browser_navigation",
+    "dependencies": {
+      "execution_contract": 2
+    }
+  }
+]

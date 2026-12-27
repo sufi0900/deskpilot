@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const {GeminiBridge}=require('../desktop/gemini.cjs');
+(async()=>{const inputs=[],pending=[];const b=new GeminiBridge({store:{},emit(){},request:async(m,p,args)=>{inputs.push(args);return new Promise(resolve=>pending.push(resolve));}});
+ b.armInputWatchdog=()=>{};const c={id:'a'.repeat(24),ready:true,closed:false,hybrid:false,inputTurn:1,inputChain:Promise.resolve(),ws:{readyState:1,send(){}}};b.current=c;
+ b.text({text:'first question'});await new Promise(setImmediate);b.text({text:'newer question'});
+ assert.equal(inputs[0].turn_id,2);pending.shift()({status_report:{message:'stale status'}});await new Promise(setImmediate);
+ assert.equal(c.statusReport,null);assert.equal(inputs[1].turn_id,3);
+ pending.shift()({status_report:{message:'current status'}});await c.inputChain;assert.equal(c.statusReport.message,'current status');
+ b.text({text:'last question'});await new Promise(setImmediate);c.closed=true;b.current=null;pending.shift()({status_report:{message:'closed-session status'}});await c.inputChain;assert.equal(c.statusReport,null);
+ console.log('C1 delayed input origin and closed-session attribution checks passed');
+})().catch(e=>{console.error(e);process.exitCode=1;});

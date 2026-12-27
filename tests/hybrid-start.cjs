@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict');const {GeminiBridge}=require('../desktop/gemini.cjs');
+class Socket{constructor(){this.handlers={};this.readyState=1;this.sent=[];setImmediate(()=>this.handlers.open({}));}addEventListener(k,f){this.handlers[k]=f;}send(raw){const m=JSON.parse(raw);this.sent.push(m);if(m.setup)setImmediate(()=>this.handlers.message({data:JSON.stringify({setupComplete:{}})}));}close(){}}
+(async()=>{const calls=[],events=[];const store={key:'existing-key',reasoning:'gemini',model:'voice',save(s){Object.assign(this,s)}};const b=new GeminiBridge({store,WebSocketImpl:Socket,request:async(m,p,body)=>{calls.push({p,body});return {id:'a'.repeat(24),observations:{}}},emit:e=>events.push(e)});
+ const result=await b.start({reasoning:'chatgpt',chatgptModel:'selected-brain',model:'voice'});
+ assert.equal(calls[0].p,'/chatgpt/start');assert.equal(calls[0].body.model,'selected-brain');assert.equal(result.reasoning,'chatgpt');assert(events.some(e=>e.type==='providerStatus'&&e.reasoningModel==='selected-brain'));assert.deepEqual(b.current.ws.sent[0].setup.tools[0].functionDeclarations.map(x=>x.name),['reason_with_chatgpt']);await b.stop();console.log('Start applies selected provider instead of old saved Gemini default.');
+})().catch(e=>{console.error(e);process.exitCode=1});

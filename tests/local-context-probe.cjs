@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),{run,pressureText}=require('../evaluation/local-context-guard-core.cjs');
+(async()=>{
+ assert(pressureText().length<100000);let calls=0;
+ const fetchImpl=async(url,o)=>{assert(url.startsWith('http://127.0.0.1:11434/'));calls++;if(url.endsWith('/tags'))return {ok:true,json:async()=>({models:[{name:'fixture'}]})};const b=JSON.parse(o.body);assert.equal(b.truncate,false);assert.equal(b.shift,false);assert.equal(b.model,'fixture');assert.equal(b.options.num_ctx,4096);assert.equal(b.options.num_predict,16);return calls===2?{ok:true,json:async()=>({done:true,model:'fixture',message:{content:'OK'},prompt_eval_count:8})}:{ok:false,status:500,json:async()=>({error:'input length exceeds the context length SECRET_ECHO'})};};
+ const observed=await run({model:'fixture',fetchImpl});assert.equal(observed.observed_enforcement,'overflow_rejection_observed');assert.equal(observed.inferences,2);assert.equal(calls,3);assert(!JSON.stringify(observed).includes('SECRET_ECHO'));
+ const missing=await run({model:'missing',fetchImpl:async()=>({ok:true,json:async()=>({models:[]})})});assert.equal(missing.error_code,'EXACT_MODEL_NOT_INSTALLED');assert.equal(missing.inferences,0);
+ const ignored=await run({model:'fixture',fetchImpl:async(url)=>url.endsWith('/tags')?{ok:true,json:async()=>({models:[{name:'fixture'}]})}:{ok:true,json:async()=>({model:'fixture',done:true,message:{content:'OK'}})}});assert.equal(ignored.observed_enforcement,'overflow_rejection_not_observed');
+ const unsupported=await run({model:'fixture',fetchImpl:async(url)=>url.endsWith('/tags')?{ok:true,json:async()=>({models:[{name:'fixture'}]})}:{ok:false,status:400,json:async()=>({error:'unsupported argument truncate'})}});assert.equal(unsupported.observed_enforcement,'unconfirmed');assert.equal(unsupported.inferences,1);assert.equal(unsupported.rows[0].outcome,'http_error');
+ console.log('Local probe: bounded exact-model loopback requests, observed/unobserved/unknown outcomes, unsupported and missing-model states, no settings or owner data passed (fixtures).');
+})().catch(e=>{console.error(e);process.exitCode=1;});

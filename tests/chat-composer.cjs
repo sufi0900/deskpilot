@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');const {GeminiBridge}=require('../desktop/gemini.cjs');
+const sent=[],events=[],requests=[];const bridge=new GeminiBridge({store:{},request:async(m,p,b)=>{requests.push(b);return {};},emit:e=>events.push(e)});
+assert.throws(()=>bridge.text({text:'Hi'}),/Start/);
+bridge.current={ready:true,closed:false,hybrid:false,inputTurn:1,inputChain:Promise.resolve(),ws:{readyState:1,send:x=>sent.push(JSON.parse(x))}};
+bridge.text({text:'x'.repeat(13000)});assert.equal(sent[0].clientContent.turns[0].parts[0].text.length,13000);assert.equal(events[0].role,'user');
+bridge.current.toolsPending=1;assert.throws(()=>bridge.text({text:'Next'}),/still working/);bridge.current.toolsPending=0;
+bridge.current.hybrid=true;assert.throws(()=>bridge.text({text:'Describe',image:'data:image/png;base64,YQ=='}),/Gemini reasoning/);
+bridge.current.hybrid=false;assert.throws(()=>bridge.text({text:'Describe',image:'data:text/html;base64,YQ=='}),/PNG or JPEG/);
+bridge.text({text:'Describe',image:'data:image/png;base64,YQ=='});assert.equal(sent.at(-1).clientContent.turns[0].parts[1].inlineData.mimeType,'image/png');
+bridge.current.inputChain.then(()=>{assert.equal(requests[0].text.length,13000);console.log('Chat composer: long text, busy turn protection, image validation and provider restriction passed.');});

@@ -1,0 +1,4 @@
+const assert=require('node:assert/strict'),{spawnSync}=require('node:child_process'),{StringDecoder}=require('node:string_decoder');
+const py=process.platform==='win32'?'.venv/Scripts/python.exe':'python3';
+const code="import importlib; m=importlib.import_module('evaluation.app-dialogue-chatgpt'); print(m.encode_result({'reply':'I\\u2019ll call you Zo\\u00eb\\u2014caf\\u00e9 \\U0001F4A1'}))";
+const r=spawnSync(py,['-c',code],{env:{...process.env,PYTHONIOENCODING:'cp1252'},encoding:null});assert.equal(r.status,0,r.stderr?.toString());assert([...r.stdout].every(x=>x<128));const d=new StringDecoder('utf8');let output='';for(const byte of r.stdout)output+=d.write(Buffer.from([byte]));output+=d.end();assert.equal(JSON.parse(output).reply,'I’ll call you Zoë—café 💡');assert(!output.includes('\uFFFD'));console.log('Python JSON survives legacy Windows stdout encoding and fragmented pipe reads with exact Unicode preservation.');

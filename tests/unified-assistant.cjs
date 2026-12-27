@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {ChatStore}=require('../desktop/chat-store.cjs'),{TextSession}=require('../desktop/conversation-core/text-session.cjs'),{UnifiedCall}=require('../desktop/conversation-core/unified-call.cjs'),{migrateAssistantHistory}=require('../desktop/conversation-core/unified-migration.cjs');
+const safe={isEncryptionAvailable:()=>true,encryptString:s=>Buffer.from(s),decryptString:b=>b.toString()};
+(async()=>{const root=fs.mkdtempSync(path.join(os.tmpdir(),'pcva-unified-'));try{
+ const legacy=new ChatStore(path.join(root,'old'),safe);fs.mkdirSync(legacy.root);const prior=legacy.list().active;
+ const exact='  Keep Monday and PKR 3000. '+ 'full instruction '.repeat(350)+' Do not open applications or change files.  ';
+ legacy.write(prior,[{role:'user',text:exact},{role:'assistant',text:'Understood.'}]);legacy.addNote('Shared legacy note.');const oldBytes=fs.readFileSync(legacy.file);
+ const target=new ChatStore(path.join(root,'shared'),safe,{archive:true});fs.mkdirSync(target.root);const original=target.list().active;target.append(original,{role:'user',text:'Original text history.'});
+ const before=structuredClone(target.load());const save=target.save;target.save=()=>{throw Error('simulated disk failure');};assert.throws(()=>migrateAssistantHistory({legacy,target}),/disk failure/);assert.deepEqual(target.load(),before);target.save=save;
+ const receipt=migrateAssistantHistory({legacy,target});assert.equal(receipt.imported_chats,1);const imported=receipt.mapping[prior];assert.notEqual(imported,original);assert.equal(target.history(imported).messages[0].text,exact);assert.equal(target.list().active,original);assert.deepEqual(fs.readFileSync(legacy.file),oldBytes);
+ const reopen=new ChatStore(target.root,safe,{archive:true});assert.equal(migrateAssistantHistory({legacy,target:reopen}).mapping[prior],imported);assert.equal(reopen.list().chats.length,2);assert.equal(reopen.list().notes.length,1);reopen.activate(imported);
+ const bodies=[];let hold=null;const session=new TextSession({store:reopen,enableAutoWebSearch:false,requestImpl:async(method,route,body)=>{assert.equal(route,'/chatgpt/chat');bodies.push(body);if(hold)await hold;return {reply:'The deadline is Monday and budget is PKR 3000.',model:'fixture-model'};}});
+ const prefs={provider:'chatgpt',model:'fixture-model',tone:'professional',webSearch:'off',archiveSearch:'auto'};
+ let r=await session.send({text:'Confirm the plan.',...prefs});assert.equal(r.status,'replied',r.error_code);assert(JSON.stringify(bodies.at(-1)).includes('Shared legacy note.'));assert(!bodies.at(-1).messages[0].content.includes('Speech input:'));
+ const calls=new UnifiedCall(session),id=calls.start({chat_id:imported,preferences:prefs}).id;
+ assert.throws(()=>calls.guard(),/End the voice call/);assert.throws(()=>calls.start({chat_id:imported,preferences:prefs}),/Finish/);
+ r=await calls.turn(id,{text:'And now, repeat the deadline and budget.'});assert.equal(r.status,'replied',r.error_code);assert.equal(r.modality,'voice_call');assert(r.spoken_reply.includes('3000'));assert.equal(reopen.list().active,imported);assert.equal(reopen.list().chats.length,2);assert(bodies.at(-1).messages.some(m=>m.content===exact));assert(bodies.at(-1).messages[0].content.includes('Live Voice Call Delivery Policy'));assert(bodies.at(-1).messages[0].content.includes('Speech input:'));assert(bodies.at(-1).messages[0].content.includes('Never claim'));
+ const count=reopen.history(imported).messages.length;calls.end(id);r=await session.send({text:'Thanks.',...prefs,modality:'voice_note'});assert.equal(r.status,'replied');assert.equal(reopen.history(imported).messages.length,count+2);assert.equal(reopen.history(imported).messages.at(-2).runtime_context.modality,'voice_note');assert(bodies.at(-1).messages[0].content.includes('a voice note'));assert.equal(reopen.archiveStatus(imported).enabled,true);
+ // Cancellation after an admitted turn keeps the submitted user instruction, suppresses late assistant output.
+ let release;hold=new Promise(resolve=>release=resolve);const c2=calls.start({chat_id:imported,preferences:prefs});const pending=calls.turn(c2.id,{text:'Do not repeat this work.'});while(bodies.length<4)await new Promise(resolve=>setImmediate(resolve));calls.end(c2.id);release();await assert.rejects(pending,/cancelled/);assert.equal(reopen.history(imported).messages.at(-1).role,'user');hold=null;
+ const fresh=session.newChat().active;const c3=calls.start({chat_id:fresh,preferences:prefs});await calls.turn(c3.id,{text:'Hello.'});assert(!bodies.at(-1).messages.some(m=>m.content.includes('full instruction')));calls.end(c3.id);
+ // Call retrieval traverses the same older archive after rolling history has dropped the original fact.
+ const archived=session.newChat().active;
+ reopen.append(archived,{role:'user',text:'The delivery destination is R:\\CedarLab\\drop-47.'});
+ for(let i=0;i<110;i++)reopen.append(archived,{role:'user',text:'Unrelated observation '+i+'.'});
+ assert(!reopen.history(archived).messages.some(m=>m.text.includes('drop-47')));
+ const ca=calls.start({chat_id:archived,preferences:prefs});const ar=await calls.turn(ca.id,{text:'What is our delivery destination?'});
+ assert.equal(ar.status,'replied');assert(ar.history_sources.some(s=>s.text.includes('drop-47')),'call must supply the older source');assert(JSON.stringify(bodies.at(-1)).includes('drop-47'));calls.end(ca.id);
+ // Search progress and supplied evidence use the same call pipeline, not a native provider shortcut.
+ let completeSearch;session.searchImpl=async()=>new Promise(resolve=>completeSearch=()=>resolve({query:'fixture',sources:[{url:'https://example.invalid/fact',title:'Fixture source'}],contextText:'SUPPLIED_FACT: the synthetic release label is Cedar 47.'}));
+ const cs=calls.start({chat_id:archived,preferences:{...prefs,webSearch:'on'}});const searched=calls.turn(cs.id,{text:'Search online for the current release label.'});
+ while(!completeSearch)await new Promise(resolve=>setImmediate(resolve));assert.equal(calls.progress(cs.id).stage,'Searching the web');completeSearch();const sr=await searched;assert.equal(sr.status,'replied');assert(sr.sources.length);assert(JSON.stringify(bodies.at(-1)).includes('SUPPLIED_FACT'));calls.end(cs.id);
+ const beforeBudget=bodies.length;session.contextBudgetLimits={chatgpt:1};const cb=calls.start({chat_id:archived,preferences:prefs});await assert.rejects(()=>calls.turn(cb.id,{text:'Keep all current requirements.'}),/CONTEXT_BUDGET_EXCEEDED/);assert.equal(bodies.length,beforeBudget);assert.equal(reopen.history(archived).messages.at(-1).role,'user');calls.end(cb.id);
+ // Reload uses the same archive for call and written entries; mode switches never create a replacement segment.
+ const persisted=new ChatStore(target.root,safe,{archive:true});assert.equal(persisted.history(imported).messages.at(-1).text,'Do not repeat this work.');assert.equal(persisted.history(original).messages[0].text,'Original text history.');assert.deepEqual(fs.readFileSync(legacy.file),oldBytes);
+ console.log('Unified Assistant: atomic/idempotent legacy import, original bytes retained, one chat/archive across text/note/call, exact long constraints, delivery policy, cancellation/late-result suppression, restart and new-chat isolation passed. Synthetic storage/inference only.');
+ }finally{fs.rmSync(root,{recursive:true,force:true});}})().catch(e=>{console.error(e);process.exitCode=1;});

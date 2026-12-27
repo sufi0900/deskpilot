@@ -1,0 +1,16 @@
+// Metadata only. Never persist free-form text, arguments, URLs, tokens or audio.
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const STRINGS=new Set(['network_error','provider_status','stage','provider','model','chat_id','session_id','call_id','task_id','goal_id','action_id','operation_id','request_id','manifest_id','status','error_code','tool','receipt_source','route_kind','effect_inference','outcome_source','scope','reason','context_fingerprint','input_fingerprint','reply_fingerprint']);
+const NUMBERS=new Set(['model_load_ms','prompt_eval_ms','generation_ms','http_status','retry_after_seconds','turn_id','origin_turn_id','input_chars','reply_chars','context_chars','history_messages','tool_count','elapsed_ms','candidate_count','attempt','audio_bytes','sequence']);
+const BOOLS=new Set(['slot_values_present','status_only','receipt_override','verified','requested_satisfied','first_voice_failure','stale','available','truncated']);
+const LISTS=new Set(['tool_names','argument_keys','context_sections','slot_names','evidence_keys','action_ids']);
+function token(v){return typeof v==='string'&&/^[A-Za-z0-9_./:-]{1,160}$/.test(v)&&!v.includes('://')&&!/(?:gsk_|sk-proj-|AIza)/.test(v)?v:null;}
+function sanitize(row){const out={};for(const [k,v] of Object.entries(row||{})){if(STRINGS.has(k)){const value=token(v);if(value&&!/(?:gsk_|sk-proj-|AIza)/.test(value))out[k]=value;}else if(NUMBERS.has(k)&&Number.isFinite(v))out[k]=v;else if(BOOLS.has(k)&&typeof v==='boolean')out[k]=v;else if(LISTS.has(k)&&Array.isArray(v))out[k]=v.slice(0,300).map(token).filter(Boolean);}return out;}
+class AuditTrace{
+ constructor(root,{maxBytes=2*1024*1024,limit=5000}={}){this.root=root;this.file=path.join(root,'agent-audit.jsonl');this.maxBytes=maxBytes;this.limit=limit;this.key=crypto.randomBytes(32);this.sequence=0;this.available=true;}
+ fingerprint(value){return crypto.createHmac('sha256',this.key).update(typeof value==='string'?value:JSON.stringify(value??null)).digest('hex');}
+ add(stage,details={}){try{fs.mkdirSync(this.root,{recursive:true});if(fs.existsSync(this.file)&&fs.statSync(this.file).size>=this.maxBytes){fs.rmSync(this.file+'.1',{force:true});fs.renameSync(this.file,this.file+'.1');}const row={at:new Date().toISOString(),...sanitize({...details,stage}),sequence:++this.sequence};fs.appendFileSync(this.file,JSON.stringify(row)+'\n',{mode:0o600});return row;}catch{this.available=false;return null;}}
+ export(){const events=[];for(const file of [this.file+'.1',this.file]){try{for(const line of fs.readFileSync(file,'utf8').split('\n')){try{const row=JSON.parse(line);if(Date.parse(row.at)>=Date.now()-7*86400000)events.push(row);}catch{}}}catch{}}return {schema:1,available:this.available,retention:'Two files, 2 MiB each by default; exports include the last 7 days and at most 5,000 events. Clear removes both files.',contains_content:false,events:events.slice(-this.limit)};}
+ clear(){for(const file of [this.file,this.file+'.1'])fs.rmSync(file,{force:true});this.sequence=0;return {cleared:true};}
+}
+let sink=null;function configureAudit(root){sink=new AuditTrace(root);return sink;}function audit(stage,row){return sink?.add(stage,row);}function fingerprint(value){return sink?.fingerprint(value);}module.exports={AuditTrace,sanitize,configureAudit,audit,fingerprint};

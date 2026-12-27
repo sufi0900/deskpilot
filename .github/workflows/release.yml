@@ -1,0 +1,117 @@
+name: Build & Release Windows Installer
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number (e.g. 1.0.0) — leave blank to use package.json version"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Determine release version
+        id: meta
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $tag = "${{ github.ref_name }}"
+            $ver = $tag.TrimStart('v')
+          } elseif ("${{ inputs.version }}") {
+            $ver = "${{ inputs.version }}".TrimStart('v')
+            $tag = "v$ver"
+          } else {
+            $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+            $ver = $pkg.version
+            $tag = "v$ver"
+          }
+          Write-Output "version=$ver" >> $env:GITHUB_OUTPUT
+          Write-Output "tag=$tag" >> $env:GITHUB_OUTPUT
+          Write-Host "Building DeskPilot $tag (version $ver)"
+
+      - name: Sync package.json version for build
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          $pkg = Get-Content package.json -Raw
+          $pkg = $pkg -replace '"version":\s*"[^"]+"', "`"version`": `"$ver`""
+          Set-Content package.json -Value $pkg -NoNewline
+
+      - name: Install Python engine & PyInstaller
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+          python -m compileall -q agent
+
+      - name: Generate icon & bundle Python sidecar
+        shell: pwsh
+        run: |
+          python installer/make_icon.py
+          python -m PyInstaller --noconfirm --clean --distpath backend-dist installer/deskpilot-backend.spec
+          if (-not (Test-Path "backend-dist/deskpilot-engine/deskpilot-engine.exe")) { throw "deskpilot-engine.exe missing" }
+
+      - name: Install Node deps, build UI & compile NSIS installer
+        shell: pwsh
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          npx electron-builder --win nsis --publish never
+
+      - name: Generate SHA256 checksums
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          $exe = "dist-installer/DeskPilot-Setup-$ver.exe"
+          if (-not (Test-Path $exe)) { throw "Expected installer not found: $exe" }
+          $hash = (Get-FileHash -Path $exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  DeskPilot-Setup-$ver.exe" | Set-Content "dist-installer/SHA256SUMS.txt" -Encoding UTF8
+          Get-Content "dist-installer/SHA256SUMS.txt"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeskPilot-Setup-${{ steps.meta.outputs.version }}
+          path: |
+            dist-installer/DeskPilot-Setup-${{ steps.meta.outputs.version }}.exe
+            dist-installer/SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $ver = "${{ steps.meta.outputs.version }}"
+          $exe = "dist-installer/DeskPilot-Setup-$ver.exe"
+          $sums = "dist-installer/SHA256SUMS.txt"
+
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $exe $sums --clobber
+          } else {
+            gh release create $tag $exe $sums --title "DeskPilot $tag" --generate-notes
+          }

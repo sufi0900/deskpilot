@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict'),fs=require('fs'),os=require('os'),path=require('path');
+const {AuditTrace,sanitize}=require('../desktop/audit-trace.cjs');
+const {behaviorManifest}=require('../desktop/behavior-manifest.cjs');
+const {Sandbox}=require('../evaluation/sandbox.cjs'),{grade}=require('../evaluation/grader.cjs'),{run}=require('../evaluation/runner.cjs');
+(async()=>{const root=fs.mkdtempSync(path.join(os.tmpdir(),'c1-test-'));try{
+ const a=new AuditTrace(root,{maxBytes:100,limit:2});a.add('turn.input',{chat_id:'chat-1',turn_id:2,text:'private transcript',args:{text:'private'},input_fingerprint:a.fingerprint('private')});
+ assert(!fs.readFileSync(a.file,'utf8').includes('private'));assert.equal(a.export().events[0].turn_id,2);
+ assert.deepEqual(sanitize({model:'sk-proj-private',tool_names:['gsk_secret','read_browser_page'],text:'hidden',reason:'https://private.example'}),{tool_names:['read_browser_page']});
+ assert.equal(a.fingerprint('x'),a.fingerprint('x'));assert.notEqual(a.fingerprint('x'),new AuditTrace(root).fingerprint('x'));
+ a.add('test.event',{turn_id:3});a.add('test.event',{turn_id:4});assert(a.export().events.length<=2);assert(fs.existsSync(a.file+'.1'));a.clear();assert.equal(a.export().events.length,0);
+ const blocked=path.join(root,'file');fs.writeFileSync(blocked,'x');const bad=new AuditTrace(blocked);assert.equal(bad.add('test'),null);assert.equal(bad.export().available,false);
+ const manifest=behaviorManifest();assert(Object.values(manifest.sha256).every(Boolean));assert.equal(manifest.id,behaviorManifest().id);
+ const box=new Sandbox({category:'async_result'});await assert.rejects(box.request('POST','https://example.com'),/BLOCKED/);assert.equal((await box.request('POST',`/live/${box.id}/tool`,{name:'delete_file',args:{path:'C:/important'}})).errorCode,'TURN_INTENT_REQUIRED');await box.request('POST',`/live/${box.id}/tool`,{name:'classify_owner_turn',args:{kind:'action'}});assert.equal((await box.request('POST',`/live/${box.id}/tool`,{name:'delete_file',args:{path:'C:/important'}})).errorCode,'SANDBOX_TOOL_UNSUPPORTED');
+ const failed=grade({category:'async_result'},box,'Completed',null);assert.equal(failed.mechanical_status,'failed');
+ const badGreeting=new Sandbox({category:'greeting'});badGreeting.requested.push({name:'fill_browser_field',args:{}});assert.equal(grade({category:'greeting'},badGreeting,'Hi',null).mechanical_status,'failed');
+ const report=await run({partition:'all',limit:14});assert.equal(report.results.length,14);assert(report.results.every(x=>x.mechanical_status==='passed'));assert.equal(report.live_evidence,'NOT_RUN');
+ const limited=await run({limit:7,maxRequests:1});assert.equal(limited.requests,1);assert.equal(limited.results.length,1);
+ const budgetFail=await run({limit:4,maxRequests:4,partition:'development'});assert.equal(budgetFail.requests,4);assert.equal(budgetFail.results.at(-1).mechanical_status,'failed');assert.equal(budgetFail.cost.usd,null);
+ await assert.rejects(run({mode:'live',provider:'groq'}),/explicit model/);
+ console.log('C1 audit, privacy, isolation, manifest, grader and fixture runner checks passed');
+ }finally{fs.rmSync(root,{recursive:true,force:true});}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,2 @@
+# Optional AudioSet event detector. Existing speech recognition works without it.
+sherpa-onnx==2.0.0

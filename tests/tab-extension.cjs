@@ -1,0 +1,11 @@
+const vm=require('vm'),fs=require('fs'),assert=require('assert');
+const event=()=>({addListener(){}});let enabled=false,control=false,sent=[],selected=false,created=false;
+const port={postMessage:m=>sent.push(m),onMessage:event(),onDisconnect:event()};
+const tab={id:1,windowId:2,url:'https://example.com/a?secret=abc#x',title:'Hello',active:true};
+const chrome={storage:{onChanged:event(),local:{get:async()=>({enabled,control}),set:async()=>{}}},tabs:{query:async()=>[tab,{id:3,windowId:2,url:'https://private.example',incognito:true}],get:async()=>tab,update:async()=>{selected=true},create:async()=>{created=true;return tab},onUpdated:event(),onRemoved:event(),onActivated:event(),onCreated:event()},permissions:{contains:async()=>true,onAdded:event(),onRemoved:event()},windows:{update:async()=>{},get:async()=>({focused:false})},runtime:{id:'test',connectNative:()=>port,onInstalled:event(),onStartup:event(),onMessage:event()},alarms:{create(){},onAlarm:event()}};
+const context=vm.createContext({crypto:require('node:crypto').webcrypto,TextEncoder,chrome,URL,Date,importScripts(){}});vm.runInContext(fs.readFileSync('tab-extension/worker.js','utf8'),context);
+(async()=>{await vm.runInContext('publish()',context);assert.equal(sent[0].tabs.length,0);enabled=true;await vm.runInContext('publish()',context);assert.equal(sent[1].tabs.length,1);assert.equal(sent[1].tabs[0].url,'https://example.com/a');
+ await vm.runInContext(`command({id:'a',kind:'select',expires:${Date.now()/1000+20},tab:{id:1,windowId:2,url:'https://example.com/a'}})`,context);assert(!selected);control=true;
+ await vm.runInContext(`command({id:'b',kind:'select',expires:${Date.now()/1000+20},tab:{id:1,windowId:2,url:'https://example.com/a'}})`,context);assert(selected);assert(sent.at(-1).result.verified);assert.equal(sent.at(-1).result.content.window_focused,false);
+ await vm.runInContext(`command({id:'c',kind:'open',expires:${Date.now()/1000+20},url:'https://example.com'})`,context);assert(created);
+ enabled=false;await vm.runInContext('publish()',context);assert.equal(sent.at(-1).tabs.length,0);assert(!sent.at(-1).control);console.log('Chrome tab selection/open verification, opt-in, privacy and disable checks passed.');})().catch(e=>{console.error(e);process.exitCode=1});

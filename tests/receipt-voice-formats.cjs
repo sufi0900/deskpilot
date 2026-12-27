@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict'),{receiptVoice,messageText}=require('../desktop/receipt-voice.cjs');
+class Socket{
+ constructor(){this.handlers={};queueMicrotask(()=>this.handlers.open?.());}addEventListener(n,f){this.handlers[n]=f;}close(){}
+ send(raw){const m=JSON.parse(raw);let reply=m.setup?{setupComplete:{}}:{serverContent:{outputTranscription:{text:'The tool returned no results.'},modelTurn:{parts:[{inlineData:{mimeType:'audio/pcm',data:Buffer.alloc(12).toString('base64')}}]},turnComplete:true}};const data=Socket.bad?'not json':Buffer.from(JSON.stringify(reply));queueMicrotask(()=>this.handlers.message?.({data}));}
+}
+(async()=>{assert.equal(await messageText(Buffer.from('hello')),'hello');assert.equal(await messageText(new TextEncoder().encode('world')),'world');const settings={WebSocketImpl:Socket,key:'fixture',model:'fixture',text:'The tool returned no results.'};assert((await receiptVoice(settings)).length);await assert.rejects(()=>receiptVoice({...settings,maxAudioBytes:4}),e=>e.code==='VOICE_AUDIO_LIMIT');Socket.bad=true;await assert.rejects(()=>receiptVoice(settings),e=>e.code==='VOICE_INVALID_JSON');console.log('Voice frames: typed-array decoding, actual PCM byte limit and distinct parse/size diagnostics passed.');})().catch(e=>{console.error(e);process.exitCode=1;});

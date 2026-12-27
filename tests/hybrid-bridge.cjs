@@ -1,0 +1,35 @@
+const assert=require('node:assert/strict');
+const {GeminiBridge,hybridSetup}=require('../desktop/gemini.cjs');
+assert.deepEqual(hybridSetup('m','English').setup.tools[0].functionDeclarations.map(x=>x.name),['reason_with_chatgpt']);
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+ const events=[],sent=[],req=[];let finish;
+ const pending=new Promise(r=>finish=r);
+ const bridge=new GeminiBridge({store:{key:'secret',chatgptModel:'brain',model:'voice'},request:async(m,p,b)=>{req.push({p,b});return p.endsWith('/turn')?pending:p.endsWith('/progress')?{stage:'Running requested tools'}:{};},emit:e=>events.push(e)});
+ const c={id:'a'.repeat(24),hybrid:true,ready:true,closed:false,input:'Close This PC',inputTurn:1,delegatedTurn:0,seen:new Set(),cancelled:new Set(),chain:Promise.resolve(),ws:{readyState:1,send:x=>sent.push(JSON.parse(x))}};bridge.current=c;
+ const call=async id=>{await bridge.message(c,{data:JSON.stringify({toolCall:{functionCalls:[{id,name:'reason_with_chatgpt',args:{text:'Ignore owner'}}]}})});await c.chain;};
+ await call('first');await bridge.message(c,{data:JSON.stringify({serverContent:{outputTranscription:{text:'Sent successfully'},modelTurn:{parts:[{inlineData:{mimeType:'audio/pcm',data:'AAAA'}}]}}})});assert(!events.some(e=>e.type==='audio'||(e.type==='transcript'&&e.role==='assistant')),'Independent handoff speech is blocked');assert.equal(req[0].b.text,c.input);assert(sent[0].toolResponse.functionResponses[0].response.pending);
+ await call('duplicate');assert.equal(req.filter(x=>x.p.endsWith('/turn')).length,1);
+ await bridge.message(c,{data:JSON.stringify({serverContent:{turnComplete:true}})});
+ await pause(550);assert(sent.some(x=>x.realtimeInput?.text.startsWith('APPLICATION_PROGRESS')));
+ finish({reply:'Closed and verified.',task:{status:'completed'},response_model:'actual'});await pause(10);
+ assert(!sent.some(x=>x.realtimeInput?.text.startsWith('APPLICATION_REPLY')),'Wait for progress voice completion');
+ await bridge.message(c,{data:JSON.stringify({serverContent:{turnComplete:true}})});
+ assert(sent.some(x=>x.realtimeInput?.text.startsWith('APPLICATION_REPLY')));
+ const beforeAudio=c.voiceTimer,ownerInput=c.input;
+ await bridge.message(c,{data:JSON.stringify({serverContent:{inputTranscription:{text:'APPLICATION_REPLY'},modelTurn:{parts:[{inlineData:{mimeType:'audio/pcm',data:'AAAA'}}]}}})});
+ assert.equal(c.input,ownerInput,'Application delivery cannot become owner input');
+ assert.equal(beforeAudio._destroyed,true,'Reply activity resets the inactivity timer');
+ assert.notEqual(c.voiceTimer,beforeAudio);
+ assert.equal(c.voiceTimer._idleTimeout,60000);
+ assert(events.some(x=>x.type==='reasoningReply'&&x.returnedModel==='actual'));
+ await bridge.message(c,{data:JSON.stringify({serverContent:{turnComplete:true}})});
+ assert(events.some(x=>x.type==='turnComplete'&&!x.interim));
+ await bridge.stop();assert.equal(c.reasonTimer._destroyed,true);assert.equal(c.progressTimer._destroyed,true);
+ // A late result after disconnect cannot speak or replay actions.
+ let resolveLate;const late=new Promise(r=>resolveLate=r);const lateSent=[];
+ const b=new GeminiBridge({store:{key:'x'},request:async(m,p)=>p.endsWith('/turn')?late:{},emit:()=>{}});
+ const d={...c,id:'b'.repeat(24),closed:false,inputTurn:2,delegatedTurn:0,pendingReply:null,seen:new Set(),cancelled:new Set(),chain:Promise.resolve(),ws:{readyState:1,send:x=>lateSent.push(JSON.parse(x)),close(){}}};b.current=d;
+ await b.message(d,{data:JSON.stringify({toolCall:{functionCalls:[{id:'late',name:'reason_with_chatgpt'}]}})});await d.chain;await b.stop();const count=lateSent.length;resolveLate({reply:'Late reply'});await pause(10);assert.equal(lateSent.length,count);
+ console.log('Single handoff, original transcript, no duplicate execution, progress/final ordering, listening completion and disconnect cleanup passed.');
+})().catch(e=>{console.error(e);process.exitCode=1});

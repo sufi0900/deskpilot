@@ -1,0 +1,7 @@
+const assert=require('node:assert/strict'),{GeminiBridge}=require('../desktop/gemini.cjs');
+class FailSocket{constructor(){throw Error('test transport unavailable');}}
+(async()=>{const events=[],bridge=new GeminiBridge({store:{key:'fixture',model:'fixture'},request:async()=>({}),emit:e=>events.push(e),WebSocketImpl:FailSocket});
+ let c={id:'s',input:'open tab',inputTurn:1,ready:true,closed:false,replyText:'I selected the requested tab.',replyAudio:['AAAA'],replyBytes:4,actionReceipt:{message:'I selected the requested tab.'}};bridge.current=c;
+ await bridge.message(c,{data:JSON.stringify({serverContent:{turnComplete:true}})});assert(events.some(e=>e.type==='audio'));assert(!events.some(e=>e.type==='voiceUnavailable'));
+ events.length=0;c={id:'s',input:'open tab',inputTurn:2,ready:true,closed:false,replyText:'Untrusted model claim',replyAudio:['WRONG'],replyBytes:5,actionReceipt:{message:'Please choose a browser.'}};bridge.current=c;
+ await bridge.message(c,{data:JSON.stringify({serverContent:{turnComplete:true}})});assert(!events.some(e=>e.type==='audio'));assert(events.some(e=>e.type==='voiceUnavailable'));assert(events.some(e=>e.type==='turnComplete'));assert(!c.closed);assert(events.some(e=>e.type==='transcript'&&e.text==='Please choose a browser.'));console.log('Voice delivery: matching original audio reused; failed synthesis retains exact text and session without browser replay.');})().catch(e=>{console.error(e);process.exitCode=1;});

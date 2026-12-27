@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "DeskPilot Tabs",
+  "version": "0.34.0",
+  "description": "Requested HTTP(S) page reading after browser consent; website interaction stays individually controlled.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "alarms",
+    "nativeMessaging",
+    "scripting"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ]
+}
