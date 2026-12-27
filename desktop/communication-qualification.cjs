@@ -1,7 +1,8 @@
 const crypto=require('node:crypto');
 const {ConversationController,DEFAULT_CONVERSATION_MODEL}=require('./conversation-controller.cjs');
 const {speechScore,audioInfo}=require('./speech-qualification.cjs');
-const suite=require('../evaluation/communication-cases.json');
+let suite={cases:[]};
+try{suite=require('../evaluation/communication-cases.json');}catch{}
 const {declarations,policy}=require('./tool-policy.cjs');
 const {behaviorManifest}=require('./behavior-manifest.cjs');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');

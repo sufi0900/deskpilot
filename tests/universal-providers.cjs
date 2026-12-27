@@ -161,3 +161,34 @@ test('TextSession Standalone works with Anthropic Claude and Local LM Studio',as
   fs.rmSync(dir,{recursive:true,force:true});
  }
 });
+
+test('All desktop/main.cjs startup modules load cleanly without missing requires',()=>{
+ const startupModules=[
+  '../desktop/conversation-controller.cjs',
+  '../desktop/reply-grounding.cjs',
+  '../desktop/gemini.cjs',
+  '../desktop/audit-trace.cjs',
+  '../desktop/behavior-manifest.cjs',
+  '../desktop/network-diagnostics.cjs',
+  '../desktop/backend-routes.cjs',
+  '../desktop/backend-log.cjs',
+  '../desktop/communication-qualification.cjs',
+  '../desktop/chat-store.cjs',
+  '../desktop/provider-vault.cjs',
+  '../desktop/reasoning-provider.cjs',
+  '../desktop/speech-output.cjs',
+  '../desktop/piper-output.cjs',
+  '../desktop/transcript-refiner.cjs',
+  '../desktop/storage-inventory.cjs',
+  '../desktop/chromium-socket.cjs',
+  '../desktop/conversation-core/text-session.cjs',
+  '../desktop/conversation-core/text-transport.cjs',
+  '../desktop/conversation-core/text-profile.cjs',
+  '../desktop/conversation-core/unified-migration.cjs',
+  '../desktop/conversation-core/unified-call.cjs',
+  '../desktop/conversation-core/aci-world-state-index.cjs'
+ ];
+ for(const mod of startupModules){
+  assert.doesNotThrow(()=>require(mod),`Failed to load startup module: ${mod}`);
+ }
+});
