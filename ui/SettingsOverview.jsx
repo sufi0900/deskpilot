@@ -4,7 +4,7 @@ import React,{useState,useEffect} from 'react';
 const inputLabel={gemini:'Gemini Live',groq:'Groq transcription',local:'Local Whisper'};
 const CLOUD_ORDER=['gemini','groq','openrouter','openai','anthropic','deepseek','mistral','xai','custom'];
 
-export default function SettingsOverview({configuration,health,disabled,onConfigure,onReconnect,onOpenWizard,onProvidersChanged,onExportDiagnostics,updateInfo=null,onCheckUpdates=null,onInstallUpdate=null,showDevTelemetry=false,onToggleDevTelemetry=null,providersVersion=0,call,children}){
+export default function SettingsOverview({configuration,health,disabled,onConfigure,onReconnect,onOpenWizard,onProvidersChanged,onExportDiagnostics,updateInfo=null,onCheckUpdates=null,onOpenUpdateModal=null,onInstallUpdate=null,showDevTelemetry=false,onToggleDevTelemetry=null,providersVersion=0,call,children}){
  const c=configuration;
  const [hub,setHub]=useState(null);
  const [customDrafts,setCustomDrafts]=useState({});
@@ -260,7 +260,7 @@ export default function SettingsOverview({configuration,health,disabled,onConfig
    </div>}
    {updateInfo?.error&&<p className="error">{updateInfo.error}</p>}
    <div className="row" style={{marginTop:'12px'}}>
-    {updateInfo?.updateAvailable&&typeof onInstallUpdate==='function'&&<button type="button" disabled={['downloading','verifying','installing'].includes(updateInfo?.status)} onClick={onInstallUpdate}>{['downloading','verifying','installing'].includes(updateInfo?.status)?'Updating…':`⬇ Update & Restart to v${updateInfo.latestVersion}`}</button>}
+    {updateInfo?.updateAvailable&&<button type="button" onClick={()=>(onOpenUpdateModal||onInstallUpdate)?.()}>{updateInfo.status==='ready'?`↻ Restart & Install v${updateInfo.latestVersion}`:updateInfo.status==='downloading'?`⬇ Viewing Download (${updateInfo.percent||0}%)`:updateInfo.status==='paused'?`↻ Resume Download (${updateInfo.percent||0}%)`:`⬆ View & Install v${updateInfo.latestVersion}`}</button>}
     {typeof onCheckUpdates==='function'&&<button type="button" className="secondary compact-btn" disabled={['checking','downloading','verifying','installing'].includes(updateInfo?.status)} onClick={onCheckUpdates}>{updateInfo?.status==='checking'?'Checking…':'↻ Check for Updates'}</button>}
     {updateInfo?.releaseUrl&&<a className="setup-inline-link" style={{alignSelf:'center'}} href={updateInfo.releaseUrl} target="_blank" rel="noopener noreferrer">View release notes ↗</a>}
    </div>

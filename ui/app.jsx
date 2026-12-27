@@ -5,6 +5,7 @@ import {version as appVersion} from '../package.json';
 import TextConversation from './TextConversation.jsx';
 import SettingsOverview from './SettingsOverview';
 import SetupWizard from './SetupWizard.jsx';
+import {UpdateModal,JustUpdatedModal} from './UpdateModal.jsx';
 import {normalizeConfig,DEFAULT_CONFIG} from './voice-policy';
 import ServiceConnectorsPanel from './ServiceConnectorsPanel.jsx';
 import BrowserReliabilityPanel from './BrowserReliabilityPanel.jsx';
@@ -48,19 +49,26 @@ function App(){
  const [providersVersion,setProvidersVersion]=useState(0);
  const [hasProviderConnected,setHasProviderConnected]=useState(null);
  const [updateInfo,setUpdateInfo]=useState(null);
+ const [showUpdateModal,setShowUpdateModal]=useState(false);
+ const [justUpdated,setJustUpdated]=useState(null);
  const [showDevTelemetry,setShowDevTelemetry]=useState(()=>{try{return localStorage.getItem('deskpilot-dev-telemetry')==='true';}catch{return false;}});
  function toggleDevTelemetry(val){setShowDevTelemetry(Boolean(val));try{localStorage.setItem('deskpilot-dev-telemetry',String(Boolean(val)));}catch{}}
 
- async function checkForUpdates(){
+ async function checkForUpdates(openModalIfAvailable=false){
   try{
    const res=await call('POST','/updater/check');
-   if(res)setUpdateInfo(res);
+   if(res){
+    setUpdateInfo(res);
+    if(res.justUpdated)setJustUpdated(res.justUpdated);
+    if(openModalIfAvailable&&res.updateAvailable)setShowUpdateModal(true);
+   }
    return res;
   }catch(e){setError(e.message);return null;}
  }
 
- async function installUpdate(){
+ async function startUpdateDownload(){
   setError('');
+  setShowUpdateModal(true);
   let poll=setInterval(async()=>{
    try{
     const st=await call('GET','/updater/status');
@@ -68,14 +76,39 @@ function App(){
    }catch{}
   },350);
   try{
-   const res=await call('POST','/updater/install');
-   if(res)setUpdateInfo(res);
+   const res=await call('POST','/updater/download');
+   if(res){
+    setUpdateInfo(res);
+    if(res.status==='ready')setShowUpdateModal(true);
+   }
   }catch(e){
-   setError(e.message);
    try{const st=await call('GET','/updater/status');if(st)setUpdateInfo(st);}catch{}
   }finally{
    clearInterval(poll);
   }
+ }
+
+ async function cancelUpdateDownload(){
+  try{
+   const st=await call('POST','/updater/cancel');
+   if(st)setUpdateInfo(st);
+  }catch{}
+ }
+
+ async function applyUpdateAndRestart(){
+  setError('');
+  try{
+   const res=await call('POST','/updater/apply');
+   if(res)setUpdateInfo(res);
+  }catch(e){
+   setError(e.message);
+   try{const st=await call('GET','/updater/status');if(st)setUpdateInfo(st);}catch{}
+  }
+ }
+
+ async function dismissJustUpdated(){
+  setJustUpdated(null);
+  try{await call('POST','/updater/dismiss-updated');}catch{}
  }
 
  const [callSettings,setCallSettings]=useState(()=>{try{const v=JSON.parse(localStorage.getItem('pcva-unified-call-settings'));if(v&&['local','groq'].includes(v.input)&&['windows','piper','groq','gemini'].includes(v.output?.provider))return v;}catch{}return {input:configuration.input==='groq'?'groq':'local',output:configuration.output.provider!=='live'?configuration.output:{provider:'windows',language:'English',model:'',voice:''}};});
@@ -109,7 +142,7 @@ function App(){
   if(configuration.reasoning==='ollama'){try{setModels((await call('GET','/models')).models);}catch{}}
  }
 
- useEffect(()=>{perform(refresh);const upTimer=setTimeout(()=>{checkForUpdates();},4000);return()=>{clearTimeout(upTimer);clearTimeout(timer.current);stream.current?.getTracks().forEach(t=>t.stop());};},[]);
+ useEffect(()=>{perform(refresh);call('GET','/updater/status').then(st=>{if(st){setUpdateInfo(st);if(st.justUpdated)setJustUpdated(st.justUpdated);}}).catch(()=>{});const upTimer=setTimeout(()=>{checkForUpdates(false);},3500);return()=>{clearTimeout(upTimer);clearTimeout(timer.current);stream.current?.getTracks().forEach(t=>t.stop());};},[]);
  useEffect(()=>{if(providersVersion>0)checkProviderStatus();},[providersVersion]);
  useEffect(()=>{if(task?.status!=='running')return;let active=true;const id=setInterval(async()=>{try{const next=await call('GET','/tasks/'+task.id);if(active){setTask(next);if(next.status!=='running')setHistory(await call('GET','/tasks'));}}catch(e){if(active)setError(e.message);}},700);return()=>{active=false;clearInterval(id);};},[task?.id,task?.status]);
  useEffect(()=>{if(speak&&!liveActive&&task?.status==='completed'&&lastSpoken.current!==task.id){lastSpoken.current=task.id;const u=new SpeechSynthesisUtterance(task.result);u.lang='en-US';speechSynthesis.speak(u);}},[task,speak,liveActive]);
@@ -141,6 +174,14 @@ function App(){
    onComplete={()=>{setWizardModal(null);setProvidersVersion(v=>v+1);}}
    onClose={()=>setWizardModal(null)}
   />}
+  {showUpdateModal&&updateInfo&&<UpdateModal
+   info={updateInfo}
+   onDownload={startUpdateDownload}
+   onCancelDownload={cancelUpdateDownload}
+   onApplyRestart={applyUpdateAndRestart}
+   onClose={()=>setShowUpdateModal(false)}
+  />}
+  {justUpdated&&<JustUpdatedModal justUpdated={justUpdated} onDismiss={dismissJustUpdated}/>}
 
   <nav className="app-navigation" aria-label="Main navigation">
    <div className="brand-mark">
@@ -156,8 +197,8 @@ function App(){
    </div>
 
    <div className="nav-bottom-group">
-    {updateInfo?.updateAvailable&&<button type="button" className="nav-update-pill" disabled={['downloading','verifying','installing'].includes(updateInfo.status)} onClick={installUpdate} title={`Download, verify SHA-256, and update DeskPilot to v${updateInfo.latestVersion}`}>
-     <span>{updateInfo.status==='downloading'?`⬇ Updating ${updateInfo.percent||0}%`:updateInfo.status==='verifying'?'✓ Verifying SHA-256…':updateInfo.status==='installing'?'↻ Restarting…':`⬆ Update to v${updateInfo.latestVersion}`}</span>
+    {updateInfo?.updateAvailable&&<button type="button" className="nav-update-pill" onClick={()=>setShowUpdateModal(true)} title={`View DeskPilot v${updateInfo.latestVersion} update details & install`}>
+     <span>{updateInfo.status==='downloading'?`⬇ Downloading ${updateInfo.percent||0}%`:updateInfo.status==='verifying'?'✓ Verifying SHA-256…':updateInfo.status==='ready'?`↻ Restart to Install v${updateInfo.latestVersion}`:updateInfo.status==='paused'?`↻ Resume Update (${updateInfo.percent||0}%)`:updateInfo.status==='installing'?'↻ Installing…':`⬆ Update to v${updateInfo.latestVersion}`}</span>
     </button>}
     <button aria-current={panel==="Settings"?"page":undefined} className={"nav-settings-btn "+(panel==="Settings"?"selected":"secondary")} onClick={()=>setPanel("Settings")}>
      <span className="nav-symbol" aria-hidden="true">🔑</span>
@@ -188,8 +229,9 @@ function App(){
      disabled={liveActive||busy||running}
      providersVersion={providersVersion}
      updateInfo={updateInfo}
-     onCheckUpdates={checkForUpdates}
-     onInstallUpdate={installUpdate}
+     onCheckUpdates={()=>checkForUpdates(true)}
+     onOpenUpdateModal={()=>setShowUpdateModal(true)}
+     onInstallUpdate={startUpdateDownload}
      showDevTelemetry={showDevTelemetry}
      onToggleDevTelemetry={toggleDevTelemetry}
      onExportDiagnostics={()=>perform(exportDiagnostics)}

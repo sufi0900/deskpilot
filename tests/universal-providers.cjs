@@ -293,3 +293,72 @@ test('Live model discovery, 3-tier Auto ranking, custom models, and 404 self-hea
   fs.rmSync(dir,{recursive:true,force:true});
  }
 });
+
+test('AppUpdater supports 2-step download with Range resume, SHA-256 verify, and post-update What\'s New marker',async()=>{
+ const crypto=require('node:crypto');
+ const {AppUpdater}=require('../desktop/updater.cjs');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'deskpilot-upd-'));
+ try{
+  const payload=Buffer.from('FAKE-INSTALLER-PAYLOAD-DESKPILOT-2.3.0-TEST');
+  const expectedSha=crypto.createHash('sha256').update(payload).digest('hex');
+  let callNum=0;
+  const fetchImpl=async(url,opts={})=>{
+   const u=String(url);
+   if(u.includes('api.github.com')){
+    return {
+     ok:true,status:200,
+     json:async()=>({
+      tag_name:'v2.3.0',
+      body:'Added interactive update modal and network resume.',
+      html_url:'https://github.com/sufi0900/deskpilot/releases/tag/v2.3.0',
+      assets:[
+       {name:'DeskPilot-Setup-2.3.0.exe',size:payload.length,browser_download_url:'https://example.com/DeskPilot-Setup-2.3.0.exe'},
+       {name:'SHA256SUMS.txt',size:90,browser_download_url:'https://example.com/SHA256SUMS.txt'}
+      ]
+     })
+    };
+   }
+   if(u.includes('SHA256SUMS.txt')){
+    return {ok:true,status:200,text:async()=>`${expectedSha}  DeskPilot-Setup-2.3.0.exe\n`};
+   }
+   callNum++;
+   const range=opts?.headers?.Range||'';
+   if(callNum===1){
+    // Simulate network drop halfway through first download attempt!
+    const half=payload.subarray(0,15);
+    return {
+     ok:true,status:200,
+     headers:{get:k=>k.toLowerCase()==='content-length'?String(payload.length):null},
+     body:{getReader:()=>{let sent=false;return {read:async()=>{if(!sent){sent=true;return {done:false,value:half};}throw Error('network ECONNRESET');},cancel:async()=>{}};}}
+    };
+   }
+   // Second attempt must send Range header and complete cleanly!
+   assert.equal(range,'bytes=15-');
+   const rest=payload.subarray(15);
+   return {
+    ok:true,status:206,
+    headers:{get:k=>k.toLowerCase()==='content-length'?String(rest.length):null},
+    body:{getReader:()=>{let sent=false;return {read:async()=>{if(!sent){sent=true;return {done:false,value:rest};}return {done:true};},cancel:async()=>{}};}}
+   };
+  };
+  const up1=new AppUpdater({currentVersion:'2.2.0',dataDir:dir,isPackaged:true,fetchImpl});
+  await up1.check();
+  const dl=await up1.download();
+  assert.equal(dl.status,'ready');
+  assert.equal(dl.percent,100);
+  assert.equal(dl.verifiedSha256,expectedSha);
+  assert.ok(fs.existsSync(dl.downloadedPath));
+
+  // Simulate post-update marker written before restart and consumed on relaunch
+  fs.writeFileSync(path.join(dir,'pending-update.json'),JSON.stringify({fromVersion:'2.2.0',toVersion:'2.3.0',releaseNotes:'Great update!'}),'utf8');
+  const up2=new AppUpdater({currentVersion:'2.3.0',dataDir:dir,isPackaged:true});
+  const just=up2.getJustUpdated();
+  assert.equal(just.succeeded,true);
+  assert.equal(just.fromVersion,'2.2.0');
+  assert.equal(just.currentVersion,'2.3.0');
+  assert.equal(fs.existsSync(path.join(dir,'pending-update.json')),false);
+ }finally{
+  fs.rmSync(dir,{recursive:true,force:true});
+  try{fs.unlinkSync(path.join(os.tmpdir(),'DeskPilot-Update','DeskPilot-Setup-2.3.0.exe'));}catch{}
+ }
+});

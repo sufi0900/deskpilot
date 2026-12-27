@@ -121,6 +121,7 @@ app.whenReady().then(async()=>{
   isPackaged:app.isPackaged,
   installDir:app.isPackaged?path.dirname(process.execPath):root,
   exePath:process.execPath,
+  dataDir:data,
   fetchImpl:fetch,
   onBeforeInstall:async()=>{killChildTree();},
   onQuit:()=>{quitting=true;app.exit(0);}
@@ -213,6 +214,10 @@ app.whenReady().then(async()=>{
    if(p.startsWith('/updater/')){
      if(method==='GET'&&p==='/updater/status')return appUpdater.getStatus();
      if(method==='POST'&&p==='/updater/check')return appUpdater.check();
+     if(method==='POST'&&p==='/updater/download')return appUpdater.download();
+     if(method==='POST'&&p==='/updater/cancel')return appUpdater.cancelDownload();
+     if(method==='POST'&&p==='/updater/apply')return appUpdater.applyAndRestart();
+     if(method==='POST'&&p==='/updater/dismiss-updated')return appUpdater.dismissJustUpdated();
      if(method==='POST'&&p==='/updater/install')return appUpdater.downloadAndInstall();
      throw Error('Unsupported updater request.');
    }
