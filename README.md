@@ -66,6 +66,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\Build-Installer.
 
 ---
 
+## Code Signing Policy
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org). *(Application pending — current releases are unsigned until approval.)*
+
+- **Committers, reviewers, and approvers:** [sufi0900](https://github.com/sufi0900)
+- Only binaries built by GitHub Actions from this public repository are signed.
+
+**Privacy policy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. Full policy: https://deskpilot-web.vercel.app/privacy
+
+---
+
 ## License
 
 MIT License — see [LICENSE](LICENSE).
