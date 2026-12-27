@@ -72,6 +72,22 @@ tab_a = Analysis(
     noarchive=False,
 )
 
+def _strip_os_crt(binaries):
+    """Exclude OS-provided Universal CRT / api-ms-win-* DLLs from the runner so
+    Windows 10 / Windows 11 22H2-23H2 machines never load mismatched Server 2025
+    ucrtbase.dll (which causes ntdll.dll 0xC0000005 on startup)."""
+    kept = []
+    for entry in binaries:
+        name = Path(entry[0]).name.lower()
+        if name.startswith('api-ms-win-') or name in ('ucrtbase.dll', 'ucrtbase_enclave.dll'):
+            continue
+        kept.append(entry)
+    return kept
+
+
+engine_a.binaries = _strip_os_crt(engine_a.binaries)
+tab_a.binaries = _strip_os_crt(tab_a.binaries)
+
 MERGE(
     (engine_a, 'deskpilot-engine', 'deskpilot-engine'),
     (tab_a, 'deskpilot-tab-host', 'deskpilot-tab-host'),

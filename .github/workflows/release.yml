@@ -73,6 +73,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m PyInstaller --noconfirm --clean --distpath backend-dist installer/deskpilot-backend.spec
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem "backend-dist/deskpilot-engine/_internal" -Filter "api-ms-win-*.dll" -ErrorAction SilentlyContinue | Remove-Item -Force
+          Remove-Item "backend-dist/deskpilot-engine/_internal/ucrtbase.dll" -Force -ErrorAction SilentlyContinue
           if (-not (Test-Path "backend-dist/deskpilot-engine/deskpilot-engine.exe")) { throw "deskpilot-engine.exe missing" }
 
       - name: Smoke-test compiled deskpilot-engine.exe (/health)
