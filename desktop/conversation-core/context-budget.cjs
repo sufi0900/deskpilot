@@ -1,5 +1,5 @@
 // Exact application-envelope bytes; token counts remain explicitly approximate.
-const DEFAULT_BYTES=Object.freeze({ollama:32768,gemini:131072,chatgpt:131072});
+const DEFAULT_BYTES=Object.freeze({ollama:32768,lmstudio:65536,gemini:131072,chatgpt:131072,openai:131072,anthropic:131072,groq:65536,openrouter:131072,deepseek:131072,mistral:131072,xai:131072,custom:131072});
 function assessRequest({provider,model,messages,numCtx=null,search=false,maxInputBytes=DEFAULT_BYTES[provider]}){
  if(!Object.hasOwn(DEFAULT_BYTES,provider)||!Array.isArray(messages)||messages.length<2||messages.some(m=>!['system','user','assistant'].includes(m.role)||typeof m.content!=='string')||!Number.isSafeInteger(maxInputBytes)||maxInputBytes<1||maxInputBytes>1048576)throw Object.assign(Error('Invalid application context budget.'),{code:'INVALID_CONTEXT_BUDGET'});
  if(provider==='ollama'&&(!Number.isSafeInteger(numCtx)||numCtx<1))throw Object.assign(Error('Invalid local context window.'),{code:'INVALID_CONTEXT_BUDGET'});

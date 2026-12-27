@@ -23,8 +23,48 @@ const DEFAULT_MODEL_REGISTRY={
   },
   groq:{
    display_name:'Groq Cloud Fast Inference',
-   known_families:['openai/gpt-oss-20b','llama-3.3-70b-versatile'],
-   strengths:'Ultra-low-latency tool calling, task orchestration, and Whisper/Orpheus voice pipelines.'
+   known_families:['llama-3.3-70b-versatile','openai/gpt-oss-20b','qwen/qwen3-32b'],
+   strengths:'Ultra-low-latency reasoning, free tier, and Whisper/Orpheus voice pipelines.'
+  },
+  openai:{
+   display_name:'OpenAI API',
+   known_families:['gpt-4.1','gpt-4.1-mini','gpt-4o','gpt-4o-mini','o3-mini'],
+   strengths:'Frontier coding, reasoning, and instruction following via OpenAI API key.'
+  },
+  anthropic:{
+   display_name:'Anthropic Claude API',
+   known_families:['claude-sonnet-4-5','claude-3-7-sonnet-latest','claude-3-5-haiku-latest'],
+   strengths:'Nuanced analysis, long-context synthesis, and high-reliability coding via Anthropic API key.'
+  },
+  openrouter:{
+   display_name:'OpenRouter Gateway',
+   known_families:['llama-3.3-70b','deepseek-chat-v3','gemini-2.5-flash','claude-3.7-sonnet'],
+   strengths:'Unified access to 300+ cloud models (including free tiers) through a single API key.'
+  },
+  deepseek:{
+   display_name:'DeepSeek API',
+   known_families:['deepseek-chat','deepseek-reasoner'],
+   strengths:'High-value frontier coding and chain-of-thought reasoning.'
+  },
+  mistral:{
+   display_name:'Mistral AI',
+   known_families:['mistral-small-latest','mistral-large-latest','codestral-latest'],
+   strengths:'Fast multilingual reasoning and code generation.'
+  },
+  xai:{
+   display_name:'xAI (Grok)',
+   known_families:['grok-3-mini','grok-3'],
+   strengths:'Fast reasoning and real-world synthesis via xAI API.'
+  },
+  custom:{
+   display_name:'Custom OpenAI-Compatible API',
+   known_families:['custom'],
+   strengths:'User-supplied OpenAI-compatible cloud or self-hosted endpoint.'
+  },
+  lmstudio:{
+   display_name:'LM Studio / Local OpenAI Server',
+   known_families:['local-model'],
+   strengths:'100% private offline inference via local OpenAI-compatible server.'
   }
  },
  capabilities:{
@@ -53,13 +93,13 @@ function buildRuntimeSnapshot({provider='auto',model='auto',routingMode='auto',w
  const reg=customRegistry&&typeof customRegistry==='object'?customRegistry:DEFAULT_MODEL_REGISTRY;
  const requestedProvider=sanitizeRuntimeIdentifier(provider,'auto').toLowerCase();
  const requestedModel=sanitizeRuntimeIdentifier(model,'auto');
- const confirmed=effectiveIdentity&&(effectiveIdentity.source==='provider_response'||Boolean(effectiveIdentity.reported_model_version))&&['chatgpt','gemini','ollama','groq'].includes(effectiveIdentity.effective_provider)&&typeof effectiveIdentity.effective_model==='string'&&effectiveIdentity.effective_model.trim()&&effectiveIdentity.effective_model!=='auto';
+ const confirmed=effectiveIdentity&&(effectiveIdentity.source==='provider_response'||Boolean(effectiveIdentity.reported_model_version))&&['chatgpt','gemini','openai','anthropic','groq','openrouter','deepseek','mistral','xai','custom','lmstudio','ollama'].includes(effectiveIdentity.effective_provider)&&typeof effectiveIdentity.effective_model==='string'&&effectiveIdentity.effective_model.trim()&&effectiveIdentity.effective_model!=='auto';
  const activeProvider=confirmed?effectiveIdentity.effective_provider:null;
  const providerInfo=reg.providers?.[activeProvider||requestedProvider];
  const textChannel=channel==='text_chat';
  const searchEnabled=webSearchMode==='on'||webSearchMode==='force'||webSearchMode===true||(webSearchMode==='auto'&&autoSearchEnabled);
  return {
-  assistant_name:'PC Voice Agent',requested_provider:requestedProvider,requested_model:requestedModel,
+  assistant_name:'DeskPilot',requested_provider:requestedProvider,requested_model:requestedModel,
   active_provider:activeProvider,active_provider_label:providerInfo?.display_name||(activeProvider||requestedProvider),
   active_model:confirmed?sanitizeRuntimeIdentifier(effectiveIdentity.effective_model):null,
   identity_status:confirmed?'last_response_reported':'selected_not_confirmed',
@@ -83,7 +123,7 @@ function buildRuntimeAwarenessNote(options={}){
  const facts={
   assistant:snap.assistant_name,
   capability_registry:capabilityRegistrySummary(),
-  application_origin:'User-owned PC Voice Agent application; no vendor authorship is established by model selection.',
+  application_origin:'User-owned DeskPilot application; no vendor authorship is established by model selection.',
   selected_provider:sanitizeRuntimeIdentifier(options.selectedProvider||options.provider),
   selected_model:sanitizeRuntimeIdentifier(options.selectedModel||options.model),
   attempt_provider:snap.requested_provider,attempt_model:snap.requested_model,

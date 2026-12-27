@@ -1,6 +1,7 @@
 // Historical submitted configuration is dialogue evidence, never authorization or tool health.
+const {ALL_PROVIDER_IDS}=require('../provider-vault.cjs');
 function cleanTurnSettings(value){
- if(!value||value.schema_version!==1||!['auto','chatgpt','gemini','ollama'].includes(value.provider)||typeof value.model!=='string'||!/^[A-Za-z0-9._:/-]{1,160}$/.test(value.model)||value.model.includes('://')||/^(sk-|gsk_|AIza)/.test(value.model)||!['professional','friendly'].includes(value.tone)||!['auto','on','off'].includes(value.web_search)||typeof value.automatic_search_enabled!=='boolean'||!['text','voice_note','voice_call'].includes(value.modality))return null;
+ if(!value||value.schema_version!==1||!ALL_PROVIDER_IDS.includes(value.provider)||typeof value.model!=='string'||!/^[A-Za-z0-9._:/-]{1,160}$/.test(value.model)||value.model.includes('://')||/^(sk-|gsk_|AIza|xai-)/.test(value.model)||!['professional','friendly'].includes(value.tone)||!['auto','on','off'].includes(value.web_search)||typeof value.automatic_search_enabled!=='boolean'||!['text','voice_note','voice_call'].includes(value.modality))return null;
  return {schema_version:1,provider:value.provider,model:value.model,tone:value.tone,web_search:value.web_search,automatic_search_enabled:value.automatic_search_enabled,modality:value.modality};
 }
 function previousTurnSettings(history=[]){

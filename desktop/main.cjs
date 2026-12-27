@@ -6,7 +6,7 @@ const {KeyStore,GeminiBridge,trace}=require('./gemini.cjs');
 const {configureAudit}=require('./audit-trace.cjs');
 const {behaviorManifest}=require('./behavior-manifest.cjs');
 const {decodeResponse}=require('./network-diagnostics.cjs');
-let transcriptRefiner,gemini,keyStore,reasoningProvider,speechOutput,chatStore,cf2,textSession,unifiedCall;
+let transcriptRefiner,gemini,keyStore,reasoningProvider,providerVault,speechOutput,chatStore,cf2,textSession,unifiedCall;
 const root=path.resolve(__dirname,'..'),token=crypto.randomBytes(32).toString('hex');let child,win;let quitting=false;
 if(!app.requestSingleInstanceLock())app.exit(0);
 const defaultBaseData=app.isPackaged?path.join(process.env.LOCALAPPDATA||app.getPath('appData'),'DeskPilot','data'):path.join(root,'data');
@@ -59,14 +59,16 @@ app.whenReady().then(async()=>{
  win.on('page-title-updated',event=>event.preventDefault());
  win.setTitle(releaseTitle);
  keyStore=new KeyStore(data,safeStorage);
+ reasoningProvider=new (require('./reasoning-provider.cjs').ReasoningProvider)({root:data,safeStorage,request});
+ const sharedTextFetch=require('./conversation-core/text-transport.cjs').textTransport({nodeFetch:fetch,chromiumFetch:(url,options)=>net.fetch(url,options)});
+ providerVault=new (require('./provider-vault.cjs').ProviderVault)({root:data,safeStorage,geminiStore:keyStore,groqProvider:reasoningProvider,fetchImpl:sharedTextFetch});
  cf2=new (require('./communication-qualification.cjs').CommunicationQualification)({getKey:()=>keyStore.key});
  const legacyAssistantStore=new (require('./chat-store.cjs').ChatStore)(data,safeStorage);
- const textData=path.join(data,'text-chat');fs.mkdirSync(textData,{recursive:true});textSession=new (require('./conversation-core/text-session.cjs').TextSession)({store:new (require('./chat-store.cjs').ChatStore)(textData,safeStorage,{archive:true}),getGeminiKey:()=>keyStore.key,requestImpl:request,fetchImpl:require('./conversation-core/text-transport.cjs').textTransport({nodeFetch:fetch,chromiumFetch:(url,options)=>net.fetch(url,options)}),...require('./conversation-core/text-profile.cjs').TEXT_CHAT_DEFAULTS,nativeToolAgent:true});
+ const textData=path.join(data,'text-chat');fs.mkdirSync(textData,{recursive:true});textSession=new (require('./conversation-core/text-session.cjs').TextSession)({store:new (require('./chat-store.cjs').ChatStore)(textData,safeStorage,{archive:true}),getGeminiKey:()=>keyStore.key,providerVault,requestImpl:request,fetchImpl:sharedTextFetch,...require('./conversation-core/text-profile.cjs').TEXT_CHAT_DEFAULTS,nativeToolAgent:true});
  transcriptRefiner=new (require('./transcript-refiner.cjs').TranscriptRefiner)({session:textSession});
  chatStore=textSession.store;
  require('./conversation-core/unified-migration.cjs').migrateAssistantHistory({legacy:legacyAssistantStore,target:chatStore});
  unifiedCall=new (require('./conversation-core/unified-call.cjs').UnifiedCall)(textSession);
- reasoningProvider=new (require('./reasoning-provider.cjs').ReasoningProvider)({root:data,safeStorage,request});
  speechOutput=new (require('./speech-output.cjs').SpeechOutput)({groq:reasoningProvider,gemini:keyStore,piper:new (require('./piper-output.cjs').PiperOutput)({root:path.join(__dirname,'..'),dataRoot:data})});
  const VoiceWebSocket=require('./chromium-socket.cjs').chromiumSocket({net,ipcMain,webContents:win.webContents});
  let proxyMode='unknown';try{proxyMode=(await session.defaultSession.resolveProxy('https://generativelanguage.googleapis.com'))==='DIRECT'?'direct':'configured';}catch{}
@@ -140,6 +142,44 @@ app.whenReady().then(async()=>{
        throw Error('Choose a supported speech credential provider.');
      }
      throw Error('Unsupported speech request.');
+   }
+   if(p.startsWith('/providers/')){
+     if(method==='GET'&&p==='/providers/status'){
+       const base=providerVault.statusSync();
+       const [local,chatgpt]=await Promise.all([
+         providerVault.detectLocal(),
+         request('GET','/chatgpt/status').catch(()=>({connected:false,account:''}))
+       ]);
+       const hasAnyConfigured=Boolean(base.hasAnyCloudKey||chatgpt?.connected||(local.ollama.online&&local.ollama.models.length)||(local.lmstudio.online&&local.lmstudio.models.length));
+       return {...base,local,chatgpt,hasAnyConfigured};
+     }
+     if(method==='POST'&&p==='/providers/detect-local')return providerVault.detectLocal(body||{});
+     if(method==='POST'&&p==='/providers/save'){
+       if(gemini.current||reasoningProvider.current)throw Error('End the active voice session before changing provider keys.');
+       const out=providerVault.save(body||{});
+       textSession.invalidateModelCatalog?.();
+       return out;
+     }
+     if(method==='POST'&&p==='/providers/clear'){
+       if(gemini.current||reasoningProvider.current)throw Error('End the active voice session before changing provider keys.');
+       const out=providerVault.clear(body||{});
+       textSession.invalidateModelCatalog?.();
+       return out;
+     }
+     if(method==='POST'&&p==='/providers/default'){
+       const out=providerVault.setDefaultProvider(body?.provider||'auto');
+       textSession.invalidateModelCatalog?.();
+       return out;
+     }
+     if(method==='POST'&&p==='/providers/complete-setup'){
+       const out=providerVault.completeSetup(body?.completed!==false);
+       textSession.invalidateModelCatalog?.();
+       return out;
+     }
+     if(method==='POST'&&p==='/providers/test'){
+       return providerVault.testConnection({...(body||{}),chatgptStatusFn:()=>request('GET','/chatgpt/status')});
+     }
+     throw Error('Unsupported providers request.');
    }
    if(p.startsWith('/provider/')){
      if(method==='GET'&&p==='/provider/groq/status')return reasoningProvider.status();

@@ -12,7 +12,8 @@ const {classifyResponseDepth,buildResponseDepthNote}=require('./response-depth.c
 const crypto=require('crypto');
 const {audit,fingerprint}=require('../audit-trace.cjs');
 const {ConversationService}=require('./service.cjs');
-const {ollamaAdapter,geminiAdapter,chatgptAdapter}=require('./adapters.cjs');
+const {ollamaAdapter,geminiAdapter,chatgptAdapter,openaiCompatAdapter,anthropicAdapter}=require('./adapters.cjs');
+const {PROVIDER_PRESETS,ALL_PROVIDER_IDS,CLOUD_API_PROVIDERS}=require('../provider-vault.cjs');
 const {textContext}=require('./text-context.cjs');
 const {localGuidance}=require('./local-guidance.cjs');
 const {shouldSearchWeb,needsSelfSearchRetry,buildSearchQuery,decomposeSearchQuery,searchWeb,buildSearchStepsTrace,repairCollapsedMarkdownTable,verifyAndEnrichWebResearchAnswer}=require('./web-search.cjs');
@@ -60,7 +61,20 @@ const CODE_FENCE_OR_STACK=/```|\b(function\s+\w+|class\s+\w+|def\s+\w+|import\s+
 const EDUCATIONAL_OR_MEDIUM_PATTERNS=/\b(explain|teach|learn|understand|why|how\s+does|how\s+do|how\s+can|how\s+to|what\s+is|what\s+are|what's|whats|difference|diff\s+b\/w|diff\s+between|vs\.?|versus|summarize|summary|translate|rewrite|improve|draft|email|letter|pros\s+and\s+cons|example|examples|guide|walkthrough|troubleshoot|fix|solve|calculate|meaning|definition|define|concept|protocol|api|mcp|index|indexes|indexing|domain|hosting|dns|server|client|frontend|backend|framework|library|model|token|embedding|rag|vector|docker|kubernetes|git|sql|nosql|rest|graphql|webhook|oauth|jwt|async|sync|thread|process|cache|caching)\b/i;
 const SIMPLE_PATTERNS=/^(hi|hello|hey|salam|assalam[- ]?o[- ]?alaikum|aoa|good\s+(?:morning|afternoon|evening|night)|good|g00d|very\s+good|that'?s\s+good|sounds\s+good|thanks|thank\s+you|shukriya|ok|okay|ohk|sure|yes|no|yep|nope|got\s+it|alright|cool|nice|great|haha|lol|oh+|ah+|uh+|hmm+\d*|hmmm+\d*|bye|goodbye|see\s+you|who\s+are\s+you|what\s+is\s+your\s+name|what\s+is\s+my\s+name|call\s+me\s+\w+|my\s+name\s+is\s+\w+|are\s+you\s+sure|really|oh\s+really)\b/i;
 
-const DEFAULT_MODELS={ollama:'qwen3:4b-instruct-2507-q4_K_M',gemini:'gemini-2.5-flash',chatgpt:'auto'};
+const DEFAULT_MODELS={
+ ollama:'qwen3:4b-instruct-2507-q4_K_M',
+ lmstudio:'local-model',
+ gemini:'gemini-2.5-flash',
+ chatgpt:'auto',
+ openai:'gpt-4.1-mini',
+ anthropic:'claude-sonnet-4-5',
+ groq:'llama-3.3-70b-versatile',
+ openrouter:'meta-llama/llama-3.3-70b-instruct:free',
+ deepseek:'deepseek-chat',
+ mistral:'mistral-small-latest',
+ xai:'grok-3-mini',
+ custom:'gpt-4o-mini'
+};
 
 const OFFLINE_CONCEPT_REFERENCES=[
  {
@@ -179,19 +193,20 @@ function classifyComplexity(text='',history=[]){
  return {tier:'medium',reason:'standard_explanation_or_question',order:[...CLOUD_FIRST_ORDER]};
 }
 
-function resolveProviderPlan({requestedProvider='auto',requestedModel='',text='',history=[],customDefaults={}}={}){
+function resolveProviderPlan({requestedProvider='auto',requestedModel='',text='',history=[],customDefaults={},preferredOrder=null}={}){
  const defaults={...DEFAULT_MODELS,...customDefaults};
  const classification=classifyComplexity(text,history);
+ const baseOrder=Array.isArray(preferredOrder)&&preferredOrder.length?preferredOrder:classification.order;
  const customModel=typeof requestedModel==='string'?requestedModel.trim():'';
  if(requestedProvider==='auto'){
-  const candidates=classification.order.map((provider,idx)=>({
+  const candidates=baseOrder.map((provider,idx)=>({
    provider,
    model:idx===0&&customModel&&customModel!=='auto'&&!customModel.includes(' ')?customModel:defaults[provider]
   }));
   return {mode:'auto',tier:classification.tier,reason:classification.reason,candidates};
  }
  const primaryModel=customModel&&customModel!=='auto'?customModel:defaults[requestedProvider]||requestedModel;
- const fallbackOrder=CLOUD_FIRST_ORDER.filter(p=>p!==requestedProvider);
+ const fallbackOrder=baseOrder.filter(p=>p!==requestedProvider);
  return {
   mode:'pinned',
   tier:classification.tier,
@@ -781,7 +796,8 @@ function unverifiedDesktopClaim(reply) {
   || /["'](?:name|skill)["']\s*:\s*["'](?:focus_desktop_window|capture_window_screenshot|paste_to_focused_window|switch_window_tab)["']/i.test(reply);
 }
 class TextSession{
- constructor({store,getGeminiKey=()=>'',getDefaults=()=>({}),requestImpl=null,fetchImpl=fetch,searchImpl=null,autoFailover=false,enableAutoWebSearch=undefined,ollamaNumCtx=8192,ollamaTemperature=0.7,omitCapabilityJson=false,contextBudgetLimits=null,nativeToolAgent=false}){Object.assign(this,{store,getGeminiKey,getDefaults,requestImpl,fetchImpl,searchImpl,autoFailover,enableAutoWebSearch:enableAutoWebSearch!==undefined?enableAutoWebSearch:Boolean(autoFailover),ollamaNumCtx,ollamaTemperature,omitCapabilityJson,contextBudgetLimits,nativeToolAgent});this.sessionId=crypto.randomUUID();this.turn=0;this.current=null;this.lastIdentity=null;this.maintenanceBusy=false;this.safety=store.archive?new (require('../archive-safety.cjs').ArchiveSafety)(store):null;}
+ constructor({store,getGeminiKey=()=>'',providerVault=null,getDefaults=()=>({}),requestImpl=null,fetchImpl=fetch,searchImpl=null,autoFailover=false,enableAutoWebSearch=undefined,ollamaNumCtx=8192,ollamaTemperature=0.7,omitCapabilityJson=false,contextBudgetLimits=null,nativeToolAgent=false}){Object.assign(this,{store,getGeminiKey,providerVault,getDefaults,requestImpl,fetchImpl,searchImpl,autoFailover,enableAutoWebSearch:enableAutoWebSearch!==undefined?enableAutoWebSearch:Boolean(autoFailover),ollamaNumCtx,ollamaTemperature,omitCapabilityJson,contextBudgetLimits,nativeToolAgent});this.sessionId=crypto.randomUUID();this.turn=0;this.current=null;this.lastIdentity=null;this.maintenanceBusy=false;this.safety=store.archive?new (require('../archive-safety.cjs').ArchiveSafety)(store):null;}
+ invalidateModelCatalog(){this.modelCatalogCache=null;}
  state(){const list=this.store.list();const prefs=this.store.preferences?.(list.active)||null;return {...list,unified_migration:this.store.load?.()?.unified_migration||null,messages:this.store.history(list.active).messages,preferences:prefs,evidence_count:(this.store.evidence?.(list.active)||[]).length,learned_facts_count:(this.store.learnedFacts?.(list.active)||[]).length,frequent_sites_count:(this.store.frequentSites?.(list.active)||[]).length,procedural_recipes_count:(this.store.proceduralRecipes?.(list.active)||[]).length,tab_workspaces_count:(this.store.tabWorkspaces?.(list.active)||[]).length,rolling_summary:this.store.rollingSummary?.(list.active)||'',runtime_awareness:buildRuntimeSnapshot({provider:prefs?.provider||'auto',model:prefs?.model||'auto',effectiveIdentity:this.lastIdentity,autoSearchEnabled:this.enableAutoWebSearch,routingMode:this.lastIdentity?.routing?.mode||(prefs?.provider&&prefs.provider!=='auto'?'single':'auto'),webSearchMode:prefs?.webSearch||'auto'}),busy:!!this.current||this.maintenanceBusy,maintenance_busy:this.maintenanceBusy,phase:this.maintenanceBusy?'history_maintenance':this.current?.phase||'idle',identity:this.lastIdentity,archive_status:this.store.archiveStatus?.(list.active)||{enabled:false},context_coverage:this.lastCoverage||null,scope:'Unified Assistant: Smart Auto router (ChatGPT Plus ➔ Gemini ➔ Local Ollama) or Standalone provider/model mode with live Web Search, persistent conversation evidence ledger, and spoken voice summary support.'};}
  async models(){
   if(this.modelCatalogPending)return this.modelCatalogPending;
@@ -792,9 +808,10 @@ class TextSession{
  async loadModels(){
   const ollama=[];
   let ollamaOnline=false;
+  const ollamaBase=(this.providerVault?.getProviderConfig?.('ollama')?.baseUrl||'http://127.0.0.1:11434').replace(/\/+$/,'');
   try{
    const sig=AbortSignal.timeout(3500);
-   const r=await this.fetchImpl('http://127.0.0.1:11434/api/tags',{method:'GET',signal:sig});
+   const r=await this.fetchImpl(ollamaBase+'/api/tags',{method:'GET',signal:sig});
    if(r&&r.ok&&typeof r.json==='function'){
     const d=await r.json();
     ollamaOnline=true;
@@ -853,16 +870,55 @@ class TextSession{
     if(/CHATGPT_AUTH_EXPIRED|CHATGPT_NOT_CONFIGURED/i.test(String(e?.message||e||'')))this.chatgptAuthExpired=true;
    }
   }
+  const lmstudio=[];
+  let lmstudioOnline=false;
+  const lmBase=(this.providerVault?.getProviderConfig?.('lmstudio')?.baseUrl||'http://127.0.0.1:1234/v1').replace(/\/+$/,'');
+  try{
+   const lRes=await this.fetchImpl(lmBase+'/models',{method:'GET',signal:AbortSignal.timeout(2500)});
+   if(lRes&&lRes.ok&&typeof lRes.json==='function'){
+    const lData=await lRes.json();
+    lmstudioOnline=true;
+    for(const m of (Array.isArray(lData?.data)?lData.data:[])){
+     const id=String(m?.id||'').trim();
+     if(id&&!/embed/i.test(id))lmstudio.push({id,label:`${id} (LM Studio Local)`});
+    }
+   }
+  }catch{}
+  const vaultCatalog={};
+  const configuredProviders={};
+  for(const id of CLOUD_API_PROVIDERS){
+   if(id==='gemini')continue;
+   const preset=PROVIDER_PRESETS[id];
+   const cfg=this.providerVault?.getProviderConfig?.(id);
+   const list=[...(preset?.models||[])];
+   if(cfg?.model&&!list.some(x=>x.id===cfg.model)){
+    list.unshift({id:cfg.model,label:`${cfg.model} (Configured)`});
+   }
+   vaultCatalog[id]=list;
+   configuredProviders[id]=Boolean(this.providerVault?.isConfigured?.(id));
+  }
+  configuredProviders.gemini=geminiConfigured;
+  configuredProviders.chatgpt=chatgptConnected;
+  configuredProviders.ollama=ollamaOnline&&ollama.length>0;
+  configuredProviders.lmstudio=lmstudioOnline&&lmstudio.length>0;
   return {
-   auto:[{id:'auto',label:'auto (Smart Auto: ChatGPT Plus ➔ Gemini ➔ Local Ollama)'}],
+   auto:[{id:'auto',label:'auto (Smart Auto: Your Configured Cloud Keys ➔ Local Model)'}],
    chatgpt,
    gemini,
+   ...vaultCatalog,
+   lmstudio,
    ollama,
    status:{
     chatgpt_connected:chatgptConnected,
     gemini_configured:geminiConfigured,
     ollama_online:ollamaOnline,
-    ollama_installed_count:ollama.length
+    ollama_installed_count:ollama.length,
+    lmstudio_online:lmstudioOnline,
+    lmstudio_installed_count:lmstudio.length,
+    configured_providers:configuredProviders,
+    default_provider:this.providerVault?.config?.defaultProvider||'auto',
+    setup_completed:Boolean(this.providerVault?.config?.setupCompleted),
+    has_any_configured:Object.values(configuredProviders).some(Boolean)
    }
   };
  }
@@ -916,8 +972,8 @@ class TextSession{
    modal_blockers:modalBlockers,
    task_queue:activeTasks,
    vram_profile:{
-    gpu:'AMD Radeon RX 580 (8.0 GB VRAM)',
-    model:'qwen3.5:9b-q4_K_M',
+    gpu:'Local GPU / CPU Runtime',
+    model:this.providerVault?.getProviderConfig?.('ollama')?.model||'qwen3:8b',
     num_ctx:4096,
     keep_alive:'30m',
     dhash_vram_mb:0,
@@ -1007,14 +1063,15 @@ class TextSession{
   this.send(item.body).then(item.resolve,item.reject).finally(()=>this.drainDesktopQueue());
  }
  async send({text,provider='ollama',model=DEFAULT_MODEL,tone='professional',fallback,webSearch='auto',archiveSearch='auto',modality='text',customRegistry=null,taskId=null,nativeToolAgent=undefined}={}){
-  if(this.current)throw Error('A reply is already in progress.');if(this.maintenanceBusy)throw Error('Finish the history operation first.');if(!Object.hasOwn(TONES,tone))throw Error('Choose a supported conversation tone.');if(typeof text!=='string'||!text.trim()||text.length>16000)throw Error('Enter a message of 1–16000 characters.');if(!['auto','ollama','gemini','chatgpt'].includes(provider))throw Error('Choose Auto, Ollama, Gemini, or ChatGPT.');
+  if(this.current)throw Error('A reply is already in progress.');if(this.maintenanceBusy)throw Error('Finish the history operation first.');if(!Object.hasOwn(TONES,tone))throw Error('Choose a supported conversation tone.');if(typeof text!=='string'||!text.trim()||text.length>16000)throw Error('Enter a message of 1–16000 characters.');if(!ALL_PROVIDER_IDS.includes(provider))throw Error('Choose a supported AI provider.');
   if(!['auto','off'].includes(archiveSearch))throw Error('Invalid older history preference.');
   if(taskId!==null&&(typeof taskId!=='string'||!taskIdPattern.test(taskId)))throw Error('Invalid attached task ID.');
   const turnStartedAt=Date.now();
   const computeTurnElapsed=()=>{const elapsed_ms=Math.max(1,Date.now()-turnStartedAt);return {elapsed_ms,elapsed_sec:Math.max(0.1,Math.round(elapsed_ms/100)/10)};};
   const activeModality=['text','voice_note','voice_call'].includes(modality)?modality:'text';
   const searchMode=['auto','on','off','force',true,false].includes(webSearch)?(webSearch===true||webSearch==='force'?'on':webSearch===false?'off':webSearch):'auto';
-  const customDefaults=typeof this.getDefaults==='function'?this.getDefaults():{};
+  const vaultDefaults=typeof this.providerVault?.getDefaultsMap==='function'?this.providerVault.getDefaultsMap():{};
+  const customDefaults={...vaultDefaults,...(typeof this.getDefaults==='function'?this.getDefaults():{})};
   const defaults={...DEFAULT_MODELS,...customDefaults};
   let resolvedModel=typeof model==='string'?model.trim():'';
   if(provider==='auto'&&!resolvedModel)resolvedModel='auto';
@@ -1026,8 +1083,22 @@ class TextSession{
   const submittedSettings=cleanTurnSettings({schema_version:1,provider,model:resolvedModel,tone,web_search:searchMode,automatic_search_enabled:Boolean(this.enableAutoWebSearch),modality:activeModality});
   const priorEvidence=collectPriorEvidence(history,this.store.evidence?.(chatId)||[]);
   const useFailover=provider==='auto'||fallback===true;
+  let preferredOrder=null;
+  if(this.providerVault){
+   const ordered=[];
+   const defProv=this.providerVault.config?.defaultProvider;
+   if(defProv&&defProv!=='auto'&&ALL_PROVIDER_IDS.includes(defProv))ordered.push(defProv);
+   for(const cp of this.providerVault.getConfiguredCloudOrder()){
+    if(!ordered.includes(cp))ordered.push(cp);
+   }
+   if(!ordered.includes('chatgpt'))ordered.push('chatgpt');
+   if(!ordered.includes('gemini')&&this.getGeminiKey&&this.getGeminiKey())ordered.push('gemini');
+   if(this.providerVault.isConfigured('lmstudio')&&!ordered.includes('lmstudio'))ordered.push('lmstudio');
+   if(!ordered.includes('ollama'))ordered.push('ollama');
+   preferredOrder=ordered;
+  }
   const plan=useFailover
-   ?resolveProviderPlan({requestedProvider:provider,requestedModel:resolvedModel,text,history,customDefaults})
+   ?resolveProviderPlan({requestedProvider:provider,requestedModel:resolvedModel,text,history,customDefaults,preferredOrder})
    :{mode:'single',tier:classifyComplexity(text,history).tier,reason:'single_provider',candidates:[{provider,model:resolvedModel}]};
   const firstProvider=plan.candidates[0].provider;
   const searchDecision=(searchMode==='on'||(searchMode==='auto'&&this.enableAutoWebSearch))
@@ -1452,7 +1523,8 @@ class TextSession{
       let adapter;
       if(candidate.provider==='ollama'){
        const isMultiCandidate=useFailover&&plan.candidates.length>1;
-       adapter=ollamaAdapter({fetchImpl:this.fetchImpl,ordinaryText:true,numCtx:this.ollamaNumCtx,temperature:this.ollamaTemperature,probeBeforeWarmup:isMultiCandidate});
+       const ollamaBaseUrl=this.providerVault?.getProviderConfig?.('ollama')?.baseUrl||'http://127.0.0.1:11434';
+       adapter=ollamaAdapter({baseUrl:ollamaBaseUrl,fetchImpl:this.fetchImpl,ordinaryText:true,numCtx:this.ollamaNumCtx,temperature:this.ollamaTemperature,probeBeforeWarmup:isMultiCandidate});
        const alreadyWarm=this._warmedOllama&&this._warmedOllama.model===candidate.model&&this._warmedOllama.numCtx===this.ollamaNumCtx&&(Date.now()-this._warmedOllama.at)<3300000;
        if(adapter.warmup&&!alreadyWarm){
         const warmupTimeout=isMultiCandidate?45000:60000;
@@ -1472,9 +1544,24 @@ class TextSession{
         c.phase='replying';
        }
       }else if(candidate.provider==='gemini'){
-       adapter=geminiAdapter({key:this.getGeminiKey(),fetchImpl:this.fetchImpl,ordinaryText:true,webSearch:activeSearch,strictModel:false});
+       const gemKey=(this.providerVault?.getKey?.('gemini'))||(this.getGeminiKey&&this.getGeminiKey())||'';
+       adapter=geminiAdapter({key:gemKey,fetchImpl:this.fetchImpl,ordinaryText:true,webSearch:activeSearch,strictModel:false});
       }else if(candidate.provider==='chatgpt'){
        adapter=chatgptAdapter({requestImpl:this.requestImpl,fetchImpl:this.fetchImpl,webSearch:activeSearch});
+      }else if(candidate.provider==='anthropic'){
+       const cfg=this.providerVault?.getProviderConfig?.('anthropic')||{};
+       adapter=anthropicAdapter({key:cfg.key||'',baseUrl:cfg.baseUrl||'https://api.anthropic.com/v1',fetchImpl:this.fetchImpl,ordinaryText:true});
+      }else{
+       const cfg=this.providerVault?.getProviderConfig?.(candidate.provider)||{};
+       const preset=PROVIDER_PRESETS[candidate.provider]||{};
+       adapter=openaiCompatAdapter({
+        id:candidate.provider,
+        baseUrl:cfg.baseUrl||preset.baseUrl||'https://api.openai.com/v1',
+        key:cfg.key||'',
+        fetchImpl:this.fetchImpl,
+        ordinaryText:true,
+        extraHeaders:candidate.provider==='openrouter'?{'HTTP-Referer':'https://github.com/sufi0900/deskpilot','X-Title':'DeskPilot'}:undefined
+       });
       }
       const runtimeAwarenessNote=buildRuntimeAwarenessNote({
        text,

@@ -30,7 +30,8 @@ jobs:
           pip install -r requirements.txt
           python -m compileall -q agent scripts
 
-      - name: Node syntax & UI build check
+      - name: Node syntax, unit tests & UI build check
         run: |
           npm install --no-audit --no-fund
+          node --test tests/universal-providers.cjs
           npm run build

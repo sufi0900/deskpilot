@@ -20,7 +20,8 @@ function safeSourceUrl(value){
  }
 }
 
-function ollamaAdapter({fetchImpl=fetch,ordinaryText=false,numCtx=4096,temperature=0.7,probeBeforeWarmup=false,structuredPredict=1024,maxPredict=2048,allowTools=false,tools=null}={}){
+function ollamaAdapter({baseUrl='http://127.0.0.1:11434',fetchImpl=fetch,ordinaryText=false,numCtx=4096,temperature=0.7,probeBeforeWarmup=false,structuredPredict=1024,maxPredict=2048,allowTools=false,tools=null}={}){
+ const base=String(baseUrl||'http://127.0.0.1:11434').trim().replace(/\/+$/,'');
  const effectivePredict=ordinaryText?maxPredict:structuredPredict;
  const chatOptions=ordinaryText?{temperature,top_p:0.8,top_k:20,min_p:0,num_ctx:numCtx,num_predict:effectivePredict}:{temperature:0,num_predict:structuredPredict,num_ctx:numCtx};
  return {
@@ -32,10 +33,10 @@ function ollamaAdapter({fetchImpl=fetch,ordinaryText=false,numCtx=4096,temperatu
     let tagRes;
     try{
      const pingSignal=signal?AbortSignal.any([signal,AbortSignal.timeout(3500)]):AbortSignal.timeout(3500);
-     tagRes=await fetchImpl('http://127.0.0.1:11434/api/tags',{method:'GET',signal:pingSignal});
+     tagRes=await fetchImpl(base+'/api/tags',{method:'GET',signal:pingSignal});
     }catch(e){
      if(signal?.aborted)throw e;
-     throw failure('OLLAMA_UNAVAILABLE','Local Ollama server is not running on 127.0.0.1:11434');
+     throw failure('OLLAMA_UNAVAILABLE',`Local Ollama server is not running on ${base}`);
     }
     if(tagRes&&tagRes.ok){
      try{
@@ -50,7 +51,7 @@ function ollamaAdapter({fetchImpl=fetch,ordinaryText=false,numCtx=4096,temperatu
    }
    let r;
    try{
-    r=await fetchImpl('http://127.0.0.1:11434/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({model:resolvedModel,messages:[],think:false,stream:false,keep_alive:'60m',options:{num_ctx:numCtx}})});
+    r=await fetchImpl(base+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({model:resolvedModel,messages:[],think:false,stream:false,keep_alive:'60m',options:{num_ctx:numCtx}})});
    }catch(e){
     if(signal?.aborted)throw e;
     if(e?.name==='TimeoutError')throw failure('OLLAMA_WARMUP_TIMEOUT','Local model took too long to load into VRAM');
@@ -67,7 +68,7 @@ function ollamaAdapter({fetchImpl=fetch,ordinaryText=false,numCtx=4096,temperatu
    const effectiveTools=Array.isArray(callTools)&&callTools.length?callTools:(Array.isArray(tools)&&tools.length?tools:null);
    let r;
    try{
-    r=await fetchImpl('http://127.0.0.1:11434/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({model,messages,...(effectiveTools?{tools:effectiveTools}:{}),...(ordinaryText?{truncate:false,shift:false}:{format:responseSchema}),think:false,stream:false,keep_alive:'60m',options:chatOptions})});
+    r=await fetchImpl(base+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal,body:JSON.stringify({model,messages,...(effectiveTools?{tools:effectiveTools}:{}),...(ordinaryText?{truncate:false,shift:false}:{format:responseSchema}),think:false,stream:false,keep_alive:'60m',options:chatOptions})});
    }catch(e){
     if(signal?.aborted)throw e;
     if(e?.name==='TimeoutError')throw failure('OLLAMA_TIMEOUT','Local model timed out while generating reply');
@@ -193,4 +194,127 @@ function chatgptAdapter({requestImpl,fetchImpl=fetch,webSearch=false}={}){
  };
 }
 
-module.exports={ollamaAdapter,geminiAdapter,chatgptAdapter,recordOllamaMetrics,QWEN3_FAMILY_REGEX};
+function openaiCompatAdapter({id='openai',baseUrl='https://api.openai.com/v1',key='',fetchImpl=fetch,ordinaryText=false,extraHeaders=null,temperature=0.65}={}){
+ const providerId=String(id||'openai').toLowerCase();
+ const prefix=providerId.toUpperCase().replace(/[^A-Z0-9]/g,'_');
+ const base=String(baseUrl||'https://api.openai.com/v1').trim().replace(/\/+$/,'');
+ return {
+  id:providerId,
+  async complete({model,messages,responseSchema,signal}){
+   modelId(model);
+   const resolvedKey=typeof key==='function'?key():key;
+   const isLocal=/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?/i.test(base)||providerId==='lmstudio';
+   if(!resolvedKey&&!isLocal&&providerId!=='custom')throw failure(`${prefix}_NOT_CONFIGURED`);
+   const formattedMessages=messages.map(m=>({role:m.role==='model'?'assistant':m.role,content:String(m.content??'')}));
+   const headers={'Content-Type':'application/json',...(extraHeaders||{})};
+   if(resolvedKey)headers.Authorization='Bearer '+resolvedKey;
+   const isOSeries=/^(?:o1|o3|o4)(?:-|$)/i.test(model);
+   const payload={
+    model,
+    messages:formattedMessages,
+    ...(isOSeries?{}:{temperature:ordinaryText?temperature:0}),
+    ...(isOSeries?{max_completion_tokens:ordinaryText?4096:2048}:{max_tokens:ordinaryText?4096:2048}),
+    ...(!ordinaryText&&responseSchema?{response_format:{type:'json_object'}}:{})
+   };
+   let r;
+   try{
+    r=await fetchImpl(base+'/chat/completions',{method:'POST',headers,signal,body:JSON.stringify(payload)});
+   }catch(e){
+    if(signal?.aborted)throw e;
+    if(e?.name==='TimeoutError')throw failure(`${prefix}_TIMEOUT`,'Provider timed out while generating reply');
+    const err=failure(`${prefix}_CONNECTION_FAILED`);err.diagnostic=connectionDiagnostic(e);throw err;
+   }
+   if(!r.ok){
+    const err=failure(`${prefix}_HTTP_${r.status}`);
+    err.diagnostic=await httpDiagnostic(r,resolvedKey);
+    throw err;
+   }
+   const d=await r.json();
+   const choice=d?.choices?.[0];
+   const rawContent=typeof choice?.message?.content==='string'?choice.message.content:(Array.isArray(choice?.message?.content)?choice.message.content.map(p=>p?.text||'').join(''):'');
+   const clean=finalAnswer(rawContent,{implicitClose:true});
+   if(!clean.text.trim())throw failure('INCOMPLETE_PROVIDER_OUTPUT');
+   const returnedModel=typeof d?.model==='string'&&d.model.trim()?d.model.trim():model;
+   return {
+    provider:providerId,
+    model,
+    output:ordinaryText?{reply:clean.text}:JSON.parse(clean.text),
+    sources:[],
+    usage:{input_tokens:d?.usage?.prompt_tokens??null,output_tokens:d?.usage?.completion_tokens??null},
+    identity_source:d?.model?'provider_response':'request_model',
+    reported_model_version:returnedModel
+   };
+  }
+ };
+}
+
+function anthropicAdapter({key='',baseUrl='https://api.anthropic.com/v1',fetchImpl=fetch,ordinaryText=false,temperature=0.65}={}){
+ const base=String(baseUrl||'https://api.anthropic.com/v1').trim().replace(/\/+$/,'');
+ return {
+  id:'anthropic',
+  async complete({model,messages,signal}){
+   modelId(model);
+   const resolvedKey=typeof key==='function'?key():key;
+   if(!resolvedKey)throw failure('ANTHROPIC_NOT_CONFIGURED');
+   const system=messages.filter(m=>m.role==='system').map(m=>String(m.content||'')).join('\n').trim();
+   const conv=[];
+   for(const m of messages){
+    if(m.role==='system')continue;
+    const role=m.role==='assistant'||m.role==='model'?'assistant':'user';
+    const text=String(m.content||'');
+    if(!text.trim())continue;
+    if(conv.length&&conv[conv.length-1].role===role){
+     conv[conv.length-1].content+='\n\n'+text;
+    }else{
+     conv.push({role,content:text});
+    }
+   }
+   if(!conv.length||conv[0].role!=='user')conv.unshift({role:'user',content:'Hello'});
+   const payload={
+    model,
+    max_tokens:ordinaryText?4096:2048,
+    temperature:ordinaryText?temperature:0,
+    ...(system?{system}:{}),
+    messages:conv
+   };
+   let r;
+   try{
+    r=await fetchImpl(base+'/messages',{
+     method:'POST',
+     headers:{
+      'Content-Type':'application/json',
+      'x-api-key':resolvedKey,
+      'anthropic-version':'2023-06-01'
+     },
+     signal,
+     body:JSON.stringify(payload)
+    });
+   }catch(e){
+    if(signal?.aborted)throw e;
+    if(e?.name==='TimeoutError')throw failure('ANTHROPIC_TIMEOUT','Anthropic timed out while generating reply');
+    const err=failure('ANTHROPIC_CONNECTION_FAILED');err.diagnostic=connectionDiagnostic(e);throw err;
+   }
+   if(!r.ok){
+    const err=failure('ANTHROPIC_HTTP_'+r.status);
+    err.diagnostic=await httpDiagnostic(r,resolvedKey);
+    throw err;
+   }
+   const d=await r.json();
+   const rawText=Array.isArray(d?.content)?d.content.filter(b=>b?.type==='text'&&typeof b.text==='string').map(b=>b.text).join(''):'';
+   const clean=finalAnswer(rawText,{implicitClose:false});
+   if(!clean.text.trim())throw failure('INCOMPLETE_PROVIDER_OUTPUT');
+   const returnedModel=typeof d?.model==='string'&&d.model.trim()?d.model.trim():model;
+   return {
+    provider:'anthropic',
+    model,
+    output:ordinaryText?{reply:clean.text}:JSON.parse(clean.text),
+    sources:[],
+    usage:{input_tokens:d?.usage?.input_tokens??null,output_tokens:d?.usage?.output_tokens??null},
+    identity_source:d?.model?'provider_response':'request_model',
+    reported_model_version:returnedModel
+   };
+  }
+ };
+}
+
+module.exports={ollamaAdapter,geminiAdapter,chatgptAdapter,openaiCompatAdapter,anthropicAdapter,recordOllamaMetrics,QWEN3_FAMILY_REGEX};

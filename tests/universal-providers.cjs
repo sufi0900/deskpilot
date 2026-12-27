@@ -1,0 +1,163 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+
+const {ProviderVault,detectProviderFromKey}=require('../desktop/provider-vault.cjs');
+const {openaiCompatAdapter,anthropicAdapter}=require('../desktop/conversation-core/adapters.cjs');
+const {TextSession}=require('../desktop/conversation-core/text-session.cjs');
+const {ChatStore}=require('../desktop/chat-store.cjs');
+
+function mockSafeStorage(){
+ return {
+  isEncryptionAvailable:()=>true,
+  encryptString:s=>Buffer.from('ENC:'+Buffer.from(s,'utf8').toString('base64'),'utf8'),
+  decryptString:b=>{
+   const str=Buffer.from(b).toString('utf8');
+   if(!str.startsWith('ENC:'))throw Error('bad enc');
+   return Buffer.from(str.slice(4),'base64').toString('utf8');
+  }
+ };
+}
+
+test('detectProviderFromKey identifies major provider key prefixes',()=>{
+ assert.equal(detectProviderFromKey('AIzaSyD1234567890abcdefghijk').provider,'gemini');
+ assert.equal(detectProviderFromKey('sk-ant-api03-1234567890abcdefghijk').provider,'anthropic');
+ assert.equal(detectProviderFromKey('gsk_1234567890abcdefghijklmnop').provider,'groq');
+ assert.equal(detectProviderFromKey('sk-or-v1-1234567890abcdefghijk').provider,'openrouter');
+ assert.equal(detectProviderFromKey('xai-1234567890abcdefghijklmnop').provider,'xai');
+ assert.equal(detectProviderFromKey('sk-proj-1234567890abcdefghijk').provider,'openai');
+ assert.equal(detectProviderFromKey('not-a-key'),null);
+});
+
+test('ProviderVault encrypts keys, reloads cleanly, and computes Smart Auto order',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'deskpilot-vault-'));
+ try{
+  const safe=mockSafeStorage();
+  const v1=new ProviderVault({root:dir,safeStorage:safe});
+  v1.save({provider:'openai',key:'sk-proj-1234567890abcdefghijk',model:'gpt-4.1-mini',setAsDefault:true,markSetupComplete:true});
+  v1.save({provider:'anthropic',key:'sk-ant-api03-1234567890abcdefghijk',model:'claude-sonnet-4-5'});
+  assert.deepEqual(v1.getConfiguredCloudOrder(),['openai','anthropic']);
+
+  const v2=new ProviderVault({root:dir,safeStorage:safe});
+  assert.equal(v2.getKey('openai'),'sk-proj-1234567890abcdefghijk');
+  assert.equal(v2.getKey('anthropic'),'sk-ant-api03-1234567890abcdefghijk');
+  assert.equal(v2.config.defaultProvider,'openai');
+  assert.equal(v2.config.setupCompleted,true);
+
+  v2.clear({provider:'openai'});
+  assert.equal(v2.getKey('openai'),'');
+  assert.deepEqual(v2.getConfiguredCloudOrder(),['anthropic']);
+ }finally{
+  fs.rmSync(dir,{recursive:true,force:true});
+ }
+});
+
+test('openaiCompatAdapter calls /chat/completions with Bearer auth and parses reply',async()=>{
+ let captured=null;
+ const fetchImpl=async(url,opts)=>{
+  captured={url,opts,body:JSON.parse(opts.body)};
+  return {
+   ok:true,
+   status:200,
+   json:async()=>({
+    model:'gpt-4.1-mini-2026',
+    choices:[{message:{content:'Hello from OpenAI!'}}],
+    usage:{prompt_tokens:12,completion_tokens:5}
+   })
+  };
+ };
+ const adapter=openaiCompatAdapter({id:'openai',baseUrl:'https://api.openai.com/v1',key:'sk-proj-secret1234567890',fetchImpl,ordinaryText:true});
+ const res=await adapter.complete({model:'gpt-4.1-mini',messages:[{role:'system',content:'Be brief.'},{role:'user',content:'Hi'}]});
+ assert.equal(captured.url,'https://api.openai.com/v1/chat/completions');
+ assert.equal(captured.opts.headers.Authorization,'Bearer sk-proj-secret1234567890');
+ assert.equal(res.provider,'openai');
+ assert.equal(res.output.reply,'Hello from OpenAI!');
+ assert.equal(res.reported_model_version,'gpt-4.1-mini-2026');
+});
+
+test('anthropicAdapter calls /messages with x-api-key and merges system/user cleanly',async()=>{
+ let captured=null;
+ const fetchImpl=async(url,opts)=>{
+  captured={url,opts,body:JSON.parse(opts.body)};
+  return {
+   ok:true,
+   status:200,
+   json:async()=>({
+    model:'claude-sonnet-4-5',
+    content:[{type:'text',text:'Hello from Claude!'}],
+    usage:{input_tokens:10,output_tokens:4}
+   })
+  };
+ };
+ const adapter=anthropicAdapter({key:'sk-ant-secret1234567890',fetchImpl,ordinaryText:true});
+ const res=await adapter.complete({model:'claude-sonnet-4-5',messages:[{role:'system',content:'Sys'},{role:'user',content:'A'},{role:'user',content:'B'}]});
+ assert.equal(captured.url,'https://api.anthropic.com/v1/messages');
+ assert.equal(captured.opts.headers['x-api-key'],'sk-ant-secret1234567890');
+ assert.equal(captured.body.system,'Sys');
+ assert.equal(captured.body.messages.length,1);
+ assert.equal(captured.body.messages[0].content,'A\n\nB');
+ assert.equal(res.output.reply,'Hello from Claude!');
+});
+
+test('TextSession Smart Auto automatically uses user-configured OpenRouter key first',async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'deskpilot-chat-'));
+ try{
+  const safe=mockSafeStorage();
+  const vault=new ProviderVault({root:dir,safeStorage:safe});
+  vault.save({provider:'openrouter',key:'sk-or-v1-1234567890abcdefghijk',model:'deepseek/deepseek-chat-v3-0324:free',setAsDefault:true,markSetupComplete:true});
+  let hitUrl='';
+  const fetchImpl=async(url)=>{
+   hitUrl=String(url);
+   return {
+    ok:true,
+    status:200,
+    json:async()=>({
+     model:'deepseek/deepseek-chat-v3-0324:free',
+     choices:[{message:{content:'OpenRouter reply works!'}}],
+     usage:{prompt_tokens:15,completion_tokens:6}
+    })
+   };
+  };
+  const store=new ChatStore(path.join(dir,'chat'),safe);
+  const session=new TextSession({store,providerVault:vault,fetchImpl,enableAutoWebSearch:false,autoFailover:true});
+  const out=await session.send({text:'Explain what an API is in one sentence.',provider:'auto',model:'auto',webSearch:'off'});
+  assert.equal(out.status,'replied');
+  assert.equal(hitUrl,'https://openrouter.ai/api/v1/chat/completions');
+  assert.equal(out.reply,'OpenRouter reply works!');
+ }finally{
+  fs.rmSync(dir,{recursive:true,force:true});
+ }
+});
+
+test('TextSession Standalone works with Anthropic Claude and Local LM Studio',async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'deskpilot-multi-'));
+ try{
+  const safe=mockSafeStorage();
+  const vault=new ProviderVault({root:dir,safeStorage:safe});
+  vault.save({provider:'anthropic',key:'sk-ant-api03-1234567890abcdefghijk',model:'claude-sonnet-4-5'});
+  vault.save({provider:'lmstudio',baseUrl:'http://127.0.0.1:1234/v1',model:'llama-3.2-3b-instruct'});
+  const hits=[];
+  const fetchImpl=async(url)=>{
+   const u=String(url);
+   hits.push(u);
+   if(u.includes('anthropic.com')){
+    return {ok:true,status:200,json:async()=>({model:'claude-sonnet-4-5',content:[{type:'text',text:'Claude standalone OK!'}]})};
+   }
+   return {ok:true,status:200,json:async()=>({model:'llama-3.2-3b-instruct',choices:[{message:{content:'LM Studio local OK!'}}]})};
+  };
+  const store=new ChatStore(path.join(dir,'chat'),safe);
+  const session=new TextSession({store,providerVault:vault,fetchImpl,enableAutoWebSearch:false});
+  const r1=await session.send({text:'Say hello from Claude.',provider:'anthropic',model:'claude-sonnet-4-5',webSearch:'off',fallback:false});
+  assert.equal(r1.status,'replied');
+  assert.equal(r1.reply,'Claude standalone OK!');
+  const r2=await session.send({text:'Say hello locally.',provider:'lmstudio',model:'llama-3.2-3b-instruct',webSearch:'off',fallback:false});
+  assert.equal(r2.status,'replied');
+  assert.equal(r2.reply,'LM Studio local OK!');
+  assert.ok(hits.some(u=>u==='https://api.anthropic.com/v1/messages'));
+  assert.ok(hits.some(u=>u==='http://127.0.0.1:1234/v1/chat/completions'));
+ }finally{
+  fs.rmSync(dir,{recursive:true,force:true});
+ }
+});

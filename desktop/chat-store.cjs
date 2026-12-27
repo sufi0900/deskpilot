@@ -6,8 +6,9 @@ const {writeAtomicSync}=require('./ntfs-atomic.cjs');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const LEGACY='0'.repeat(24);
 const DEFAULT_PREFERENCES=Object.freeze({provider:'auto',model:'auto',tone:'professional',webSearch:'auto',archiveSearch:'auto'});
+const {ALL_PROVIDER_IDS}=require('./provider-vault.cjs');
 function validatePreferences(value){
- if(!value||!['auto','chatgpt','gemini','ollama'].includes(value.provider)||typeof value.model!=='string'||!value.model.trim()||value.model.length>160||value.model.includes('://')||!['professional','friendly'].includes(value.tone)||!['auto','on','off'].includes(value.webSearch))throw Error('Invalid conversation preferences.');
+ if(!value||!ALL_PROVIDER_IDS.includes(value.provider)||typeof value.model!=='string'||!value.model.trim()||value.model.length>160||value.model.includes('://')||!['professional','friendly'].includes(value.tone)||!['auto','on','off'].includes(value.webSearch))throw Error('Invalid conversation preferences.');
  if(value.archiveSearch!==undefined&&!['auto','off'].includes(value.archiveSearch))throw Error('Invalid older history preference.');
  return {archiveSearch:value.archiveSearch||'auto',provider:value.provider,model:value.model.trim(),tone:value.tone,webSearch:value.webSearch};
 }
