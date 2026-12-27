@@ -16,7 +16,7 @@ try{
   const docs=require('./documentation.cjs');
   fs.writeFileSync('ui/documentation.generated.json',JSON.stringify(docs.catalog()));
 }catch{
-  if(!fs.existsSync('ui/documentation.generated.json'))fs.writeFileSync('ui/documentation.generated.json','{"items":[],"categories":[]}');
+  if(!fs.existsSync('ui/documentation.generated.json'))fs.writeFileSync('ui/documentation.generated.json','[]');
 }
 const esbuild=require('esbuild');fs.mkdirSync('dist',{recursive:true});esbuild.buildSync({entryPoints:['ui/app.jsx'],bundle:true,outfile:'dist/app.js',minify:true,define:{'process.env.NODE_ENV':'"production"'}});for(const f of ['index.html','style.css','pcm-worklet.js'])fs.copyFileSync('ui/'+f,'dist/'+f);
 
