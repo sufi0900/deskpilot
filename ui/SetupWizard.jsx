@@ -23,16 +23,17 @@ function detectFromKey(raw=''){
  return null;
 }
 
-export default function SetupWizard({call,onComplete,onClose}){
- const [pathway,setPathway]=useState('cloud');
- const [provider,setProvider]=useState('gemini');
+export default function SetupWizard({call,initialPathway='cloud',initialProvider=null,promptMessage='',onComplete,onClose}){
+ const startCloud=CLOUD_LIST.find(x=>x.id===initialProvider)||CLOUD_LIST[0];
+ const [pathway,setPathway]=useState(initialPathway==='local'||['ollama','lmstudio'].includes(initialProvider)?'local':'cloud');
+ const [provider,setProvider]=useState(startCloud.id);
  const [apiKey,setApiKey]=useState('');
  const [detectedNote,setDetectedNote]=useState('');
- const [model,setModel]=useState('gemini-2.5-flash');
- const [baseUrl,setBaseUrl]=useState('https://generativelanguage.googleapis.com/v1beta');
+ const [model,setModel]=useState(startCloud.defaultModel);
+ const [baseUrl,setBaseUrl]=useState(startCloud.baseUrl);
  const [remember,setRemember]=useState(true);
 
- const [localEngine,setLocalEngine]=useState('ollama');
+ const [localEngine,setLocalEngine]=useState(initialProvider==='lmstudio'?'lmstudio':'ollama');
  const [ollamaUrl,setOllamaUrl]=useState('http://127.0.0.1:11434');
  const [lmstudioUrl,setLmstudioUrl]=useState('http://127.0.0.1:1234/v1');
  const [localScan,setLocalScan]=useState(null);
@@ -101,7 +102,7 @@ export default function SetupWizard({call,onComplete,onClose}){
    if(!trimmedKey&&provider!=='custom')throw Error(`Paste your ${activeMeta.name} API key first.`);
    if(!model.trim())throw Error('Enter or select a model ID.');
    if(testFirst){
-    setStatusMsg(`Testing ${activeMeta.name} connection…`);
+    setStatusMsg(`Verifying ${activeMeta.name} connection…`);
     await call('POST','/providers/test',{provider,key:trimmedKey,model:model.trim(),baseUrl:baseUrl.trim()});
    }
    await call('POST','/providers/save',{
@@ -145,31 +146,32 @@ export default function SetupWizard({call,onComplete,onClose}){
   }
  }
 
- async function skip(){
+ async function closeModal(){
   try{await call('POST','/providers/complete-setup',{completed:true});}catch{}
   onClose?.();
  }
 
  const activeLocalModels=localEngine==='ollama'?(localScan?.ollama?.models||[]):(localScan?.lmstudio?.models||[]);
 
- return <div className="setup-wizard-backdrop" role="dialog" aria-modal="true" aria-labelledby="setup-wizard-title">
+ return <div className="setup-wizard-backdrop" role="dialog" aria-modal="true" aria-labelledby="setup-wizard-title" onKeyDown={e=>{if(e.key==='Escape'&&!busy)closeModal();}}>
   <div className="setup-wizard-modal">
    <header className="setup-wizard-header">
     <div>
-     <span className="badge">WELCOME TO DESKPILOT · QUICK SETUP</span>
-     <h2 id="setup-wizard-title">Connect an AI model to get started</h2>
-     <p>Choose a <strong>Cloud API key</strong> (free tiers available for Gemini, Groq &amp; OpenRouter) or connect a <strong>Local AI model</strong> running privately on your PC. Keys are encrypted locally with Windows DPAPI.</p>
+     <span className="badge">CONNECT AI PROVIDER</span>
+     <h2 id="setup-wizard-title">{initialProvider?`Update ${activeMeta.name}`:'Add an API Key or Local Model'}</h2>
+     <p>{promptMessage||'Connect any Cloud API key (free tiers available for Gemini, Groq & OpenRouter) or a Local AI model running privately on your PC. Keys are encrypted locally with Windows DPAPI.'}</p>
     </div>
+    <button type="button" className="secondary compact-btn setup-close-btn" aria-label="Close" disabled={busy} onClick={closeModal}>✕</button>
    </header>
 
    <div className="setup-pathway-tabs" role="tablist" aria-label="AI connection pathway">
     <button type="button" role="tab" aria-selected={pathway==='cloud'} className={'setup-pathway-card'+(pathway==='cloud'?' is-active':'')} onClick={()=>{setPathway('cloud');setError('');setStatusMsg('');}}>
      <strong>☁️ Cloud API Key</strong>
-     <small>Gemini (Free), Groq (Free), OpenRouter, OpenAI, Claude, DeepSeek, Mistral, xAI, or any Custom URL</small>
+     <small>Gemini (Free), Groq (Free), OpenRouter, OpenAI, Claude, DeepSeek, Mistral, xAI, or Custom URL</small>
     </button>
     <button type="button" role="tab" aria-selected={pathway==='local'} className={'setup-pathway-card'+(pathway==='local'?' is-active':'')} onClick={()=>{setPathway('local');setError('');setStatusMsg('');}}>
-     <strong>🖥️ Local Model on Your PC</strong>
-     <small>100% private &amp; offline with Ollama or LM Studio — no API key or cloud account needed</small>
+     <strong>🖥️ Local Model on PC</strong>
+     <small>100% private &amp; offline with Ollama or LM Studio — no API key needed</small>
     </button>
    </div>
 
@@ -186,7 +188,7 @@ export default function SetupWizard({call,onComplete,onClose}){
       <span>{activeMeta.name} API Key {activeMeta.keyUrl&&<a className="setup-inline-link" href={activeMeta.keyUrl} target="_blank" rel="noopener noreferrer">Get API key ↗</a>}</span>
       <input type="password" autoComplete="off" autoFocus disabled={busy} value={apiKey} onChange={e=>onKeyChange(e.target.value)} placeholder={activeMeta.keyPlaceholder}/>
       {detectedNote&&<small className="setup-detected-pill">✓ {detectedNote}</small>}
-      {!detectedNote&&<small>Tip: Paste any Gemini (<code>AIza...</code>), Groq (<code>gsk_...</code>), OpenRouter (<code>sk-or-...</code>), Claude (<code>sk-ant-...</code>), or OpenAI (<code>sk-...</code>) key — DeskPilot auto-detects the provider.</small>}
+      {!detectedNote&&<small>Paste any Gemini (<code>AIza...</code>), Groq (<code>gsk_...</code>), OpenRouter (<code>sk-or-...</code>), Claude (<code>sk-ant-...</code>), or OpenAI (<code>sk-...</code>) key — DeskPilot auto-detects the provider.</small>}
      </label>
 
      {provider==='custom'&&<label>
@@ -196,21 +198,21 @@ export default function SetupWizard({call,onComplete,onClose}){
 
      <div className="setup-two-col">
       {activeMeta.models.length>0&&<label>
-       <span>Preset Model</span>
+       <span>Recommended Model</span>
        <select disabled={busy} value={activeMeta.models.includes(model)?model:''} onChange={e=>{if(e.target.value)setModel(e.target.value);}}>
         {activeMeta.models.map(m=><option key={m} value={m}>{m}</option>)}
         {!activeMeta.models.includes(model)&&<option value="">Custom model ID…</option>}
        </select>
       </label>}
       <label>
-       <span>Model ID (editable for any model)</span>
+       <span>Model ID (editable)</span>
        <input type="text" disabled={busy} value={model} onChange={e=>setModel(e.target.value)} placeholder={activeMeta.defaultModel}/>
       </label>
      </div>
 
      <label className="check">
       <input type="checkbox" disabled={busy} checked={remember} onChange={e=>setRemember(e.target.checked)}/>
-      Encrypt and save this API key locally on Windows (never uploaded anywhere)
+      Encrypt and save locally on Windows (never uploaded to any third-party server)
      </label>
     </div>
 
@@ -218,7 +220,7 @@ export default function SetupWizard({call,onComplete,onClose}){
     {error&&<p role="alert" className="error">{error}</p>}
 
     <div className="setup-wizard-actions">
-     <button type="button" disabled={busy||(!apiKey.trim()&&provider!=='custom')} onClick={()=>saveCloud(true)}>{busy?'Testing connection…':'Test & Start Using DeskPilot'}</button>
+     <button type="button" disabled={busy||(!apiKey.trim()&&provider!=='custom')} onClick={()=>saveCloud(true)}>{busy?'Verifying…':'Test & Save Key'}</button>
      <button type="button" className="secondary" disabled={busy||(!apiKey.trim()&&provider!=='custom')} onClick={()=>saveCloud(false)}>Save Without Testing</button>
     </div>
    </div>:<div className="setup-wizard-body">
@@ -259,14 +261,14 @@ export default function SetupWizard({call,onComplete,onClose}){
     {error&&<p role="alert" className="error">{error}</p>}
 
     <div className="setup-wizard-actions">
-     <button type="button" disabled={busy} onClick={saveLocal}>{busy?'Connecting…':'Connect Local Model & Start'}</button>
+     <button type="button" disabled={busy} onClick={saveLocal}>{busy?'Connecting…':'Connect Local Model'}</button>
      <button type="button" className="secondary" disabled={busy} onClick={scanLocal}>↻ Rescan Local Servers</button>
     </div>
    </div>}
 
    <footer className="setup-wizard-footer">
-    <small>You can add more API keys, switch models, or sign in with ChatGPT Plus anytime in <strong>Settings</strong>.</small>
-    <button type="button" className="secondary compact-btn" disabled={busy} onClick={skip}>Skip for now</button>
+    <small>Your keys are stored locally in <code>%LOCALAPPDATA%\DeskPilot\data</code> with Windows encryption.</small>
+    <button type="button" className="secondary compact-btn" disabled={busy} onClick={closeModal}>Cancel</button>
    </footer>
   </div>
  </div>;

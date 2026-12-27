@@ -190,6 +190,14 @@ function detectProviderFromKey(rawKey=''){
  return null;
 }
 
+function maskApiKey(rawKey=''){
+ const k=String(rawKey||'').trim();
+ if(!k)return '';
+ if(k.length<=8)return '••••'+k.slice(-2);
+ const prefix=k.startsWith('sk-ant-')?'sk-ant-':k.startsWith('sk-or-')?'sk-or-':k.startsWith('sk-proj-')?'sk-proj-':k.slice(0,4);
+ return `${prefix}••••${k.slice(-4)}`;
+}
+
 function normalizeBaseUrl(rawUrl='',fallback=''){
  const s=String(rawUrl||fallback||'').trim().replace(/\/+$/,'');
  if(!s)return '';
@@ -328,6 +336,7 @@ class ProviderVault{
    ...prev,
    baseUrl:nextBase,
    model:nextModel,
+   ...(trimmedKey?{keyHint:maskApiKey(trimmedKey)}:{}),
    configured:true,
    updatedAt:new Date().toISOString()
   };
@@ -349,6 +358,7 @@ class ProviderVault{
   this._saveSecrets();
   if(this.config.providers[id]){
    delete this.config.providers[id].configured;
+   delete this.config.providers[id].keyHint;
    if(id==='custom')delete this.config.providers[id];
   }
   if(this.config.defaultProvider===id)this.config.defaultProvider='auto';
@@ -397,6 +407,8 @@ class ProviderVault{
   for(const [id,preset] of Object.entries(PROVIDER_PRESETS)){
    const cfg=this.getProviderConfig(id);
    const configured=this.isConfigured(id);
+   const savedMeta=this.config.providers?.[id]||{};
+   const liveHint=cfg.key?maskApiKey(cfg.key):(savedMeta.keyHint||'');
    if(preset.category==='cloud'&&configured)anyCloud=true;
    providers[id]={
     id,
@@ -407,6 +419,8 @@ class ProviderVault{
     keyUrl:preset.keyUrl,
     keyPlaceholder:preset.keyPlaceholder,
     configured,
+    keyHint:liveHint,
+    updatedAt:savedMeta.updatedAt||null,
     baseUrl:cfg.baseUrl,
     model:cfg.model,
     defaultModel:preset.defaultModel,
@@ -524,5 +538,6 @@ module.exports={
  CLOUD_API_PROVIDERS,
  LOCAL_PROVIDERS,
  detectProviderFromKey,
+ maskApiKey,
  normalizeBaseUrl
 };

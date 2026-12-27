@@ -1374,3 +1374,54 @@ textarea[aria-label="Review captured transcript"] {
 .welcome-setup-cta strong{color:#f0f6ff;font-size:15px}
 .welcome-setup-cta p{margin:0;font-size:13px;color:#b6c7df}
 @media(max-width:680px){.setup-pathway-tabs,.setup-two-col{grid-template-columns:1fr}.setup-wizard-modal{padding:18px}}
+
+
+/* v2.0.0 — Streamlined 5-Tab Navigation, AI Studio-Style Connected Keys & Studio Chat Topbar */
+.brand-logo-badge{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#6ea8ff,#54e0c5);color:#091322;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0}
+.nav-primary-group{display:flex;flex-direction:column;gap:5px}
+.nav-bottom-group{margin-top:auto;padding-top:14px;border-top:1px solid #22324a;display:flex;flex-direction:column;gap:8px}
+.nav-settings-btn{justify-content:flex-start;position:relative}
+.nav-settings-label{flex:1;text-align:left}
+.nav-status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.nav-status-dot.is-online{background:#47dca8;box-shadow:0 0 8px rgba(71,220,168,.65)}
+.nav-status-dot.is-needed{background:#f7b955;box-shadow:0 0 8px rgba(247,185,85,.7)}
+.nav-version-foot{padding:4px 12px 0;font-size:11px;color:#7e93b3}
+
+.hub-subview{display:flex;flex-direction:column;gap:16px}
+.subview-tabs{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #24354e}
+.subview-tabs button{min-height:38px;padding:8px 16px;font-size:13px}
+
+/* Calm 2-Zone Chat Header */
+.inline-model-picker{margin:0;display:inline-flex;align-items:center}
+.inline-model-pill-select{margin:0!important;padding:8px 14px!important;min-height:38px;width:auto!important;max-width:340px;border-radius:999px!important;background:#13233a!important;border:1px solid #355078!important;color:#e9f2ff!important;font-size:13px;font-weight:600;cursor:pointer}
+.inline-model-pill-select:hover{border-color:#689ae0!important}
+.vision-pill-btn{min-height:36px!important;padding:6px 12px!important;border-radius:999px!important;background:#162438!important;border:1px solid #314766!important;color:#b8cbe4!important;font-size:12.5px!important;font-weight:600}
+.vision-pill-btn.is-active{background:#3a1d28!important;border-color:#c9586e!important;color:#ffd5dc!important}
+.chat-select-compact{margin:0!important;padding:7px 12px!important;min-height:36px;width:auto!important;max-width:210px;border-radius:10px!important;font-size:13px}
+.bubble-model-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:#152842;border:1px solid #2d4b73;color:#9fc6f7;font-size:11px;font-weight:600;margin-left:8px}
+
+/* Google AI Studio-Style Connected Providers List */
+.connected-keys-list{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.connected-key-card{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 18px;border-radius:14px;background:#0f1c2f;border:1px solid #2a405e;transition:border-color .15s,background .15s}
+.connected-key-card.is-default{border-color:#4b7ec2;background:linear-gradient(145deg,#13243d,#0f1c2f);box-shadow:0 0 0 1px rgba(105,167,255,.18) inset}
+.connected-key-main{display:flex;flex-direction:column;gap:8px;min-width:240px;flex:1}
+.connected-key-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.connected-key-title strong{font-size:15px;color:#f1f6ff}
+.connected-key-kind{font-size:11.5px;padding:2px 8px;border-radius:6px;background:#1a2b44;color:#9fb6d6;border:1px solid #2c4364}
+.connected-key-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.key-fingerprint{display:inline-block!important;margin:0!important;padding:4px 10px;border-radius:8px;background:#0a1322;border:1px solid #243854;color:#8cc2ff;font-family:Consolas,monospace;font-size:12.5px}
+.inline-model-label{display:inline-flex!important;align-items:center;gap:8px;margin:0!important;font-size:12px;color:#a8bdd9}
+.inline-model-label select{margin:0!important;padding:5px 10px!important;min-height:32px;width:auto!important;max-width:280px;font-size:12.5px}
+.connected-model-pill{font-size:12.5px;color:#b2c4de}
+.connected-model-pill code{display:inline;margin:0;padding:2px 6px;border-radius:6px;background:#0a1322}
+.connected-key-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.danger-subtle-btn:hover:not(:disabled){background:#472430!important;color:#ffd8df!important}
+.connected-empty-state{margin-top:18px;padding:24px;border-radius:14px;border:1px dashed #3b567d;background:#0e192b;display:flex;flex-direction:column;gap:8px}
+.connected-empty-state strong{font-size:15.5px;color:#edf4ff}
+.connected-empty-state p{margin:0;font-size:13.5px;color:#acc0db}
+.optional-oauth-bar{margin-top:16px;padding:14px 16px;border-radius:12px;background:#0e1a2c;border:1px solid #263c59;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.optional-oauth-bar strong{display:block;font-size:13.5px;color:#e6f0ff}
+.optional-oauth-bar small{font-size:12px;color:#9bb2d1}
+.setup-wizard-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.setup-close-btn{min-height:34px!important;padding:6px 11px!important;border-radius:8px!important}
+.advanced-toggles{margin-top:14px}

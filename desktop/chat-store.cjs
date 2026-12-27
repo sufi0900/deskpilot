@@ -252,6 +252,8 @@ class ChatStore{
    const task=m.role==='user'?cleanTaskEvidence(m.task_context):null;if(task)entry.task_context=task;
    const runtime=cleanTurnSettings(m.runtime_context);if(runtime)entry.runtime_context=runtime;
    if(m.role==='assistant'){
+    if(typeof m.provider_used==='string'&&ALL_PROVIDER_IDS.includes(m.provider_used))entry.provider_used=m.provider_used;
+    if(typeof m.model_used==='string'&&m.model_used.trim()&&m.model_used.length<=160&&!/^(sk-|gsk_|AIza|xai-)/.test(m.model_used.trim()))entry.model_used=m.model_used.trim();
     if(Number.isFinite(m.elapsed_ms)&&m.elapsed_ms>=0)entry.elapsed_ms=Math.min(86400000,Math.round(m.elapsed_ms));
     if(Number.isFinite(m.elapsed_sec)&&m.elapsed_sec>=0)entry.elapsed_sec=Math.min(86400,Math.round(m.elapsed_sec*10)/10);
     if(/^[a-f0-9]{32}$/.test(String(m.confirm_search||'')))entry.confirm_search=m.confirm_search;

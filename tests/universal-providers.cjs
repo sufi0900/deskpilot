@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
 
-const {ProviderVault,detectProviderFromKey}=require('../desktop/provider-vault.cjs');
+const {ProviderVault,detectProviderFromKey,maskApiKey}=require('../desktop/provider-vault.cjs');
 const {openaiCompatAdapter,anthropicAdapter}=require('../desktop/conversation-core/adapters.cjs');
 const {TextSession}=require('../desktop/conversation-core/text-session.cjs');
 const {ChatStore}=require('../desktop/chat-store.cjs');
@@ -45,6 +45,8 @@ test('ProviderVault encrypts keys, reloads cleanly, and computes Smart Auto orde
   assert.equal(v2.getKey('anthropic'),'sk-ant-api03-1234567890abcdefghijk');
   assert.equal(v2.config.defaultProvider,'openai');
   assert.equal(v2.config.setupCompleted,true);
+  assert.equal(maskApiKey('AIzaSyD1234567890abcdefghijk'),'AIza••••hijk');
+  assert.equal(v2.statusSync().providers.openai.keyHint,'sk-proj-••••hijk');
 
   v2.clear({provider:'openai'});
   assert.equal(v2.getKey('openai'),'');
@@ -126,6 +128,10 @@ test('TextSession Smart Auto automatically uses user-configured OpenRouter key f
   assert.equal(out.status,'replied');
   assert.equal(hitUrl,'https://openrouter.ai/api/v1/chat/completions');
   assert.equal(out.reply,'OpenRouter reply works!');
+  const savedHist=store.history(store.list().active).messages;
+  const lastAssistant=savedHist.at(-1);
+  assert.equal(lastAssistant.provider_used,'openrouter');
+  assert.equal(lastAssistant.model_used,'deepseek/deepseek-chat-v3-0324:free');
  }finally{
   fs.rmSync(dir,{recursive:true,force:true});
  }
