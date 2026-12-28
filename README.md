@@ -19,7 +19,7 @@ DeskPilot combines an **Electron + React 19** desktop interface with a local **P
 
 ## Quick Start (Windows Installer — Recommended)
 
-1. Download **`DeskPilot-Setup-2.5.4.exe`** from the [Latest GitHub Release](https://github.com/sufi0900/deskpilot/releases/latest).
+1. Download **`DeskPilot-Setup-2.5.5.exe`** from the [Latest GitHub Release](https://github.com/sufi0900/deskpilot/releases/latest).
 2. Run the per-user installer (no Python or Node.js installation required).
 3. Launch **DeskPilot** — the **Quick Setup Wizard** opens automatically so you can paste any Cloud API key (including free Gemini, Groq, or OpenRouter keys) or connect your local Ollama / LM Studio model in seconds.
 
